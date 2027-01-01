@@ -17,3 +17,9 @@ A pasta Nexus é a fonte de continuidade deste projeto. Toda alteração de cód
 5. Use docs/evidencias/<versão> para relatórios e logs filtrados, docs/visual para imagens e catálogos, releases para os JARs verificados atual e anterior. Nunca publique um build com testes falhos como concluído. Preserve histórico e trabalho local. Não distribua dependências de terceiros, mundos ou caches.
 6. Use Java 21 e o Gradle Wrapper. Teste em mundos descartáveis e mantenha o cliente de desenvolvimento sem som. Documente resultados inesperados, correções, limitações e testes não executados. Mantenha a documentação em português, em Markdown. PDF ilustrado final somente quando solicitado.
 7. Antes de encerrar, confira os links locais e o manifesto de versões. Não altere projetos irmãos nem dependa da antiga pasta outputs.
+
+## Modelos, plugins e revisão crítica
+
+Siga [Modelos e plugins](docs/MODELOS_E_PLUGINS.md) em todas as tarefas do Nexus. Use os modelos e níveis de raciocínio indicados ali; `high` não é padrão e só pode ser usado se o usuário autorizar. Use Ponytail em tarefas de código, no modo `full` por padrão.
+
+Não concorde automaticamente com propostas. Confira-as contra o código, os requisitos, as evidências e os riscos. Se uma ideia for tecnicamente frágil, incompatível ou mais complexa do que precisa, diga por quê e recomende uma alternativa. Se a ambiguidade puder mudar comportamento, escopo, compatibilidade ou dados salvos, faça uma pergunta objetiva e aguarde a resolução antes da parte dependente. Registre claramente o que foi decidido pelo usuário e o que é recomendação técnica. Não transforme discordância em bloqueio quando uma correção segura e respaldada pelos requisitos já estiver clara.

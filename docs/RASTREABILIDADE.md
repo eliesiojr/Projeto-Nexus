@@ -484,3 +484,9 @@ No servidor NeoForge local com Java 21, executar gradlew.bat --offline build run
 CPU · RAM · GPU · NIC · Fonte · Provedor · Filas
 
 Os números do guia seguem ServerRack, Device e Manufacturing. Não houve novo benchmark de velocidade, teste com modpack completo ou alteração no perfil do jogador. Reavaliar tabelas se mudarem as fórmulas de vias, cartões ou etapas.
+
+## ESC-16 — Modelos, plugins e revisão crítica
+
+**Decisão do usuário:** documentar qual modelo e nível usar por tipo de tarefa, utilizar os plugins instalados quando forem pertinentes e não concordar automaticamente com propostas problemáticas ou ambíguas. Modelos recomendados: `gpt-6.2-sol` em `medium` para código cotidiano; `gpt-6.2-sol` em `low` para documentação simples; `gpt-6.3-astra` em `medium` para arquitetura, bugs complexos e regressões; `gpt-6.1-terra` em `medium` para leitura visual. `high` requer autorização explícita devido ao consumo de tokens. Ponytail `full` é padrão para código.
+
+**Motivo e impacto:** reduzir consumo de tokens e encaminhar tarefas às ferramentas adequadas, mantendo análise crítica, rastreabilidade das decisões e perguntas quando uma ambiguidade altera o resultado. **Evidência:** solicitação direta do usuário nesta conversa. **Estado:** regra adicionada a `AGENTS.md`, detalhada em [Modelos e plugins](MODELOS_E_PLUGINS.md) e resumida em [RETOMADA](../RETOMADA.md). **Próxima ação:** seguir a matriz nas tarefas futuras e revisar os nomes se a oferta de modelos mudar.
