@@ -1,5 +1,9 @@
 # Regra permanente do Nexus
 
+## Ambiente portátil
+
+Não introduza caminhos absolutos de máquina em código, scripts ou configurações. Use o Gradle Wrapper versionado e a toolchain Java 21 do Gradle; em um clone novo permita a resolução online inicial antes de usar `--offline`. Mantenha dependências de scripts declaradas em `requirements-dev.txt` e arquivos de integração opcionais separados do código. Consulte [Ambiente portátil e dependências](docs/ENGENHARIA.md#ambiente-portável-e-dependências). Em clone sem releases, use `python tools/verify_handoff.py --source-only`; em distribuição local, use a verificação completa. Não dependa de caches, credenciais, mundos ou diretórios privados de outro computador.
+
 ## Git e entregas
 
 A main é produção jogável. Não faça commits diretos nela. Crie feature/<tema> ou fix/<tema> a partir da develop atualizada. Teste cada alteração e integre por pull request na develop. Somente ao concluir uma versão jogável, validar o conjunto e atualizar documentação e evidências, abra o pull request de develop para main. Preserve arquivo-local fora do GitHub. Consulte RETOMADA.md para os critérios e branches em uso.

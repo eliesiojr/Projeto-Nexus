@@ -59,7 +59,7 @@ exec(source[:source.index(' bottom=')].replace('def model(W,D,H,strong=False):',
 """+source[source.index('def render'):source.index('for rear in (False,True)')].replace("dest=dest/'rev6'","dest=dest.parent/'gabinete-c'"))
 im=Image.new('RGB',(1520,790),'#e3eaec');d=ImageDraw.Draw(im)
 def text(x,y,t,size=22,color='#233849'):
- d.text((x,y),t,font=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',size),fill=color,anchor='mm')
+ d.text((x,y),t,font=bold_font(size),fill=color,anchor='mm')
 text(760,45,'NEXUS    /    GABINETE MODULAR',32)
 for i,(h,f,title,desc) in enumerate([(3,True,'Frente  2 × 3','Seis posições modulares'),(3,False,'Traseira  2 × 3','NIC acima • fontes abaixo'),(2,False,'Traseira  2 × 2','LINK e FE pela base')]):
  v=render(rack(h,f),('frente' if f else 'traseira')+str(h),930,1080,[.34,.26,-1])

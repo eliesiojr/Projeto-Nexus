@@ -47,7 +47,7 @@ exec(source[:source.index(' bottom=')].replace('def model(W,D,H,strong=False):',
 """+source[source.index('def render'):source.index('for rear in (False,True)')].replace("dest=dest/'rev6'","dest=dest/'rev8'"))
 im=Image.new('RGB',(1540,740),'#e3eaec')
 d=ImageDraw.Draw(im)
-def label(x,y,s,n=21):d.text((x,y),s,font=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',n),fill='#253949',anchor='mm')
+def label(x,y,s,n=21):d.text((x,y),s,font=bold_font(n),fill='#253949',anchor='mm')
 label(770,42,'NEXUS    /    MISTURADOR DE PG25      •      3 × 2 × 2',30)
 for i in range(2):
  v=render(mixer(),None if i else 'misturador',1480,1060,[.42,.38,1 if i else -1])

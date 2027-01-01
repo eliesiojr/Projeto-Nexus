@@ -41,7 +41,10 @@ dependencies {
     implementation project(':core')
     if(file('viewer-libs/mekanism.jar').exists()) compileOnly files('viewer-libs/mekanism.jar')
     else compileOnly('mekanism:Mekanism:1.21.1-10.7.19.85') { transitive=false }
-    if(providers.gradleProperty('mek').isPresent()) runtimeOnly files('viewer-libs/mekanism.jar')
+    if(providers.gradleProperty('mek').isPresent()) {
+        if(file('viewer-libs/mekanism.jar').exists()) runtimeOnly files('viewer-libs/mekanism.jar')
+        else runtimeOnly('mekanism:Mekanism:1.21.1-10.7.19.85') { transitive=false }
+    }
     ['jei':'mezz.jei:jei-1.21.1-neoforge:19.76.1.484','emi':'dev.emi:emi-neoforge:1.1.24+1.21.1'].each { id, gav ->
         def cached = file("viewer-libs/${id}.jar")
         if (cached.exists()) compileOnly files(cached)
@@ -98,6 +101,9 @@ if (providers.gradleProperty('viewer').orElse('').get().split(',').contains('jei
 
 // Local integration fixtures only. No third-party mod is bundled or required by Nexus.
 if (providers.gradleProperty('compat').isPresent()) {
+    def fixtures = ['ae2','Ck4E7v7R','9s6osm5g','flux','powah','modern-industrialization','iron-furnaces','mekanism'].collect { "viewer-libs/${it}.jar" }
+    def missing = fixtures.findAll { !file(it).isFile() }
+    if (!missing.isEmpty()) throw new GradleException("Optional compatibility fixtures missing: ${missing.join(', ')}. See docs/ENGENHARIA.md (portable environment).")
     sourceSets.main.java.srcDir 'src/compat/java'
     dependencies {
         if (providers.gradleProperty('extra').isPresent()) {
@@ -110,7 +116,7 @@ if (providers.gradleProperty('compat').isPresent()) {
             }
             if(project.providers.gradleProperty('gt').isPresent()) runtimeOnly files('viewer-libs/gt146.jar')
         }
-        implementation files(['ae2','Ck4E7v7R','9s6osm5g','flux','powah','modern-industrialization','iron-furnaces','mekanism'].collect { "viewer-libs/${it}.jar" })
+        implementation files(fixtures)
     }
     tasks.jar { exclude 'dev/nexusstorage/ParityTests*.class' }
 }

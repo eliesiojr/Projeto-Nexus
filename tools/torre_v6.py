@@ -1,6 +1,7 @@
 from pathlib import Path
 import numpy as np, math
-from PIL import Image,ImageDraw,ImageFont
+from PIL import Image,ImageDraw
+from visual_fonts import bold_font
 dest=Path(__file__).resolve().parents[1]/'docs/visual/torre-v'
 colors=['#141d26','#2e3e4b','#586d7b','#90a2ab','#bcc9ca','#41c6bc','#bc8048','#0b121a','#459ee9','#e9b649','#b486d7']
 def model(W,D,H,strong=False):
@@ -190,7 +191,7 @@ dest.mkdir(exist_ok=True)
 for rear in (False,True):
  im=Image.new('RGB',(1650,810),'#e3eaec')
  draw=ImageDraw.Draw(im)
- def label(x,y,t,sz):draw.text((x,y),t,font=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',sz),fill='#213749')
+ def label(x,y,t,sz):draw.text((x,y),t,font=bold_font(sz),fill='#213749')
  label(42,25,'NEXUS   /   PG25      •      '+('CONEXÕES TRASEIRAS' if rear else 'TERMINAL FRONTAL'),30)
  for i,dims in enumerate([(3,2,2),(4,5,4),(5,9,8)]):
   f=model(*dims,True)
