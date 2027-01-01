@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shapeless","ingredients":[{"item":"nexus:case"},{"item":"minecraft:sand"},{"item":"minecraft:charcoal"},{"item":"minecraft:glass"},{"item":"minecraft:copper_ingot"},{"item":"nexus:logic"},{"item":"minecraft:bucket"}],"result":{"id":"nexus:demineralizer","count":1}}

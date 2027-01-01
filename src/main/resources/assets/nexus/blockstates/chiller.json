@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"nexus:block/chiller","y":0},"facing=east":{"model":"nexus:block/chiller","y":90},"facing=south":{"model":"nexus:block/chiller","y":180},"facing=west":{"model":"nexus:block/chiller","y":270}}}

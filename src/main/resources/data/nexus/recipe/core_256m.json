@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:core_64m"
+    },
+    {
+      "item": "nexus:core_64m"
+    },
+    {
+      "item": "nexus:core_64m"
+    },
+    {
+      "item": "nexus:singular"
+    }
+  ],
+  "result": {
+    "id": "nexus:core_256m",
+    "count": 1
+  }
+}

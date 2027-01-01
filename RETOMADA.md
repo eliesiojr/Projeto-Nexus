@@ -1,0 +1,181 @@
+# Nexus • Retomada em 31/12/2026 • Dev.29 alfa
+
+Comece por aqui e por [AGENTS](AGENTS.md). O objetivo é uma rede independente de armazenamento e autocraft para ATM10, Minecraft 1.21.1, NeoForge 21.1.269 e Java 21. O jogador monta servidores com hardware visível. Referências funcionais são AE2, AdvancedAE, ExtendedAE, MEGA Cells e Applied Mekanistics. Arte industrial própria. Continuam excluídas a troca automática de ferramentas e a armazenagem espacial.
+
+| Onde consultar | Conteúdo |
+|---|---|
+| [Rastreabilidade](docs/RASTREABILIDADE.md) | Decisões por ID, mudanças de rumo, versões, auditoria e testes anteriores |
+| [Manual](docs/MANUAL.md) | Operação, autocraft, tabelas e guia conceitual 06 com glossário |
+| [Engenharia](docs/ENGENHARIA.md) | Contratos, persistência, regras térmicas e especificação 06 |
+| [Correções originais](docs/correcoes-original.md) | Pedido preservado sem edição. Consulte o estado na auditoria |
+| [Versão local](releases/nexus-0.1.0-dev.29-alpha.jar) | Use só um JAR em mundo de teste. Anterior local Dev.28. Sem instalação no CurseForge |
+
+## O que mudou desde a Dev.28
+
+ThermalProcess abre ThermalMenu com mão vazia. ThermalScreen exibe produção da torre, do misturador de concentrado e do desmineralizador. Energia lateral, temas, modos, pausa e diagnósticos. O servidor verifica acesso e distância. NBT conserva modo e pausa. Auto tenta a vazão máxima possível, sem controle de demanda. A fração de lote reinicia ao recarregar. GuideScreen ganhou Como operar em Exemplo. As sete comparações de hardware continuam disponíveis.
+
+Na torre atual, água tratada + concentrado geram PG25. A aba Circuito apenas lê Pg25Controller e avisa que está desconectado. Não há circulação V8 pelo mundo. O rack ainda usa encaixes fixos. O modelo térmico novo e os compartimentos traseiros continuam em desenvolvimento.
+
+## Evidência e limites
+
+- [Servidor e regras](docs/evidencias/29/final29.txt) e [cliente](docs/evidencias/29/final-client.txt). 34 testes obrigatórios passaram. A torre de três andares em pausa preservou saída e FE. A 25% produziu um lote a cada dois ciclos. Cliente em mundo descartável abriu painel incompleto, leu 90.000 FE, aplicou 25%, pausou e abriu o livro. [Produção](docs/evidencias/29/thermal-production.png), [circuito](docs/evidencias/29/thermal-loop.png), [livro](docs/evidencias/29/thermal-guide.png).
+- Corrigidos acentos inválidos gerados em Windows e divisórias invisíveis. Os testes não cobrem nesta rodada o ATM10 completo, todas as escalas de GUI, o cliente das outras duas máquinas, a retomada da fração nem a estabilidade de longa duração.
+- Repita com Java 21 usando `./gradlew.bat --offline :core:verifyRules jar runGameTestServer`. Para o cliente configure NEXUS_TERMINAL_TEST e NEXUS_PANEL_TEST como 1, rode `./gradlew.bat --offline runClient` e exija PANEL_PASS e OPERATION_PASS sem TERMINAL_FAILED. O cliente local usa áudio nulo.
+
+## Próximas ações em ordem
+
+1. Completar validação de interfaces. Testar desmineralizador, misturador e torre formada com fluidos, todos os modos, baldes, saída cheia, energia baixa, reconexão, distância e permissões. Revisar terminais e provedores com a auditoria. Depois completar páginas por peça com ação, resultado e falha. A página térmica é uma entrega parcial do livro.
+2. Integrar o circuito V8 sem converter tanques legados implicitamente. Definir migração, portas, capacidade e energia. Debitar exatamente freshAccepted, persistir saldos e testar interrupções. Validar 40% uma única vez e 90% de uso no cenário máximo. Só depois retirar a mensagem de circuito desconectado.
+3. Retomar P4–P6. Verificar GPU VI com CPU VI, migração de Drive da Dev.26, discos particionados com componentes, interrupção externa e geração no End. Revisar RAM com unidades distintas antes de mudar valores. P1–P3 têm escopo alfa, sem garantia de paridade integral.
+
+## Continuidade
+
+Git local, branch main. O commit cfc2d67 preserva os textos anteriores à consolidação. Consulte git status e git log antes de editar. Graphify exige conectar o repositório Nexus em espaço próprio. O espaço consultado era de outro projeto. Não usar seus resultados. Quando conectado, comparar commitSha com git rev-parse HEAD e conferir mudanças locais. Os JARs e as dependências ficam locais. Em clone sem releases, use `python tools/verify_handoff.py --source-only`. Na pasta de distribuição execute sem esse argumento para conferir e gerar SHA256SUMS.txt. Não instalar mods nem publicar sem autorização.
+
+
+[RETOMADA](#ref--retomada) · [PRIORIDADES](#ref-docs-prioridades)
+
+
+<a id="ref--retomada"></a>
+
+## Referência técnica
+
+## Arquivos-chave
+
+- Gabinete, manual e torre: Cabinet, Panel, GuideScreen, Chassis, ThermalProcess, Pg25Controller.
+- Autocraft e terminais: Manufacturing, Planner, ServerRack, TerminalMenu, TerminalScreen.
+- P4 a P6: Automation, Device, Progression, Storage.
+- Testes: NexusTests, ParityTests (src/compat), TerminalSmoke.
+
+## Como validar
+
+Na raiz Nexus com JDK 21 execute no PowerShell
+
+~~~powershell
+.\gradlew.bat --offline build runGameTestServer
+python tools/verify_models.py
+.\gradlew.bat --offline -Pcompat -Pextra -PcompatWorld=extended25 runGameTestServer
+~~~
+
+O modo offline pressupõe cache local. Quando necessário, remova --offline para resolver dependências. Para a cena de refrigeração defina as variáveis NEXUS_TERMINAL_TEST, NEXUS_CABINET_TEST e NEXUS_THERMAL_TEST como 1 em um processo isolado e rode gradlew.bat --offline runClient. O cliente de desenvolvimento usa saída de áudio nula. A captura vai para run/screenshots. A compilação exclui testes e cenas do mod. Regenerar os modelos de infraestrutura com python tools/infra.py, nunca apenas editar o JSON gerado.
+
+
+<a id="ref-docs-prioridades"></a>
+
+# Nexus • Lista mestra de prioridades
+
+
+
+Pendências soltas: avaliar a GPU VI com CPU VI (a GPU V já atinge seis vias) e ampliar o manual por peça com interação, exemplo, resultado e diagnóstico.
+
+Implementação alfa de P1 a P3 registrada na Dev.25. Consulte as evidências por cenário e as diferenças em relação ao AE2. A marcação vale para o comportamento delimitado nesses documentos. Não equivale a certificação de todos os mods, aprovação visual do jogador ou conclusão de P4 a P6.
+
+## Refrigeração legada • testes anteriores à V8
+
+- [x] Validar a cadeia completa de fluidos, da água comum ao PG25, com desmineralizador, misturador, torre modular, tubos e central externa.
+- [x] Validar distribuição por uma entrada, carga de fileira e ampliação de bombas e radiadores. Ver [regras térmicas](docs/ENGENHARIA.md#ref-docs-termica).
+
+## P1 • Autocraft avançado
+
+- [x] P1.01 Processamento paralelo utilizando GPUs.
+- [x] P1.02 Memória RAM determinando a capacidade de processamento dos pedidos.
+- [x] P1.03 Utilização efetiva dos servidores modulares no autocraft.
+- [x] P1.04 Múltiplos pedidos simultâneos.
+- [x] P1.05 Distribuição inteligente entre fabricadores.
+- [x] P1.06 Reserva de ingredientes para pedidos concorrentes.
+- [x] P1.07 Cancelamento e recuperação segura de pedidos.
+- [x] P1.08 Processamento de receitas com múltiplos fluidos e químicos.
+- [x] P1.09 Receitas que produzem fluidos e químicos.
+- [x] P1.10 Suporte a ingredientes com componentes personalizados.
+- [x] P1.11 Melhoria do desempenho em receitas recursivas.
+
+Aceite com pedidos concorrentes, recursos insuficientes, reinício, saídas parciais, inventário cheio e comparação entre níveis de hardware. Conferir quantidade e identidade exatas antes e depois. Medir tempo de planejamento e limitar o trabalho por tick.
+
+## P2 • Provedores de padrões avançados
+
+- [x] P2.01 Configurar a face de entrada de cada ingrediente.
+- [x] P2.02 Configurar a face de saída.
+- [x] P2.03 Selecionar slots específicos da máquina.
+- [x] P2.04 Identificar visualmente as faces das máquinas.
+- [x] P2.05 Bloquear envio enquanto a máquina estiver ocupada.
+- [x] P2.06 Distribuir receitas entre máquinas equivalentes.
+- [x] P2.07 Provedores com maior capacidade de padrões.
+- [x] P2.08 Diferentes níveis de velocidade.
+- [x] P2.09 Configurar retorno dos produtos e subprodutos.
+
+Exemplo obrigatório de teste em uma única máquina, inclusive após girá-la.
+
+| Recurso | Destino |
+|---|---|
+| Ferro | Entrada superior |
+| Redstone | Entrada esquerda |
+| Água | Reservatório traseiro |
+| Chemical | Entrada direita |
+| Produto final | Saída inferior |
+
+Conferir também máquinas que expõem apenas parte dos slots, recusam o conteúdo ou recebem parte dele. Não inventar acesso que o mod de destino não oferece.
+
+## P3 • Terminais
+
+- [x] P3.01 Revisão completa comparando cada funcionalidade com o AE2.
+- [x] P3.02 Melhorar a personalização do tamanho da grade.
+- [x] P3.03 Finalizar a transferência de receitas pelo JEI e EMI.
+- [x] P3.04 Melhorar a edição remota dos padrões.
+- [x] P3.05 Terminal sem fio.
+- [x] P3.06 Amplificadores de alcance.
+- [x] P3.07 Acesso interdimensional.
+- [x] P3.08 Monitoramento detalhado dos pedidos.
+- [x] P3.09 Revisão dos temas claro e escuro.
+- [x] P3.10 Melhorar a visualização de máquinas e provedores.
+
+Aceite com capturas reais dos temas, tamanho de tela pequeno e grande, atalhos, filtros, edição remota, transferência nos dois visualizadores isolados e ausência deles, alcance e permissão em outra dimensão.
+
+## P4 • Equivalência com AE2 e addons
+
+| Funcionalidade | Dev.27 |
+|---|---|
+| Formation Plane | Alfa com dono presente e bloco simples |
+| Annihilation Plane | Alfa com queda única e sem inventário |
+| Interfaces de abastecimento | Alfa com amostra e meta |
+| Emissores de nível | Alfa com sinal 15 |
+| Controle por redstone | Parcial em barramentos, interface e planos |
+| Particionamento de SSDs | Alfa com uma variante por disco |
+| Prioridade de armazenamento | Alfa de −9 a 9 por Drive |
+| Segurança e permissões | Permissão integral por terminal, faltam perfis |
+| Sub-redes | Ponte de estoque local com mesmo dono |
+| Conexões P2P ou equivalente simplificado | Alternativa local sem túnel remoto |
+| Fabricação sob demanda | Uma execução com a fila livre |
+| Manutenção automática de estoque | Interface repõe até a meta |
+| Armazenamento de fluidos e químicos avançado | Tanques testados, seleção por compartimento pendente |
+
+Exclusões confirmadas em todas as etapas: armazenamento espacial e troca automática de ferramentas.
+
+## P5 • Progressão
+
+A prensa, a placa gravada, o chip e a matriz cultivável estão na alfa. materials27 cobre consumo e crescimento induzido. Faltam medir frequência de geração natural, automação por Miner, custos de progressão, refrigeração e gasto em uma partida completa. As receitas de servidor, Quantum, Singularity e cartões III e IV são experimentais.
+
+- [ ] Máquina própria de fabricação de componentes eletrônicos.
+- [ ] Processamento dos circuitos.
+- [ ] Materiais intermediários exclusivos.
+- [ ] Receitas definitivas dos servidores.
+- [ ] Receitas dos componentes Quantum e Singularity.
+- [ ] Balanceamento dos SSDs até 256M.
+- [ ] Balanceamento do consumo energético.
+- [ ] Balanceamento da refrigeração.
+- [ ] Revisão da dificuldade dos cartões de energia.
+
+## P6 • Segurança e estabilidade
+
+Cobertura controlada para disco duplicado, retirada do SSD, dois menus concorrentes, dados ausentes, formato inválido e geração anterior. Faltam processo encerrado durante escrita, descarga real de chunk, clientes reais, migração entre versões, recuperação integral e operação contínua. Os 43.200 ciclos acelerados medem conservação local.
+
+- [ ] Quedas durante transferências.
+- [ ] Remoção de SSD durante fabricação.
+- [ ] Duplicação de discos.
+- [ ] Descarregamento de chunks.
+- [ ] Múltiplos jogadores simultâneos.
+- [ ] Remoção de mods com itens armazenados.
+- [ ] Atualizações entre versões.
+- [ ] Recuperação de dados corrompidos.
+- [ ] Redes funcionando continuamente por várias horas.
+
+Cada ensaio deve registrar ambiente, preparação, ação, resultado esperado e observado, hipótese para divergências, correção e repetição. Distinguir servidor dedicado, cliente integrado e modpack completo.

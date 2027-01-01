@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:hopper"
+    },
+    {
+      "item": "minecraft:copper_ingot"
+    },
+    {
+      "item": "nexus:logic"
+    }
+  ],
+  "result": {
+    "id": "nexus:external",
+    "count": 1
+  }
+}

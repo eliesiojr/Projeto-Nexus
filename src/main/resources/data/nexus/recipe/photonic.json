@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:crystal"
+    },
+    {
+      "item": "nexus:logic"
+    },
+    {
+      "item": "minecraft:glass"
+    }
+  ],
+  "result": {
+    "id": "nexus:photonic",
+    "count": 1
+  }
+}

@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shapeless","ingredients":[{"item":"nexus:chiller"},{"item":"nexus:case"},{"item":"nexus:engineering"},{"item":"nexus:calculation"},{"item":"minecraft:copper_block"},{"item":"minecraft:comparator"}],"result":{"id":"nexus:cooling_plant","count":1}}

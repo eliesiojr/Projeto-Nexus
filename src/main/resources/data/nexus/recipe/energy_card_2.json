@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:energy_card_1"
+    },
+    {
+      "item": "nexus:energy_card_1"
+    },
+    {
+      "item": "nexus:engineering"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "nexus:alloy"
+    }
+  ],
+  "result": {
+    "id": "nexus:energy_card_2",
+    "count": 1
+  }
+}

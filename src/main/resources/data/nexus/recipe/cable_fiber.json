@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:cable_cat8"
+    },
+    {
+      "item": "nexus:photonic"
+    }
+  ],
+  "result": {
+    "id": "nexus:cable_fiber",
+    "count": 1
+  }
+}

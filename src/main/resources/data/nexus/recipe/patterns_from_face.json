@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:patterns_face"
+    }
+  ],
+  "result": {
+    "id": "nexus:patterns"
+  }
+}

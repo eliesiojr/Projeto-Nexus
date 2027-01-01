@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"nexus:block/annihilation_plane","y":0},"facing=east":{"model":"nexus:block/annihilation_plane","y":90},"facing=south":{"model":"nexus:block/annihilation_plane","y":180},"facing=west":{"model":"nexus:block/annihilation_plane","y":270}}}

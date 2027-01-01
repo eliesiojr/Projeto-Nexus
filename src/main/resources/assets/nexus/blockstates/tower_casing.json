@@ -1,0 +1,1 @@
+{"multipart":[{"apply":{"model":"nexus:block/tower_casing"}},{"when":{"course":"1"},"apply":{"model":"nexus:block/tower_base"}},{"when":{"course":"3"},"apply":{"model":"nexus:block/tower_cap"}},{"when":{"course":"0"},"apply":{"model":"nexus:block/tower_marker"}}]}

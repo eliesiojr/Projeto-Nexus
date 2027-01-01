@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:logic"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "nexus:engineering"
+    }
+  ],
+  "result": {
+    "id": "nexus:acceleration_card",
+    "count": 1
+  }
+}

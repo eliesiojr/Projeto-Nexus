@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"shell":"nexus:block/m_shell","particle":"nexus:block/m_shell"},"elements":[{"from":[6.5,6.5,6.5],"to":[9.5,9.5,9.5],"faces":{"north":{"texture":"#shell"},"east":{"texture":"#shell"},"south":{"texture":"#shell"},"west":{"texture":"#shell"},"up":{"texture":"#shell"},"down":{"texture":"#shell"}}}]}

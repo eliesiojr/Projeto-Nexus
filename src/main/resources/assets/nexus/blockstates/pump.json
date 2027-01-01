@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"nexus:block/pump","y":0},"facing=east":{"model":"nexus:block/pump","y":90},"facing=south":{"model":"nexus:block/pump","y":180},"facing=west":{"model":"nexus:block/pump","y":270}}}

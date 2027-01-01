@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:case"
+    },
+    {
+      "item": "nexus:core_1m"
+    }
+  ],
+  "result": {
+    "id": "nexus:ssd_1m",
+    "count": 1
+  }
+}

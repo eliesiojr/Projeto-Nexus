@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:engineering"
+    },
+    {
+      "item": "nexus:blank_pattern"
+    },
+    {
+      "item": "minecraft:chest"
+    }
+  ],
+  "result": {
+    "id": "nexus:provider",
+    "count": 1
+  }
+}

@@ -1,0 +1,116 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+allprojects {
+    group = 'dev.nexusstorage'
+    version = rootProject.modVersion
+}
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+evaluationDependsOn(':core')
+def coreSource = project(':core').sourceSets.main
+neoForge {
+    version = project.neoVersion
+    mods {
+        nexus {
+            sourceSet sourceSets.main
+            sourceSet coreSource
+        }
+    }
+    runs {
+        client {
+            client()
+            // Only the local development client uses OpenAL Soft's silent output.
+            environment 'ALSOFT_DRIVERS', 'null'
+        }
+        server { server() }
+        gameTestServer {
+            type = 'gameTestServer'
+            if(project.providers.gradleProperty('extra').isPresent()) systemProperty 'neoforge.enabledGameTestNamespaces','minecraft,nexus'
+            gameDirectory = project.layout.buildDirectory.dir(project.providers.gradleProperty('compat').isPresent() ? project.providers.gradleProperty('compatWorld').getOrElse('gametest-compat') : project.providers.gradleProperty('mek').isPresent() ?
+                'gametest-mek' : 'gametest-base')
+        }
+    }
+}
+repositories {
+    maven { url='https://modmaven.dev'; content { includeGroup 'mekanism' } }
+    maven { url = 'https://maven.blamejared.com'; content { includeGroup 'mezz.jei' } }
+    maven { url = 'https://maven.terraformersmc.com/releases'; content { includeGroup 'dev.emi' } }
+}
+dependencies {
+    implementation project(':core')
+    if(file('viewer-libs/mekanism.jar').exists()) compileOnly files('viewer-libs/mekanism.jar')
+    else compileOnly('mekanism:Mekanism:1.21.1-10.7.19.85') { transitive=false }
+    if(providers.gradleProperty('mek').isPresent()) runtimeOnly files('viewer-libs/mekanism.jar')
+    ['jei':'mezz.jei:jei-1.21.1-neoforge:19.76.1.484','emi':'dev.emi:emi-neoforge:1.1.24+1.21.1'].each { id, gav ->
+        def cached = file("viewer-libs/${id}.jar")
+        if (cached.exists()) compileOnly files(cached)
+        else compileOnly(gav) { transitive = false }
+        if (providers.gradleProperty('viewer').orElse('').get().split(',').contains(id)) {
+            if(cached.exists()) runtimeOnly files(cached)
+            else runtimeOnly(gav) { transitive = false }
+        }
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.processResources {
+    inputs.property('modVersion', project.version)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(modVersion: project.version) }
+}
+def coreOutput = project(':core').sourceSets.main.output
+tasks.jar {
+    exclude 'dev/nexusstorage/NexusTests*.class'
+    exclude 'dev/nexusstorage/ChemSmoke.class'
+    exclude 'dev/nexusstorage/ModelSmoke.class'
+    exclude 'dev/nexusstorage/ViewerSmoke*.class'
+    exclude 'dev/nexusstorage/TerminalSmoke*.class'
+    exclude 'dev/nexusstorage/TerminalPreview.class'
+    dependsOn ':core:classes'
+    from(coreOutput)
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+tasks.register('verifyModJar') {
+    dependsOn tasks.jar
+    def archive = tasks.jar.archiveFile
+    inputs.file(archive)
+    doLast {
+        new java.util.zip.ZipFile(archive.get().asFile).withCloseable { zip ->
+            ['dev/nexusstorage/Nexus.class','dev/nexusstorage/core/Ledger.class',
+             'dev/nexusstorage/core/ClusterLinks.class',
+             'dev/nexusstorage/core/TransferJournal.class','dev/nexusstorage/core/Production.class',
+             'dev/nexusstorage/core/Network.class','dev/nexusstorage/core/DiskPolicy.class',
+             'META-INF/neoforge.mods.toml'].each { path ->
+                if (!zip.getEntry(path)) throw new GradleException("Missing ${path}")
+            }
+            if (zip.getEntry('dev/nexusstorage/core/RuleChecks.class') || zip.entries().any { it.name.startsWith('dev/nexusstorage/NexusTests') || it.name.startsWith('dev/nexusstorage/ParityTests') })
+                throw new GradleException('Test classes found in mod')
+        }
+    }
+}
+tasks.check { dependsOn ':core:check', verifyModJar }
+if (providers.gradleProperty('viewer').orElse('').get().split(',').contains('jei')) {
+    repositories { maven { url = 'https://maven.blamejared.com'; content { includeGroup 'net.mezzdev.config' } } }
+    dependencies {
+        if(file('viewer-libs/mezz_config.jar').exists()) runtimeOnly files('viewer-libs/mezz_config.jar')
+        else runtimeOnly 'net.mezzdev.config:mezz_config-1.21.1-neoforge:0.7.1'
+    }
+}
+
+// Local integration fixtures only. No third-party mod is bundled or required by Nexus.
+if (providers.gradleProperty('compat').isPresent()) {
+    sourceSets.main.java.srcDir 'src/compat/java'
+    dependencies {
+        if (providers.gradleProperty('extra').isPresent()) {
+            runtimeOnly fileTree('viewer-libs/extra') {
+                if(project.providers.gradleProperty('gt').isPresent()) include 'B1CBVXHX.jar','3WjjSM5O.jar'
+                else {
+                    include '*.jar'
+                    exclude 'B1CBVXHX.jar','3WjjSM5O.jar'
+                }
+            }
+            if(project.providers.gradleProperty('gt').isPresent()) runtimeOnly files('viewer-libs/gt146.jar')
+        }
+        implementation files(['ae2','Ck4E7v7R','9s6osm5g','flux','powah','modern-industrialization','iron-furnaces','mekanism'].collect { "viewer-libs/${it}.jar" })
+    }
+    tasks.jar { exclude 'dev/nexusstorage/ParityTests*.class' }
+}

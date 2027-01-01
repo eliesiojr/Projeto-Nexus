@@ -1,0 +1,15 @@
+# Regra permanente do Nexus
+
+Após alterar uma decisão, acrescente ou atualize sua entrada no [registro de rastreabilidade](docs/RASTREABILIDADE.md), com marco, motivo, evidência, estado e próxima ação.
+
+Após cada etapa, registre em RETOMADA.md a decisão, a entrega, a validação, os limites e o próximo passo. Atualize os documentos pertinentes antes de seguir. A retomada deve funcionar em outro chat ou outra IA sem histórico.
+
+A pasta Nexus é a fonte de continuidade deste projeto. Toda alteração de código, arte, decisão ou teste precisa atualizar a documentação pertinente aqui, no mesmo ciclo. Não dependa do histórico da conversa ou de caminhos de outra máquina.
+
+1. Leia RETOMADA.md, docs/RASTREABILIDADE.md, docs/ENGENHARIA.md, docs/MANUAL.md e gradle.properties antes de alterar o projeto. Verifique git status e git log. Preserve alterações do usuário. Não misture repositórios no Graphify. Confirme a identidade e o SHA antes de confiar no grafo.
+2. Trabalhe em ordem. Estabilize e teste cada prioridade antes da próxima. O usuário autorizou iniciar P4 a P6 e manter a revisão das correções e regressões de P1 a P3. Testes de regressão continuam necessários a cada alteração.
+3. Registre decisões com motivo, regra, impacto e teste. Separe decisões do usuário, parâmetros experimentais e propostas. Não trate o catálogo conceitual ou imagens antigas como prova de implementação.
+4. Mantenha prioridades, índice, resultados e próximas ações em RETOMADA.md. Registre histórico e mudanças em docs/RASTREABILIDADE.md, regras em docs/ENGENHARIA.md e uso em docs/MANUAL.md. Reutilize esses arquivos. Preserve docs/correcoes-original.md. Antes de concluir execute python tools/verify_handoff.py. Use commits locais por etapa validada. Não publique sem autorização.
+5. Use docs/evidencias/<versão> para relatórios e logs filtrados, docs/visual para imagens e catálogos, releases para os JARs verificados atual e anterior. Nunca publique um build com testes falhos como concluído. Preserve histórico e trabalho local. Não distribua dependências de terceiros, mundos ou caches.
+6. Use Java 21 e o Gradle Wrapper. Teste em mundos descartáveis e mantenha o cliente de desenvolvimento sem som. Documente resultados inesperados, correções, limitações e testes não executados. Mantenha a documentação em português, em Markdown. PDF ilustrado final somente quando solicitado.
+7. Antes de encerrar, confira os links locais e o manifesto de versões. Não altere projetos irmãos nem dependa da antiga pasta outputs.

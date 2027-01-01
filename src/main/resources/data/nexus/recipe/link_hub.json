@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shapeless","ingredients":[{"item":"nexus:case"},{"item":"nexus:photonic"},{"item":"nexus:photonic"},{"item":"nexus:engineering"},{"item":"nexus:cable_fiber"},{"item":"nexus:cable_fiber"}],"result":{"id":"nexus:link_hub","count":1}}

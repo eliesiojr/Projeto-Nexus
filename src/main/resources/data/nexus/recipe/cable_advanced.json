@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:cable_fiber"
+    },
+    {
+      "item": "nexus:ceramic"
+    }
+  ],
+  "result": {
+    "id": "nexus:cable_advanced",
+    "count": 1
+  }
+}

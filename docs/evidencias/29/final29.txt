@@ -1,0 +1,36 @@
+PG25_PASS sequence, 180s steady flow, open path, off, capacity and fractional loss
+PASS automatic LINK, exclusive membership, fiber and DATA separation
+PASS single DATA input, shared output loads and switch limits
+PASS routes, switches and cluster limits
+PASS 10 disk tiers, 256M cap, core progression and overflow
+PASS 6 provider tiers, round robin, blocked destinations and budget transitions
+PASS JVM halt before commit: A=1200 B=50
+PASS JVM halt after commit: A=200 B=1050
+PASS replay, version, truncated tail and checksum, originals preserved
+PASS conflicting IDs, reserved destination space, cancellation
+PASS 100 contending requests, exactly 1 winner
+PASS 10000 in-memory moves with replay, distinct variants
+NEXUS_GAME_PASS floor, wall, clicked preference, bridge and support removal
+NEXUS_GAME_PASS cable socket, support, line, 16 dyes, disconnect
+CARDS_PASS 1 8 32 64 96 import and export
+CAPACITY_PASS 81 filters, bounded scans and rotation
+NEXUS_GAME_PASS copper, barrels, recovery, disconnect
+SUBNET_PASS 43200 accelerated pairs, conserved 20, ms=426
+NEXUS_GAME_PASS guide and tab catalog: 131 entries, 120 craftable entries, 3 process fluids and encoded pattern
+NEXUS_GAME_PASS compressed file, schema rejection, overwrite protection
+NEXUS_GAME_PASS cancellation and 256M panel move: 2147352576
+NEXUS_GAME_PASS drive preview, partial, full, stale, duplicate, components, NBT, remount
+FLUID_BUS_PASS filtered export, mismatch, import
+RESERVOIR_PASS fill, no mixing, reload, drain
+MODES_PASS stonecutting, smithing and physical processing
+NEXUS_GAME_PASS viewer preview, ownership, explicit save, duplicate
+NEXUS_GAME_PASS live terminal, amount, stale action, pause, resume, history
+NEXUS_GAME_PASS encoding separate from orders, replace, alternatives, historical receipt, blast furnace
+NEXUS_GAME_PASS simulation, missing stock, repeat orders, alternative recipe, cancel, pause, furnace, pattern sources
+CLAIMS_PASS partial reload, 7 iron, 400 water, hydrogen=false
+NEXUS_GAME_PASS first craft, 7 active channels, power, 4 planks
+ENERGY_PASS all tiers, shared limit, missing card
+NEXUS_GAME_PASS encoded pattern, dependency planning and output
+NEXUS_GAME_PASS furnace dispatch and collection
+[22:31:56] [Server thread/INFO] [minecraft/GameTestServer]: All 34 required tests passed :)
+BUILD SUCCESSFUL in 22s

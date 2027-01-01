@@ -1,0 +1,458 @@
+# Nexus • Decisões e histórico até Dev.29
+
+A [retomada](../RETOMADA.md) informa a versão executável. Os registros até Dev.28 conservam a época em que foram escritos. Decisões posteriores prevalecem sobre propostas. Datas sem evidência individual continuam relativas.
+
+## Mudanças de 31/12/2026 após ESC-11
+
+| ID | Motivo e decisão | Evidência e estado |
+|---|---|---|
+| TER-14 | Preservar mundos atuais durante a transição. Separar produção existente da leitura quente → morno → frio. Sem mistura térmica fictícia. | ThermalProcess, ThermalMenu, ThermalScreen. Dev.29. Dutos e migração pendentes |
+| TER-15 | Usuário pediu pausa, Auto e quatro limites. Implementação soma quartos de lote a cada segundo para evitar arredondar taxas pequenas a zero. Auto tem o mesmo teto de 100%. | NexusTests, [servidor](evidencias/29/final29.txt). A reserva máxima de três minutos ainda deve ser dimensionada para a V8 |
+| LIV-29 | Interfaces antes do livro. Acrescentar instruções de operação aos exemplos das três máquinas. | GuideScreen e TerminalSmoke, [cliente](evidencias/29/final-client.txt). Testada navegação da torre. Demais peças precisam de revisão |
+| ESC-12 | Usuário pediu menos arquivos e continuidade sem chat. Incorporar prioridades na retomada, decisões e versões aqui, guias no manual e especificações em engenharia. Preservar pedido original e histórico 06. | Git local iniciado em cfc2d67. Revogadas orientações antigas de manter um arquivo por etapa |
+| ESC-13 | Usuário solicitou Git e Graphify. Manter código sob controle de versão local e separar indexação externa. | Estado da conexão na retomada. Conferir SHA antes de usar o grafo |
+
+## Referência anterior à Dev.29
+
+[RASTREABILIDADE](#ref-docs-rastreabilidade) · [DECISOES](#ref-docs-decisoes) · [CHANGELOG](#ref--changelog) · [AUDITORIA-CORRECOES](#ref-docs-auditoria-correcoes) · [RESULTADOS](#ref-28-resultados)
+
+
+<a id="ref-docs-rastreabilidade"></a>
+
+## Como ler as datas e os estados
+
+As mensagens disponíveis não têm data individual verificável. Cada entrada usa a ordem das decisões e uma versão, documento ou artefato como marco. Os horários de gravação abaixo, em UTC−03:00, datam arquivos e podem refletir cópias ou regenerações. A pasta consultada não contém histórico Git local.
+
+**Decidido** indica pedido ou aprovação do usuário. **Em jogo** indica comportamento encontrado na versão citada. **Parcial** indica implementação com limites ou cobertura incompleta. **Proposto** indica escolha do assistente ou parâmetro em estudo. **Substituído** indica uma etapa histórica. A combinação «decidido, pendente» indica compromisso de projeto que ainda precisa de implementação.
+
+## Linha do tempo verificável
+
+| Marco | Evidência | Desenvolvimento |
+|---|---|---|
+| Concepção, antes das alfas | Documentos de arquitetura e persistência gravados em 28/12/2026 | Padrões do AE2 em lote evoluíram para um mod independente para ATM10 |
+| Dev.1–4 | Histórico e documentos de 28/12 | Núcleo de regras, SSDs, controlador, Mini Rack, dispositivos e primeiros modelos e manual |
+| Dev.5–11 | Documentos de terminal e compatibilidade, parte registrada em 29/12 | JEI/EMI, revisão dos terminais, filtros, processamento, símbolos, energia |
+| Dev.12–23 | Relatórios entre 29 e 30/12. JAR Dev.23 de 30/12 às 13:19 | Desempenho, infraestrutura, GPU, rotas, filas, reservas e gabinete visual unificado |
+| Dev.24 | JAR de 30/12 às 18:02 | Cadeia de fabricação de PG25 e refrigeração modular externa |
+| Dev.25 | JAR de 30/12 às 18:24 | P1 a P3 em alfa, com testes de máquinas e interfaces |
+| Dev.26 | JAR de 30/12 às 23:11 | Correções do documento original, unificação dos Drives e FE entre faces |
+| Dev.27 | JAR de 31/12 às 11:28 | Provedor fino, torre, manual, início de P4 a P6 |
+| Torre em V, V1–V7 | Imagens de 31/12 entre 11:41 e 12:11 | Geometria escalável, reforços, dutos, marca, interfaces e controles em prévias |
+| Dev.28 | JAR de 31/12 às 12:14 | Sete comparações no livro de autocraft |
+| Rede térmica C | Prévia B às 12:25, C às 12:26, cena às 12:28 de 31/12 | B foi decisão preliminar. C prevaleceu após o usuário ler a terceira opção |
+| PG25 V8 | Interface às 12:32, modelo do misturador às 12:34 de 31/12 | Fabricação separada. Torre passa a resfriar quente → morno → frio |
+| Confirmação atual | Mensagem posterior à V8 sobre o retorno e a perda | Reter perda de 40% durante circulação para demandar reposição contínua |
+
+[Histórico de versões](RASTREABILIDADE.md#ref--changelog) · [Arquivos verificados](../releases/SHA256SUMS.txt) · [Retomada](../RETOMADA.md#ref--retomada)
+
+## Escopo e identidade
+
+| ID | Decisão e marco | Mudança e circunstância | Situação |
+|---|---|---|---|
+| ESC-01 | Na concepção, criar padrões do AE2 em lote com seleção individual em abas | A ideia cresceu para um mod independente com armazenamento, canais, servidores e refrigeração. A gravação em cadeia foi removida mais tarde | Decidido. Autocraft inicial |
+| ESC-02 | Minecraft Java 1.21.1, NeoForge e Java 21, voltado ao ATM10 | AE2, AdvancedAE, ExtendedAE, MEGA Cells e Applied Mekanistics definem a referência funcional | Equivalência integral é meta. [Arquitetura](ENGENHARIA.md#ref-docs-arquitetura-tecnica) |
+| ESC-03 | Excluir armazenamento espacial e troca automática de ferramentas | Formation Plane e Annihilation Plane permaneceram. As alfas da Dev.27 cobrem blocos simples | Decidido e parcial. [Prioridades](../RETOMADA.md#ref-docs-prioridades) |
+| ESC-04 | Referência estética de SQ-Nuclear e hardware real | Estudos brilhantes ou caricatos foram rejeitados. Manter aço escuro, poucos LEDs, profundidade, máquinas reconhecíveis pela forma e modelos próprios | Decidido. Modelos |
+| ESC-05 | CPU selecionada no primeiro estudo. GPU redesenhada a partir da placa enterprise | Duas placas longas, ventiladores pequenos em cima e frente aberta para expor o conjunto. Bandejas, fontes, fãs, chiller e conexões grandes receberam críticas | Direção estética decidida. Acabamento por peça em revisão. Design |
+| ESC-06 | Manual no jogo, aba criativa, capítulos de progressão, receitas, animações, diagramas e glossário | Markdown com imagens vinculadas durante o desenvolvimento. PDF ilustrado quando solicitado. Centralizar versões e decisões na pasta Nexus | Vigente. Manual · [Regra permanente](../AGENTS.md) |
+| ESC-07 | Priorizar P1 autocraft, P2 provedores, P3 terminais, P4 equivalência, P5 progressão e P6 estabilidade | A autorização posterior abriu P4 a P6. Dev.27 iniciou as três. O pedido de instalar mods no perfil CurseForge Teste foi cancelado | Trabalho em ambientes isolados. [Lista mestra](../RETOMADA.md#ref-docs-prioridades) |
+
+## Rede, energia e armazenamento
+
+| ID | Decisão e marco | Mudança e circunstância | Situação |
+|---|---|---|---|
+| RED-01 | Canais limitados por CPU, NIC e cabo. Consumo por aparelho fixo | Placa de eficiência descartada. Equipamentos melhores ganham capacidade e velocidade. Evitar fontes de canais em série | Decidido. [Arquitetura](ENGENHARIA.md#ref-docs-arquitetura-tecnica) |
+| RED-02 | Backbone exclusivo avaliado e simplificado | Portas LINK integradas e fibra existente. Um tipo de switch DATA, até 512 canais por entrada, sem cascata. Quatro racks de 2.048 por LINK dão 8.192 teóricos sujeitos às rotas | Em jogo com limites. Infraestrutura |
+| RED-03 | Cabos finos, pintáveis, suportes no chão e na parede | Modelos anteriores pareciam grossos. Diferenciar tiers por geometria e alinhar dispositivos compactos às faces | Parcial. Modelos · [Auditoria](RASTREABILIDADE.md#ref-docs-auditoria-correcoes) |
+| RED-04 | Retirar contagem de canais do terminal geral | Analisador e cabos inteligentes exibem consumo no local | Em jogo desde Dev.11. Terminais |
+| ENE-01 | Energia pelos cabos com cartão e quatro tiers na escala Mekanism | Na Dev.11 cartões no trajeto. Na Dev.26 rota entre bateria e máquina com cartão nas duas faces. O método legado de alimentação do controlador permanece documentado | Em jogo. Taxas da rota entre faces de 3.200, 51.200, 409.600 e 3.276.800 FE/t. Dev.26 |
+| ENE-02 | Cartão de energia nas pontas que conectam às máquinas | Inclui importador de entrada, exportador, armazenamento externo e provedores. O fornecimento depende de extração e inserção na face. Geradores que apenas empurram precisam de bateria intermediária | Parcial por máquina. Dev.26 |
+| SSD-01 | SSD removível conserva conteúdo. Componentes personalizados identificam variantes | Limitar tipos para controlar custo. Contabilidade de oito unidades por byte de carga, além do custo por tipo | Em jogo. [Política](../core/src/main/java/dev/nexusstorage/core/DiskPolicy.java) |
+| SSD-02 | 1G foi avaliado. Usuário encerrou progressão em 256M | Regra jogável de 63 tipos até 64K, 127 de 256K a 4M e 255 de 16M a 256M. A classificação de 64K foi escolha de implementação | Em jogo. [Decisões](RASTREABILIDADE.md#ref-docs-decisoes) |
+| SSD-03 | Três núcleos do nível anterior por núcleo novo | Mantido para que 256M seja fim de jogo e motive fazendas e automação | Decidido, medir curva em partida. Dev.27 |
+| SSD-04 | Transferência simples entre SSDs | Painel do Drive com prévia e confirmação. Excedente preservado na origem. Disco vazio pode ser desmontado | Em jogo. Alfa |
+| SSD-05 | Drive, Storage Server e Storage Shelf confundiam o jogador | Dev.26 unificou em Drive avulso ou modular de oito baias. Identificadores antigos preservados. Dev.27 corrigiu receita de conversão sobrescrita | Em jogo. Migração real pendente. Correções |
+| SSD-06 | Acesso a baús externos e filtros para cada meio | Versão híbrida apareceu em Dev.8. Em Dev.9 saíram SSDs separados para fluido e químico, com retirada legada para migração. Balde comum ou tanque compatível para coleta | Em jogo e parcial por integração. Dev.9 |
+| SSD-07 | Partição e prioridade de armazenamento | Dev.27 trouxe partição de uma variante com componentes e prioridade por Drive | Alfa. Dev.27 |
+
+## Terminais, padrões e autocraft
+
+| ID | Decisão e marco | Mudança e circunstância | Situação |
+|---|---|---|---|
+| UI-01 | Primeiras telas tinham catálogo, histórico, atualização e revisão | Usuário pediu fluxo direto. Saíram o catálogo, o botão Atualizar, a aba Histórico e a revisão obrigatória do pedido. Ícones usam aparência nativa | Dev.5–11. Comparativo |
+| UI-02 | Terminais integrados, com Craft e Padrões separados | Grade de bancada, gestos, X para limpar, temas claro e escuro, opções laterais iconográficas, tamanho de grade adaptável e versão de face | Alfa jogável. Dev.7 · Dev.25 |
+| UI-03 | Abrir o padrão do ingrediente e editar no provedor sem ir à máquina | O exemplo do núcleo 64K e seu 16K motivou navegação. A cadeia automática saiu por receitas alternativas como madeira por essência | Decidido e parcial. Autocraft inicial |
+| UI-04 | Transferência pelo botão do JEI/EMI dentro da tela aberta | Substituiu importação separada. Padrões em branco disponíveis no slot, rede ou inventário. Padrão codificado com identificação por Shift, ícone nativo e sem brilho encantado | Perfis de cliente testados na Dev.25. Evidências |
+| UI-05 | Lista de máquinas, agrupamento de padrões e expansão do provedor | Shift congela atualização da organização enquanto se interage. Tamanho da grade ajustável conforme espaço | Alfa. Terminais |
+| UI-06 | Filtros com amostras, rolagem, nove posições básicas e cartões | Quatro vagas compartilhadas. Capacidade até 81 posições. Aceleração de barramento até 96 itens por operação no limite atual | Em jogo. Cartões |
+| UI-07 | Interface do gerador e terminais portáteis | Dev.11 implementou gerador. P3 acrescentou alcance, amplificação, acesso interdimensional e monitoramento | Parcial. Dev.11 · [P3](../RETOMADA.md#ref-docs-prioridades) |
+| PAT-01 | Bancada e processamento industrial em modos próprios | Provedor avançado recebe face por ingrediente, seleção de slot, faces visíveis, retorno de produtos e subprodutos, bloqueio, rodízio, capacidade e aceleração | Alfa. Depende de acesso exposto pela máquina. Dev.25 |
+| PAT-02 | Químico e fluido podem ser enviados pelo pedido quando declarados | Máquina dedicada pode receber insumo de fora e usar padrão com itens apenas. Entrega parcial registra posição e quantidade entregue. Validação com infusora real nos dois modos | Em jogo em alfa. Testes Dev.27 |
+| PAT-03 | Provedor bloco e fino precisam encostar na máquina | Só a versão de face ganhou tomada traseira única. Bloco mantém vários alvos. Dev.27 introduziu conexão com trilhas e contatos e ajuste a recuos | Em jogo com limites de geometria. Captura |
+| PAT-04 | Comparação de velocidade com ExtendedAE | Usuário pediu equivalência com o Extended e estabilidade. Teto teórico atual do Nexus é até 12 operações de bancada/s por rack VI com equipamento suficiente. Equivalência de vazão segue em aberto | Meta sujeita a medições. Desempenho · [Guia](MANUAL.md#ref-docs-guia-autocraft) |
+| FAB-01 | Mini Rack 6U com servidor Basic como início | Mais tarde surgiram racks mistos, GPUs para vias, RAM para etapas e bandeja como fila separada. Dev.28 documenta 256 a 1.536 etapas, 1 a 6 vias e até 64 execuções finais por pedido | Em jogo. [Guia](MANUAL.md#ref-docs-guia-autocraft) |
+| FAB-02 | Pedido de 100 mil itens revelou diferença entre etapas e memória temporária | Na Dev.28, um pedido cabe pelo limite de execuções, dependências, etapas, recursos e espaço de saída. A nova proposta reserva capacidade de trabalho por volume do pedido. Fórmula de reserva e execução em lotes ainda precisam de decisão | Proposto. [Guia vigente](MANUAL.md#ref-docs-guia-autocraft) |
+| FAB-03 | Usuário decidiu manter GB e mostrar a capacidade em itens | Proposta de 1 GB para 1.024 itens e indicadores em tooltip, rack e monitoramento. Fluidos e químicos precisam de medidas próprias, por decisão do usuário | Decidido quanto às medidas. Valores em avaliação |
+| FAB-04 | Proposta de RAM única com três limites independentes por GB | Proposta inicial de 1.024.000 mB por GB para ambos foi seguida por sugestão de 128.000 mB para fluidos e 64.000 mB para químicos. Recursos fornecidos externamente e omitidos do padrão não ocupariam aquela reserva | Proposto. Sem implementação ou aprovação numérica explícita |
+| FAB-05 | Usuário quer ampliar RAM sem outro executor obrigatório | Bandejas de memória e GPU, gabinete dedicado à expansão via LINK, sem NIC se só compartilha recursos. Dados de pedidos persistidos fora da RAM para remoção e retomada seguras | Arquitetura proposta, fronteiras de compartilhamento a validar. [Gabinetes](ENGENHARIA.md#ref-docs-gabinete-modular) |
+| FAB-06 | Dev.28 acrescentou “Comparar níveis” ao livro a pedido do usuário | Sete páginas. Exemplo de 64 gravetos ocupa 16 etapas com tábuas e 24 com troncos. GPU V já atinge o teto da VI com CPU VI | Em jogo e navegação testada. Balanceamento da GPU VI pendente. [Resultados](RASTREABILIDADE.md#ref-28-resultados) |
+
+## Gabinetes e progressão física
+
+| ID | Decisão e marco | Mudança e circunstância | Situação |
+|---|---|---|---|
+| GAB-01 | Cogitados servidores separados de armazenamento e processamento | Usuário escolheu gabinete híbrido configurável. Bandejas e SSDs visíveis, vazios recuados, porta de vidro e moldura única sem divisões marcadas | Dev.21–23. Gabinetes |
+| GAB-02 | Gabinete válido 2×2 ou 2×3, Mini Rack separado | Rack completo fornece canais e substitui controlador compacto. Dev.26 unificou o Drive. Dev.27 ajustou fechamento pelo vidro e painel de calor | Em jogo. Dev.27 |
+| GAB-03 | Retirar NIC e fontes das posições frontais, aprovação explícita após discutir slots fixos | Uma NIC e dois compartimentos de fonte atrás. Quatro ou seis posições frontais para CPU, RAM, GPU e Drive. Link e FE pela base no protótipo compacto são proposta de layout | Decidido e pendente de integração. Soma ou redundância das fontes em aberto. [Gabinete](ENGENHARIA.md#ref-docs-gabinete-modular) |
+| PRO-01 | Últimos tiers exigem componentes especiais e máquina própria | Prensa Dev.27 com placa gravada e chip ressonante. Custos experimentais e proporção 3:1 mantida nos núcleos | Alfa. Dev.27 |
+| PRO-02 | Minério raro cultivável, Miner coleta fragmentos e só ferramenta Nexus move a matriz | Matriz do End, cristais e extrator na Dev.27. Proteção contra pistão e caixa de papelão | Crescimento induzido testado. Miner e geração natural pendentes. Resultados |
+
+## Refrigeração • decisões e revisões
+
+| ID | Decisão e marco | Mudança e circunstância | Situação |
+|---|---|---|---|
+| TER-01 | Refrigeração externa, modular e compartilhada pelos racks vizinhos | Solicitação inicial de uma entrada por multibloco, aumento de calor por proximidade. Implementação soma 15% por outro rack da fileira até 75%. Água comum passa por desmineralização | Em jogo desde Dev.24. [Linha térmica](ENGENHARIA.md#ref-docs-termica) |
+| TER-02 | Refrigerante líquido em mB, inspirado em PG25 | Ideia de cargas substituída por máquina de desmineralizar, misturador de concentrado e torre modular que mistura. Receita jogável de 750 mB + 250 mB e 4.000 FE por 1.000 mB | Em jogo na Dev.28. Separação futura em TER-10. [Linha térmica](ENGENHARIA.md#ref-docs-termica) |
+| TER-03 | Torre jogável 3×3 oca de 2 a 6 alturas | Dev.27 adicionou base, lamelas e ventilação. Usuário pediu perfil em V, base vazada e máquina única. Passou por 3×2, 3×3 ou 3×4 sem fechar a interpretação antes de escolher máximo 5×9×8 | Máximo decidido para o projeto futuro. Modelo inicial |
+| TER-04 | V1 a V4, 31/12, de 11:41 a 11:50 | V1 com três escalas. V2 reforçou pés trapezoidais e três painéis de três blocos por lateral. V3 ligou portas ao corpo com dutos inferiores. V4 afastou dutos dos pés e adicionou marca Nexus | Prévia externa. V2 · V3 · V4 |
+| TER-05 | V5 e V6, 31/12, de 11:53 a 11:59 | Quatro conexões de fabricação, em 2×2 na menor. Terminal a cerca de dois blocos nas maiores. Três variantes. V6 estendeu juntas e parafusos às chapas lisas | Modelo de produção anterior. Reaproveitar estética e trajetos, revisar portas da nova função. Traseiras |
+| TER-06 | Interface moderna com energia vertical, indicação de processo e temas | Controles exclusivos de teste ficaram no simulador. Usuário pediu liga/desliga e Automático, 25%, 50%, 75%, 100%. V7 ensaiou os controles | Decidido. [V7 e testes](ENGENHARIA.md#ref-rev7-leia-me) |
+| TER-07 | Autonomia de produção de cerca de 3 minutos no máximo | 32.000 FE durariam só 8 s na menor da proposta de mistura. A V5 testou 720.000 FE, equivalentes a 180 s na menor a plena carga, 60 s na intermediária e cerca de 26 s na maior | Meta de autonomia preservada. Recalcular energia após transferência de função. V5 |
+| TER-08 | Usuário aceitou maior produzir 7× a menor e pediu quatro clusters no último tier consumindo 90% | Corrigida confusão entre quatro racks e quatro clusters. Quatro clusters completos são 16 racks. Proposta nominal de 7.000 mB/s fabricados e 6.300 mB/s repostos em carga máxima. Com perda de 40%, a vazão de referência deve ser 15.750 mB/s | Metas aprovadas, implementação pendente. Dimensionamento |
+| TER-09 | Duto simples em série, opção B, escolhido preliminarmente | Usuário leu depois a C e a aprovou. Um duto duplo prolongado entre gabinetes, ida e retorno independentes, ramais térmicos paralelos e sem retorno externo exclusivo do último rack | C vigente. [Circuito](visual/gabinete-c/circuito.png) |
+| TER-10 | Inicialmente a torre fabricava e outra central resfriava | Usuário pediu inversão compatível com o aspecto industrial da torre. Desde V8, misturador separado fabrica morno, torre em V recircula e resfria. A antiga cena torre + central serve como histórico da topologia e dos encaixes | Decidido, fora do jogo. [V8](ENGENHARIA.md#ref-rev8-leia-me) |
+| TER-11 | Direção explícita quente → morno → frio | Corrigida interpretação de que a junção de quente e morno geraria frio. O radiador retira calor na primeira etapa e o compressor na segunda. Reposição entra no estágio morno | Decidido. Temperaturas de 65, 25 e 5 °C são proposta de jogo. [Simulador](visual/torre-v/rev8/PG25.html) |
+| TER-12 | Usuário reiterou a necessidade de perda para manter fabricação de PG25 | Fluido que sai dos racks retorna aquecido na via laranja. Morno é o estágio interno após a primeira retirada de calor. Mantida perda de 40% sobre o volume que efetivamente circulou, uma vez no circuito. Volumes em espera não sofrem essa perda | Decisão atual. Calibração, curva de carga e recuperação após falta pendentes |
+| TER-13 | Misturador novo com dois reservatórios e agitador | Modelo 3×2×2, água e concentrado em portas distintas, FE e saída morna. Conservar a receita da versão anterior como ponto de partida | Proposto. [Prévia](visual/torre-v/rev8/misturador.png) |
+
+### Saldo da perda na configuração de referência
+
+| Local | Vazão média em 20 TPS | Destino |
+|---|---:|---|
+| Saída fria da torre | 15.750 mB/s | Duto de ida e 16 racks sob carga de referência |
+| Perda no circuito | 6.300 mB/s | Volume a repor |
+| Retorno aquecido | 9.450 mB/s | Via de retorno e primeira etapa da torre |
+| Saída da primeira etapa | 9.450 mB/s | Tanque morno |
+| Misturador | 6.300 mB/s | Reposição no tanque morno |
+| Entrada da segunda etapa | 15.750 mB/s | Compressor e tanque frio |
+
+A soma no tanque morno junta volumes que já estão no mesmo estágio. O compressor retira calor para produzir o fluxo frio. Para ocupar 90% das duas máquinas no cenário de referência, as capacidades nominais propostas são 7.000 mB/s de fabricação e 17.500 mB/s de resfriamento. Os 700 mB/s de folga na fabricação representam 10% da capacidade nominal. A perda deve acompanhar a vazão efetiva para evitar gasto com racks parados e perdas repetidas a cada gabinete. A implementação deve conservar volume durante quebra e reconexão do retorno, respeitar falta de espaço e evitar saldo negativo. O simulador V8 ensaiou a sequência e o balanço por 180 s. O consumo energético e o layout final dos módulos ainda exigem testes no jogo.
+
+
+## Testes, incidentes e limites conhecidos
+
+| ID | Origem | Decisão ou correção | Evidência e lacuna |
+|---|---|---|---|
+| QA-01 | Pedido de comparar Nexus e AE2 com as mesmas entradas, receitas complexas e velocidade | Testes em redes separadas, mesmo servidor, conservação de resultados, tempo por operação e carga. Processamento inclui tanques Mekanism e rotas por face | Relatórios de compatibilidade e desempenho. Os números medidos não representam automaticamente o ATM10. Compatibilidade · Desempenho |
+| QA-02 | Pedido ampliado de integração | Investigar Mekanism, Powah, Flux Networks, Industrial Foregoing, Create, Thermal Series, Productive Bees, Mystical Agriculture, Functional Storage, Sophisticated Storage, Extended Industrialization, GregTech e SQ-Nuclear conforme disponibilidade. Havia também JEI, EMI e máquinas com entradas e saídas múltiplas | Disponibilidade, cenário parcial e aprovação devem ser registrados por mod. Relatório Dev.27 |
+| QA-03 | Dev.24–26 | Registrar 22 casos obrigatórios na Dev.24. Na Dev.25, 26 básicos, 55 ampliados e clientes JEI com Mekanism e EMI em sessões separadas. Dev.26 acrescentou unificação, rota FE e correções do documento original | Dev.24 · Dev.25 · Dev.26 |
+| QA-04 | Dev.27 | 33 testes básicos e 63 ampliados. GregTech teve dispensa interna pela caixa de bronze ausente. Receita externa de Productive Bees e conflito de mixins tiveram avisos. Cliente validou planos, recipientes, torre, encaixes e manual em cenários controlados | Resultados Dev.27 |
+| QA-05 | Correções transversais da Dev.27 | Gerador sobrescrevia receitas de conversão e modelo da torre, campo de painel tinha índice reaproveitado e captura cortava o topo. Ajustes registrados e repetição de testes | [Auditoria](RASTREABILIDADE.md#ref-docs-auditoria-correcoes) · Resultados |
+| QA-06 | Ensaio de torre em V anterior à Dev.28 publicada | O teste de tampa ainda esperava o estado antigo. Ensaio de base fixa revertido após pedido de avaliar primeiro o modelo. A Dev.28 publicada usa a versão de jogo da Dev.27 com páginas comparativas no manual | 33 testes básicos e sete páginas navegadas. [Resultados Dev.28](RASTREABILIDADE.md#ref-28-resultados) |
+| QA-07 | Proteção de recursos | Validar identidade do SSD, retiradas concorrentes, ejetar durante trabalho, retorno de pedido, chunks, perda de mods, migração e corrupção. Arquivo anterior ajuda recuperação, com restauração integral de mundo para evitar desalinhamento | Casos controlados e 43.200 ciclos acelerados. Queda real durante transferência, múltiplos clientes, migração e operação por horas em aberto. [Persistência](ENGENHARIA.md#ref-docs-persistencia-e-integridade) · [P6](../RETOMADA.md#ref-docs-prioridades) |
+| QA-08 | V7 e V8 | Simulador V7 ensaiou limites manuais e automático. V8 separou estados e validou conversão em dois passos, parada e conservação por 180 segundos simulados | Protótipo HTML. [V7](ENGENHARIA.md#ref-rev7-leia-me) · [V8](ENGENHARIA.md#ref-rev8-leia-me) |
+| QA-09 | Revisão integral solicitada no arquivo original | Painéis próprios para todas as máquinas, exemplos por item, atalhos G em telas de terceiros, encaixes de cabos e rack em todas orientações ficam sob auditoria contínua | [Pedido original](correcoes-original.md) · [Auditoria item a item](RASTREABILIDADE.md#ref-docs-auditoria-correcoes) |
+
+## Quadro de retomada e critérios de aceite
+
+| Dependência | O que já está decidido | O que falta fechar |
+|---|---|---|
+| Linha de PG25 | Separar fabricação e resfriamento. Usar quente → morno → frio com reposição no morno | Validar modelo do misturador, posições dos bocais e o uso das variantes. Mapear IDs, tanques e inventários antigos para migração |
+| Recirculação | Duto duplo, retorno aquecido e ramais em paralelo, perda de 40% uma vez | Ensaiar retorno interrompido, carga parcial, circuito vazio, desligamento, chunk ausente, reposição limitada e persistência. Definir seções e capacidade térmica |
+| Potência da torre | Liga/desliga, modo automático e quatro percentuais. Autonomia desejada de até três minutos | Medir FE por estágio, vazão simultânea e reserva que respeite a autonomia. Validar retomada e histerese do automático |
+| Gabinete | NIC e duas fontes no fundo, bandejas frontais modulares, manter vidro e profundidade | Definir comportamento da segunda fonte, regra de montagem, layout compacto e migração de componentes físicos |
+| Memória de fabricação | Manter GB e exibir capacidade com medidas próprias para itens, fluidos e químicos | Aprovar taxas, decidir pico de ocupação versus reserva total, limite de tipos, lotes, armazenamento intermediário e evento de remoção de RAM |
+| Processamento | Servidor coordena, Fabricator executa. Aceleração deve ser estável | Resolver sobreposição GPU V/VI, 64 execuções finais e comparativo com ExtendedAE sob a mesma carga |
+| Provedores e interface | Comandos diretos, quatro abas, padrões em separado, JEI/EMI e retorno configurável | Cobrir mais máquinas reais, todos os layouts de face, resultado por slot, produtos e subprodutos e usuário simultâneo |
+| Progressão e estabilidade | P4 a P6 em execução | Estabilizar planos, sub-redes, emissor, estoque, permissões, prensa, minério e cartas. Repetir teste completo e documentar cenário reprovado ou dispensado |
+| Manual | Explicar função, montagem, receita, interação e diagnóstico de cada peça | Atualizar o conteúdo no jogo quando a mecânica mudar. Preservar versão e exemplo de uso no índice |
+
+## Como registrar a próxima mudança
+
+1. Cite o ID existente ou acrescente um novo com tema claro.
+2. Registre a data verificável, quem decidiu, a regra anterior, a nova e a circunstância. Para marcos estimados, escreva a versão ou a ordem da conversa.
+3. Indique o escopo implementado e a versão testada. Associe um caminho de código, um registro de teste ou uma captura. Para uma proposta, registre o que precisa de aceite.
+4. Se uma regra for substituída, vincule a sucessora e preserve o histórico. Atualize o resumo vigente em RETOMADA.md e os documentos temáticos.
+5. Marque a próxima ação concreta e verifique os links. Guarde o original do usuário e preserve artefatos de versões anteriores.
+
+### Modelo para novas entradas
+
+| ID | Data ou marco | Solicitante e decisão | Regra anterior e motivo da alteração | Estado e versão | Evidência | Próxima ação |
+|---|---|---|---|---|---|---|
+| Tema-NN | Data local verificada ou versão | Pedido, aprovação ou proposta | Alteração e causa | Decidido, em jogo, parcial, proposto, substituído ou pendente | Caminho local | Cenário de aceite |
+
+A referência original de correções está preservada. Para continuar, consulte primeiro [retomada](../RETOMADA.md#ref--retomada), [decisões vigentes](RASTREABILIDADE.md#ref-docs-decisoes) e [prioridades](../RETOMADA.md#ref-docs-prioridades).
+
+## Ordem da retomada
+
+**ESC-08** • O usuário determinou interfaces primeiro e livro depois. A confirmação veio após a rodada do controlador térmico, com 34 GameTests aprovados. Priorizar a interface da torre e registrar comportamento observado antes de atualizá-lo no livro. [Evidência](ENGENHARIA.md#ref-docs-pg25-nucleo).
+
+**ESC-09** • O usuário pediu a organização da pasta e a retirada de duplicatas e itens inúteis (31/12/2026). Os arquivos retirados foram para uma pasta temporária e, com autorização do usuário, excluídos de vez, junto com a cópia dos textos anteriores. A pasta releases mantém Dev.27 e Dev.28. Estado: concluído.
+
+**ESC-10** • O usuário pediu para deixar só o principal (31/12/2026), para reduzir arquivos de busca. Documentos, imagens, evidências e geradores antigos saíram da pasta; cópia em ../Nexus-backup-2026-12-31.zip. Referências antigas viraram texto simples. Estado: concluído.
+
+**ESC-11** • A pedido do usuário, a especificação e o guia da edição 06 voltaram para docs (31/12/2026). Links para arquivos removidos viraram texto. Estado: concluído.
+
+
+<a id="ref-docs-decisoes"></a>
+
+> Registro anterior à Dev.29. Em caso de divergência, prevalece a síntese no início deste documento.
+
+# Contexto, objetivo e decisões
+
+
+
+**Ordem de retomada aprovada** • Interfaces primeiro, livro depois. Começar pela tela da torre baseada na V8. Mostrar quente, morno e frio, energia lateral, liga/desliga e seletor de vazão. Usar o [controlador persistente](ENGENHARIA.md#ref-docs-pg25-nucleo) para planejar os dados da tela. Os 34 GameTests passaram. Fluxo novo no mundo ainda depende de portas e dutos.
+
+[Histórico rastreável](RASTREABILIDADE.md#ref-docs-rastreabilidade) • Decisões, mudanças e evidências por assunto. TER-12 confirma a perda de 40% do volume circulado e a reposição no estágio morno. O retorno pelo duto continua aquecido.
+
+[V8 • Misturador e torre](ENGENHARIA.md#ref-rev8-leia-me) • O novo misturador fabrica PG25 morno. A torre resfria em série, quente → morno → frio. Substitui a função anterior nos planos. Dev.28 não alterada.
+
+A torre em V ficou responsável pela sequência quente → morno → frio. Misturador separado fornece PG25 morno ao estágio central. A antiga tela de mistura não representa mais a torre futura. Os parâmetros do simulador são experimentais.
+
+[Circuito C aprovado](visual/gabinete-c/circuito.png) • Duto duplo, sequência física e ramais paralelos. Retorno integrado em cada trecho. Substitui a escolha preliminar B. [Gabinetes](ENGENHARIA.md#ref-docs-gabinete-modular). Integração futura.
+
+[Gabinete modular](ENGENHARIA.md#ref-docs-gabinete-modular) • Uma NIC e duas fontes na traseira, quatro ou seis posições livres para bandejas frontais. Decisão aprovada. Migração e integração pendentes.
+
+Dev.28 • O usuário pediu exemplos de dimensionamento no livro e no [guia](MANUAL.md#ref-docs-guia-autocraft). Comparar níveis mostra os limites de cada peça e o uso de cartões no provedor. [Evidências](RASTREABILIDADE.md#ref-28-resultados). Mantido o balanceamento atual.
+
+[Interface PG25 V7](ENGENHARIA.md#ref-rev7-leia-me) • Liga/desliga e modos automático, 25%, 50%, 75% e 100% solicitados. Meta de 10.000 mB proposta no protótipo. Integração pendente.
+
+Usuário solicitou acabamento de chapa metálica também nos painéis lisos. V6 estende as juntas e parafusos à traseira e à base. Aguardar aprovação. O [guia de autocraft](MANUAL.md#ref-docs-guia-autocraft) descreve o código vigente, inclusive a sobreposição das GPUs V e VI no teto de vias.
+
+Estudo V5 da torre PG25 • Meta de 7×, quatro clusters completos com reposição de 90% da produção e perda de 40% do fluxo. Interface e modelos em avaliação. A regra futura substitui a circulação sem perdas apenas após integração.
+
+## Torre V4 • revisão visual para aprovação
+
+O usuário pediu dutos ligados diretamente ao corpo, afastados dos pés, e a marca Nexus. A versão máxima usa um coletor sob as aletas, quatro flanges, tubos suspensos e uma placa frontal com NEXUS em relevo. A tipografia e o X verde são uma proposta. Frente · Encaixes.
+
+## Torre V3 • conexão inferior
+
+O jogador pediu ligação visível entre as quatro tomadas e o corpo da máquina. No modelo máximo há três tubos de fluido e um eletroduto com curvas, colares de identificação e flanges inferiores. Proposta de montagem automática ao formar a torre. Aguardar aprovação e adaptar a outras dimensões antes de integrar. Vista interna.
+
+## Revisão 2 da torre PG25 • aguardando avaliação
+
+Modelo máximo 5×9×8 com quatro linhas de apoio trapezoidal e três painéis de três blocos por lateral. Mínimo solicitado de quatro conexões. Proposta traseira em quatro faces distintas, água desmineralizada, concentrado, FE e saída de PG25. Em largura 3 testar matriz 2×2. Validar alinhamento e isolamento de tubos vizinhos antes da integração. Comparativo · Portas.
+
+## Torre PG25 em V • revisão visual pendente
+
+Máximo solicitado de 5 de largura, 9 de profundidade e 8 de altura. Mínimo proposto 3×2×2. O modelo usa um conjunto de aletas inclinado por lado, ventiladores em duas linhas e controle baixo. Comparativo de escalas. Antes de integrar, definir formação da base com profundidade 2 e rendimento por tamanho. Validar montagem, expansão, desmontagem, acesso aos bocais e migração. O manual deverá explicar cada item, interação, montagem, exemplo e diagnóstico com navegação entre receitas.
+
+## Dev.27 · escopo vigente
+
+O usuário restringiu a tomada traseira única ao provedor fino para que o cabo fique alinhado com o encaixe de dados. O bloco mantém atendimento em vários lados. Conferir captura e testes de face. P4 a P6 autorizadas e iniciadas. Permanecem excluídos armazenamento espacial e troca de ferramentas.
+
+Escolhas experimentais para limitar o risco de duplicação e a complexidade inicial incluem planos para blocos simples, ponte local de estoques sem compartilhar canais, permissão por terminal e uma variante por partição. A geração anterior do arquivo de discos permite investigar danos, mas uma restauração isolada pode duplicar recursos. Custos da prensa, raridade, usos da ferramenta e progressão de materiais aguardam balanceamento. Parâmetros e ensaios.
+
+## Revisão Dev.26 · prevalece sobre regras anteriores
+
+Drive modular único de oito baias, sozinho ou em 2×2 e 2×3. Rack completo substitui controlador compacto. Servidor modular incompleto desliga. Miner pode colher fragmentos, só ferramenta Nexus deve mover a matriz cultivável na P5. Nove filtros básicos. Cartões de fluido e químico para automação e acesso externo. FE entre faces com cartão de entrada e de saída, sem SSD de energia ou cartão em cada cabo. Inclui provedor em bloco e fino e armazenamento externo configurável. Motivos, exemplos e limites.
+
+O Nexus é um mod independente para Minecraft Java 1.21.1, NeoForge 21.1.269 e Java 21. O objetivo é oferecer armazenamento digital, redes e produção automatizada em bases grandes como as do ATM10. AE2, AdvancedAE, ExtendedAE, MEGA Cells e Applied Mekanistics são referências funcionais. O núcleo deve operar sem esses mods. A equivalência total é uma meta. O [roteiro](../RETOMADA.md#ref-docs-prioridades) mede o progresso.
+
+## Regras do jogador
+
+- Um gabinete de até dois blocos de largura por três de altura aceita armazenamento, processamento ou uma combinação. Não forçar o jogador a separar os dois. O módulo superior esquerdo define a estrutura. O servidor dedicado de armazenamento precisa de um controlador de rede.
+- Aparência industrial original inspirada em hardware de datacenter e na riqueza de detalhes do SQ-Nuclear. Aço escuro, poucos LEDs, sem brilho exagerado. As máquinas devem ser reconhecíveis pela silhueta. Laterais unificadas, bandejas recuadas e porta de vidro. Mostrar baia vazia quando não houver SSD. GPU com dois aceleradores longos e pequenos ventiladores superiores. Conexões traseiras discretas.
+- Cabos finos, pintáveis, com trajetos de piso, teto e parede. Adaptadores compactos para importação, exportação e armazenamento externo. Energia no cabo somente com cartão de energia, quatro níveis e custo crescente. Mostrar canais no analisador e cabos inteligentes, manter o terminal limpo.
+- Manter portas LINK, evitar complexidade desnecessária de redes. Uma categoria de switch DATA com 512 canais no máximo. Não permitir expansão infinita em cascata. CPU, NIC e cabo limitam o orçamento. Até quatro servidores de 2.048 canais representam 8.192 teóricos, sujeitos a portas e rotas. Por aparelho o custo de canal é fixo. Sem placa de eficiência. Níveis melhores elevam capacidade e velocidade dentro de limites testados.
+- SSDs removíveis preservam conteúdo. Transferência entre dois SSDs pelo painel do Drive. Proteger contra identidade duplicada. Itens com componentes distintos, inclusive equipamentos personalizados, ocupam variantes distintas. Discos de fluidos e químicos separados. Recipiente compatível para retirar recursos.
+- Teto em 256M, sem 1G. Na implementação atual, níveis de 1K a 64K têm 63 tipos, 256K a 4M têm 127 e 16M a 256M têm 255. O nível 64K segue a regra inferior por escolha de implementação. Oito unidades por byte de carga mais custo por tipo. Cada núcleo exige três do anterior. Ver [DiskPolicy](../core/src/main/java/dev/nexusstorage/core/DiskPolicy.java).
+- Terminais de bloco e de face. Quatro abas de uso principal, temas claro e escuro, atalhos laterais e ícones nativos. Sem aba Histórico, catálogo, atualização manual ou confirmação extra obrigatória do pedido. Grade de bancada com interações do Minecraft. Reduzir descrições e botões redundantes.
+- Padrões ficam em aba separada. Escolha manual de receita, navegação até o ingrediente, edição remota do padrão original no provedor e criação explícita de outro. Sem gravação automática em cadeia. Transferir com o botão de receita do JEI ou EMI enquanto o terminal está aberto. Padrões em branco persistentes, sem brilho de encantamento, identificação com Shift. Provedores agrupados por máquina.
+- Filtros em grade com amostras e rolagem, melhorias de capacidade e aceleração. Processamento deve aceitar máquina dedicada abastecida externamente ou insumo químico declarado pelo jogador. Preservar saídas e subprodutos. Velocidade de referência dos fabricadores estendidos sujeita a medições de estabilidade.
+- Refrigeração externa ao rack. Central modular, tubulação única para gabinetes juntos, água comum proibida na refrigeração, desmineralizador independente obrigatório, concentrado no misturador e PG25 líquido em torre multibloco. Substitui as ideias anteriores de cargas e receita de bancada. Ver [linha térmica](ENGENHARIA.md#ref-docs-termica).
+- Armazenamento espacial e troca automática de ferramentas excluídos. Manual do mod deve ensinar progressão, máquinas, receitas, diagramas e glossário. Preferir Markdown durante o desenvolvimento. Guardar ilustrações e catálogos com versão.
+
+## Critérios de integração
+
+Usar AE2 como referência comparativa nos mesmos cenários. Ensaiar Mekanism, JEI, EMI, Powah, Flux Networks, Industrial Foregoing, Create, Thermal Series, Productive Bees, Mystical Agriculture, Functional Storage, Sophisticated Storage, Extended Industrialization, GregTech e SQ-Nuclear quando houver versões compatíveis. Registrar dispensas e versões. Não inferir compatibilidade por presença de arquivos. Testar múltiplas entradas e saídas, redes extensas, TPS e tempo por operação. Priorizar integridade dos itens e estabilidade sobre velocidade.
+
+## Controle de mudança
+
+As regras anteriores descrevem a intenção e algumas escolhas já implementadas. Para saber o que está em execução, use [retomada](../RETOMADA.md#ref--retomada) e [evidências](evidencias). Novas decisões explícitas do usuário substituem propostas anteriores. Preservar documentos antigos como histórico com a respectiva versão.
+
+
+<a id="ref--changelog"></a>
+
+> Registro anterior à Dev.29. Em caso de divergência, prevalece a síntese no início deste documento.
+
+# Histórico do Nexus
+
+
+
+## Organização da pasta (31/12/2026)
+
+Removidas duplicatas, caches e versões antigas; documentos de versões anteriores movidos para docs/historico. Sem mudança de código ou JAR.
+
+## Projeto em andamento (sem novo JAR)
+
+Núcleo PG25 e controlador persistente ([detalhes](ENGENHARIA.md#ref-docs-pg25-nucleo)). Protótipos da torre V1 a V8 ([V8 vigente](ENGENHARIA.md#ref-rev8-leia-me)). [Circuito de dutos C](visual/gabinete-c/circuito.png) e [gabinete modular](ENGENHARIA.md#ref-docs-gabinete-modular) aprovados para implementação.
+
+## Dev.28 alfa • Livro
+
+Sete comparações com exemplos de CPU, RAM, GPU, NIC, fonte, cartões e filas. [Guia](MANUAL.md#ref-docs-guia-autocraft) · [Testes](RASTREABILIDADE.md#ref-28-resultados).
+
+[PG25 V7](ENGENHARIA.md#ref-rev7-leia-me) • Simulador com energia lateral, liga/desliga, automático e quatro limites. Sem integração no jogo.
+
+[Guia do autocraft Dev.27](MANUAL.md#ref-docs-guia-autocraft) e estudo V6 da torre. Chapas com juntas, dobras e fixações nas três variantes. Gerador tools/torre_v6.py. Sem integração no jogo. Revisar o teto de vias da GPU VI antes de alterar o balanceamento.
+
+Prévia V5 • Três variantes, interface simulada, recirculação e progressão. Dev.27 permanece inalterada. Aguardar validação visual antes de integrar.
+
+Torre V4 • Modelo independente 5×9×8 com dutos suspensos e marca frontal. Aguardar avaliação. Gerador tools/torre_v4.py. Dev.27 vigente.
+
+Prévia V3 da torre 5×9×8 • Dutos inferiores no modelo externo, gerador tools/torre_dutos.py. Dev.27 permanece vigente.
+
+Revisão visual 2 da torre • Base reforçada e quatro conexões. Somente proposta externa, gerada por tools/torre_reforcada.py. Aguardar avaliação antes de integrar.
+
+## Estudo visual independente
+
+Torre em V em três escalas, sem alteração na versão distribuída. Prévia.
+
+## Dev.27 alfa
+
+Provedor de face com entrada traseira única e contatos, ajuste de profundidade, fechamento pelo vidro, volumes térmicos, acabamento da torre e exemplos no manual. Correção das receitas de conversão legadas e dos modelos sobrescritos. Primeira implementação de planos, estoque automático, ponte entre sub-redes, emissor, partição, permissões, prensa, cristal do End e cópia anterior dos discos. Guia e validação.
+
+## Dev.26 alfa
+
+Unificação dos Drives, controle por gabinete completo, painel do rack e auxiliares, manual com exemplos, atalho G, conexões de face, provedor fino, cartões dedicados e FE entre máquinas. Guia e restrições de atualização.
+
+## 0.1.0-dev.25-alpha
+
+- Autocraft e provedores. Padrões com componentes personalizados, entradas e saídas mistas por volume, retomada parcial, cache de receitas por planejamento e conclusão segura da etapa já enviada ao cancelar.
+- Rotas relativas por recurso, slots de itens, bloqueio, rodízio de máquinas, cartões no provedor e paginação de padrões.
+- Terminais. Acesso portátil e interdimensional, amplificadores, controle de altura, congelamento da atualização periódica com Shift, indicação de progresso e de faces.
+- Relatório. As versões anteriores são preservadas para referência. Faça backup antes de atualizar e não abra um mundo convertido com versão mais antiga.
+
+## 0.1.0-dev.24-alpha
+
+- Migração para a pasta Nexus do projeto. [Índice](../RETOMADA.md) e lista de prioridades permanentes.
+- Água desmineralizada, concentrado e PG25 registrados como fluidos NeoForge. Tanques persistentes, preparo automático com energia e torre modular de dois a seis andares.
+- Central externa modular, distribuição térmica compartilhada e aquecimento por densidade. [Montagem](ENGENHARIA.md#ref-docs-termica).
+- Corrigida leitura térmica obsoleta após troca de hardware. Atualizado o teste do manual para distinguir receitas de máquina e bancada. 22 testes de servidor e cena do cliente aprovados.
+
+## Dev.12 a Dev.23
+
+- Dev.23 unificou molduras e vidro e sincronizou ocupação das baias. Refrigeração externa atrás, acima ou abaixo.
+- Dev.21 e 22 introduziram gabinetes mistos, filas e reservas concorrentes.
+- Dev.14 a 19 revisaram componentes, GPU e entregas parciais de processamento.
+- Dev.12 e 13 cobriram desempenho, roteamento, energia e infraestrutura. Consulte os relatórios no índice.
+
+## 0.1.0-dev.11-alpha
+
+- Comparativo de interfaces, padrões, diagnóstico e energia.
+- Quatro abas. Editor com modos laterais, símbolos próprios, padrões em branco persistentes, miniatura nativa e visualização por Shift.
+- Interface do gerador, analisador de canais e módulo inteligente. Quatro cartões de transmissão FE. Para usar um gerador distante, instale cartões em todo o caminho até o controlador.
+
+## 0.1.0-dev.10-alpha
+
+- Cartões, grade de filtros e infusão. Grade com 9 a 81 filtros e quatro espaços compartilhados por capacidade e aceleração.
+- Transferência de até 96 itens por operação. Busca circular limitada a nove filtros preenchidos por tentativa.
+- Processamento com dose fixa opcional de químico, incluindo o infusor metalúrgico do Mekanism.
+
+## 0.1.0-dev.9-alpha
+
+- SSDs de fluidos e químicos, símbolos e filtros. Cada disco ocupa uma baia física. O reservatório híbrido antigo permite retirada para migração.
+- Ícones próprios na barra lateral e texturas dos recursos na lista. O importador e o exportador recebem amostras de itens, fluidos e químicos.
+
+## 0.1.0-dev.8-alpha
+
+- Lista de máquinas, padrões e reservatório híbrido. As configurações receberam ícones de itens do Minecraft.
+- Processamento manual de itens, corte de pedra, transformação de ferraria e fornos especializados. Integração química opcional com Mekanism.
+
+## 0.1.0-dev.7-alpha
+
+- Terminal e comparação com AE2. Atalhos laterais contextuais, preferências do cliente, filtro de origem e altura variável.
+- Bancada com slots reais, arraste, reposição por SSD e limpeza pelo X. Atualização automática e edição manual de padrões com opção de cópia física.
+- Correções de energia na passagem entre ciclos, devolução de amostras usadas no editor e distribuição com o botão direito.
+
+## 0.1.0-dev.6-alpha
+
+- Terminal conectado à rede para os blocos e as versões de face. Temas claro e escuro, 45 posições por página de estoque, filtros, ordenação, bancada, padrões, fila e histórico.
+- Transferência direta da receita pelo JEI e pelo EMI em Craft e Padrões.
+- O Mini Rack aceita pausa e retomada. O servidor revalida a rede a cada operação.
+
+## 0.1.0-dev.5-alpha
+
+- Integração opcional com o JEI e o EMI. O painel de padrões aceita transferências de receitas de bancada e fornalha. O servidor valida cada gravação.
+- Simulador com bancada manual separada, navegação por ingredientes, gerenciamento dos provedores e pedidos sem revisão obrigatória. Removida a gravação em cadeia.
+
+## 0.1.0-dev.4-alpha
+
+- Manual dentro do jogo, aba Nexus, cabos finos com suportes, periféricos de face e componentes 3D.
+
+## 0.1.0-dev.3-alpha
+
+- Geometria dos cabos, pintura e máquinas em 3D.
+
+## 0.1.0-dev.2-alpha
+
+- Drive Basic com oito baias, transferência local com prévia e desmontagem de SSD vazio. Limite final de 256M.
+- Controlador compacto, cabos, energia, terminais, periféricos, Mini Rack e produção de bancada e fornalha.
+- Testes de servidor, proteção do arquivo de discos e ensaios de recuperação em Java.
+- Resultados e limitações
+
+## 0.1.0-dev.1 · Histórico
+
+- SSDs de itens com 63 tipos até 64K, 127 de 256K a 4M e 255 de 16M a 1T. Capacidade e custo em bytes preservados.
+- Modelo de switch com uma entrada DATA e até 512 canais compartilhados. Primeiro autocraft planejado com Mini Rack de 6U.
+
+- Portas LINK integradas ao servidor e à central, com associação automática por qualquer fibra existente. Removida a exigência de um cabo exclusivo de Backbone.
+- Validação de conexões diretas e de participação em um único cluster no núcleo. A detecção física das portas no mundo ainda está pendente.
+
+- Projeto NeoForge independente com módulo Java 21 de regras e Gradle Wrapper.
+- Avaliação de capacidade por trecho, CPU, placa de rede e até quatro membros por cluster.
+- Política virtual para 16 tamanhos de SSD de itens.
+- Protótipo em memória com reservas de origem e destino, cancelamento e proteção contra repetição de pedidos concluídos.
+- Verificações executáveis de domínio e do conteúdo do JAR.
+- Documentação de design, guia, revisão técnica, integridade, arquitetura e roteiro de testes.
+
+### Limites conhecidos
+
+Sem registro de blocos, conexão com inventários do jogo, persistência, recuperação de quedas ou testes em partida. O histórico de operações do protótipo cresce em memória. Há avisos de obsolescência do Gradle a acompanhar antes de migrar para outra versão principal.
+
+
+<a id="ref-docs-auditoria-correcoes"></a>
+
+> Registro anterior à Dev.29. Em caso de divergência, prevalece a síntese no início deste documento.
+
+# Auditoria das correções solicitadas
+
+[Original preservado](correcoes-original.md) · Resultados da Dev.27 · Guia
+
+A verificação distingue implementação, teste controlado e aprovação visual. Cada linha vem do arquivo original ou das decisões posteriores sobre as mesmas peças.
+
+| Pedido | Estado | Evidência ou ação restante |
+|---|---|---|
+| Torre realista multibloco | Alfa | Base, lamelas e teto ventilado mudam ao formar a torre. Quatro andares no cliente. Falta aprovação estética. |
+| Interface em toda máquina | Parcial | Panel inclui diagnósticos por equipamento, volumes e canais. Falta revisar a experiência individual e o acabamento de cada tela. |
+| Manual detalhado por item com exemplos e animações | Parcial | Exemplos por máquina, ícones navegáveis e animações selecionadas. Componentes ainda compartilham exemplos. Sem auditoria integral do livro SQ-Nuclear. |
+| Balde comum ou tanque | Testado | BUCKET_PASS para três fluidos com balde vazio e transferência fracionada via NeoForge. Falta matriz completa de recipientes de terceiros. |
+| Aparência única dos gabinetes | Parcial | Moldura e porta compartilhadas. Conferir encontros dos módulos mistos nas quatro orientações e aprovar a aparência em jogo. |
+| Minério raro e matriz cultivável | Alfa | Prensa, matriz do End, cristais, extrator e bloqueio da caixa implementados. Testado crescimento induzido. Faltam Miner, caixa real e geração natural. |
+| Cabo e face juntos, alinhamento das portas | Parcial | Segmento na face e tomada única no provedor fino. Falta validar todas as portas LINK e DATA e modelos de terceiros. Uma face por posição. |
+| Armazenamento externo e cartões | Parcial | Cartões de FE, fluidos e químicos. Testes de tanques do Mekanism e limite de FE. Falta validar cada combinação de máquina externa. |
+| Cartões de filtro | Implementado | Nove posições iniciais e mais 18 por expansão até 81. Testes de varredura da última posição. |
+| Segurar G | Parcial | Contagem de dez ticks testada por chamada direta. Validar teclado físico e telas externas. |
+| Estado térmico e retirada de peças | Parcial | Painel atualizado com volume local e central. Validar todas as retiradas por clique e pela região da peça. |
+| Abertura frontal com Shift e fechamento pela porta | Alfa | Seleção do vidro aberto e da dobradiça com verificação no servidor. Revisar manualmente ângulos extremos e obstruções. |
+| Rack somente 2×2 ou 2×3 | Implementado | unifiedCabinet e cabinetCluster verificam bloqueio, interrupção e recuperação. Mini Rack permanece independente. |
+| Um módulo de armazenamento | Implementado | Drive de oito baias avulso ou em gabinete. Os dois identificadores anteriores ficam para compatibilidade. Validar migração de mundos reais. |
+| Controlador adaptável | Parcial | Ajustes de contato por geometria vizinha. Conferir modelos especiais e recuos irregulares. |
+| Controlador separado obrigatório | Resolvido | O rack completo fornece os canais. O controlador compacto atende redes iniciais ou só de armazenamento. |
+| Provedor em bloco e de face | Alfa | Bloco com vários lados e face com uma entrada traseira. Captura. Validar máquinas com renderização dinâmica. |
+
+Não marcar todos os itens como fechados após um build bem-sucedido. Registrar evidências adicionais junto da versão que resolver cada linha.
+
+
+<a id="ref-28-resultados"></a>
+
+# Dev.28 • Comparação de autocraft no livro
+
+A versão publicada usa a base de jogo da Dev.27 com revisão do livro. O antigo ensaio de torre que chegou a usar o mesmo número foi descartado. A torre em V permanece fora do JAR. Nenhuma alteração de balanceamento.
+
+No servidor NeoForge local com Java 21, executar gradlew.bat --offline build runGameTestServer. Passaram os 33 testes obrigatórios. No cliente sem som, definir NEXUS_TERMINAL_TEST e NEXUS_FIELD_TEST como 1 e executar gradlew.bat --offline runClient. O teste abre o manual, clica em Comparar níveis e percorre as sete páginas verificando a página ativa. Ver [marcadores](evidencias/28/testes.txt).
+
+CPU · RAM · GPU · NIC · Fonte · Provedor · Filas
+
+Os números do guia seguem ServerRack, Device e Manufacturing. Não houve novo benchmark de velocidade, teste com modpack completo ou alteração no perfil do jogador. Reavaliar tabelas se mudarem as fórmulas de vias, cartões ou etapas.

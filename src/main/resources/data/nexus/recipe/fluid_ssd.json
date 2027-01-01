@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:case"
+    },
+    {
+      "item": "nexus:logic"
+    },
+    {
+      "item": "minecraft:bucket"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "nexus:core_1k"
+    }
+  ],
+  "result": {
+    "id": "nexus:fluid_ssd",
+    "count": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nexus:terminal_face"
+    }
+  ],
+  "result": {
+    "id": "nexus:terminal"
+  }
+}

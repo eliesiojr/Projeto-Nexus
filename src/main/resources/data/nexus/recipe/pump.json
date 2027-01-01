@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shapeless","ingredients":[{"item":"nexus:case"},{"item":"minecraft:piston"},{"item":"minecraft:copper_ingot"},{"item":"nexus:logic"}],"result":{"id":"nexus:pump","count":1}}

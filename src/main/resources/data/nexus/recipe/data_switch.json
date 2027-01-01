@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shapeless","ingredients":[{"item":"nexus:case"},{"item":"nexus:logic"},{"item":"nexus:calculation"},{"item":"nexus:cable_cat6"},{"item":"minecraft:comparator"}],"result":{"id":"nexus:data_switch","count":1}}
