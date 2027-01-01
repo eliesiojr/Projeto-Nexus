@@ -74,12 +74,27 @@ final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
         String status=loop?"Circuito sem conexão":menu.get(1)==0?"Desligada":active?
             menu.get(16)+" mB/s":STATUS[menu.get(17)];
         text(g,status,119,84);
+        if(!loop && menu.get(1)>0 && menu.get(22)>0 && menu.get(17)==0 && !active){
+            g.fill(79,94,159,96,tile);
+            g.fill(79,94,79+20*menu.get(22),96,accent);
+            if(x>=79 && x<159 && y>=82 && y<97)tip="Próximo lote: "+25*menu.get(22)+"%";
+        }
         if(!loop){
             key(g,menu.get(1)==0?"Ligar":"Pausar",6,98,45,menu.get(1)>0);
             for(int i=0;i<5;i++)key(g,MODES[i],53+i*33,98,31,menu.get(2)==i);
             if(x>=53&&x<84&&y>=98&&y<113)tip="Máximo possível com os recursos disponíveis";
         }
-        if(type==2)text(g,"Açúcar "+menu.get(18)+"/4   Slime "+menu.get(19)+"/1   Pó "+menu.get(20)+"/1",111,118);
+        if(type==2){
+            var ingredients=new net.minecraft.world.item.Item[]{
+                net.minecraft.world.item.Items.SUGAR,net.minecraft.world.item.Items.SLIME_BALL,net.minecraft.world.item.Items.REDSTONE};
+            for(int i=0;i<3;i++){
+                int left=32+58*i;
+                var stack=ingredients[i].getDefaultInstance();
+                g.renderItem(stack,left,115);
+                text(g,menu.get(18+i)+(i==0?"/4":"/1"),left+33,119);
+                if(x>=left&&x<left+50&&y>=115&&y<131)tip=stack.getHoverName().getString()+" • clique na máquina para inserir";
+            }
+        }
         for(var slot:menu.slots)g.fill(slot.x-1,slot.y-1,slot.x+16,slot.y+16,tile);
         g.pose().popPose();
     }

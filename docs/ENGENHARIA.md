@@ -1,5 +1,9 @@
 # Nexus • Engenharia • Dev.29 alfa
 
+## TER-16 • Painéis após Dev.29, em desenvolvimento
+
+Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. No misturador, cada ícone indica estoque / custo por lote. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A próxima entrega é a revisão visual do livro. A main continua na Dev.29.
+
 ## Contrato atual e destino aprovado
 
 A produção de ThermalProcess é avaliada a cada 20 ticks. ThermalMenu separa inteiros de FE e volumes do circuito em dois campos de 16 bits. Ações de 0 a 5 passam por stillValid. O cliente não escreve volumes. ThermalScreen desenha o circuito em leitura. O campo thermalOff ausente mantém mundos antigos ligados e thermalMode ausente seleciona Auto. O modo de operação atual regula a fabricação, sem chamar Pg25Controller.advance no tick.

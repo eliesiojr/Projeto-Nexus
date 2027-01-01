@@ -1,5 +1,9 @@
 # Nexus • Manual do jogador • Dev.29 alfa
 
+## TER-16 • Painéis após Dev.29, em desenvolvimento
+
+Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. No misturador, cada ícone indica estoque / custo por lote. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A próxima entrega é a revisão visual do livro. A main continua na Dev.29.
+
 ## Produza seu primeiro balde de PG25
 
 1. Alimente o desmineralizador com 1.000 mB de água e 2.000 FE. Retire 1.000 mB tratados. Um balde corresponde a 1.000 mB. Divida a água com tubulação ou tanques que aceitem volumes menores.

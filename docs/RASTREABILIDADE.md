@@ -1,5 +1,9 @@
 # Nexus • Decisões e histórico até Dev.29
 
+## TER-16 • Painéis após Dev.29, em desenvolvimento
+
+Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. No misturador, cada ícone indica estoque / custo por lote. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A próxima entrega é a revisão visual do livro. A main continua na Dev.29.
+
 A [retomada](../RETOMADA.md) informa a versão executável. Os registros até Dev.28 conservam a época em que foram escritos. Decisões posteriores prevalecem sobre propostas. Datas sem evidência individual continuam relativas.
 
 ## Mudanças de 31/12/2026 após ESC-11
@@ -14,7 +18,11 @@ A [retomada](../RETOMADA.md) informa a versão executável. Os registros até De
 
 ## ESC-14 • Separação de produção após publicar a Dev.29
 
-O usuário reservou main para versões jogáveis completas, evitando expor alterações parciais como produção. A base pública é c2dccc4. A implementação usa develop para integração e feature/interfaces, feature/livro e feature/pg25 para frentes isoladas. Verificar com git ls-remote --heads origin. Próxima ação em feature/interfaces. As regras e critérios estão na [retomada](../RETOMADA.md). A autorização do Graphify continua pendente.
+O usuário reservou main para versões jogáveis completas, evitando expor alterações parciais como produção. A base pública é c2dccc4. A implementação usa develop para integração e feature/interfaces, feature/livro e feature/pg25 para frentes isoladas. Verificar com git ls-remote --heads origin. Próxima ação em feature/interfaces. As regras e critérios estão na [retomada](../RETOMADA.md). A integração foi confirmada em ESC-15.
+
+## ESC-15 • Graphify após separar as branches
+
+O usuário conectou o Nexus. O conector confirmou o índice pronto e localizou ThermalScreen em src/main/java/dev/nexusstorage/ThermalScreen.java, linha 8, no commit c2dccc4 da main. O espaço também contém outro projeto. Filtrar por eliesiojr/Projeto-Nexus e verificar as diferenças locais antes de usar o grafo. A indexação de branches de trabalho não foi confirmada.
 
 ## Referência anterior à Dev.29
 

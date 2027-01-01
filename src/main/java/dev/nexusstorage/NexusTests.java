@@ -690,6 +690,41 @@ public final class NexusTests {
     }
 
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void thermalModes(GameTestHelper h){
+        var l=h.getLevel();
+        var p=h.absolutePos(new BlockPos(2,2,2)).above(9);
+        var d=place(l,p,"demineralizer");
+        var water=new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,16000);
+        var execute=net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+        d.thermal.fill(water,execute);
+        d.power.receiveEnergy(32000,false);
+        for(int mode=0;mode<=4;mode++){
+            d.thermal.configure(mode+1);
+            int before=d.thermal.out().getFluidAmount();
+            for(int i=0;i<4;i++)d.thermal.tick();
+            h.assertTrue(d.thermal.out().getFluidAmount()-before==(mode==0?4:mode)*1000,"mode "+mode);
+        }
+        d.thermal.configure(2);
+        for(int i=0;i<3;i++)d.thermal.tick();
+        d.thermal.configure(0);
+        d.loadWithComponents(d.saveWithoutMetadata(l.registryAccess()),l.registryAccess());
+        d.thermal.tick();
+        h.assertTrue(!d.thermal.enabled && d.thermal.mode==1 && d.thermal.progress()==3,"pause 75%");
+        d.thermal.configure(0);
+        d.thermal.tick();
+        h.assertTrue(d.thermal.production==1000 && d.power.getEnergyStored()==2000,"resume once");
+        d.thermal.configure(1);
+        d.thermal.tick();
+        d.thermal.fill(water,execute);
+        d.thermal.tick();
+        h.assertTrue(d.thermal.status.equals("Saída cheia") && d.thermal.tanks[0].getFluidAmount()==16000,"no overflow");
+        d.thermal.drain(1000,execute);
+        d.thermal.tick();
+        h.assertTrue(d.thermal.status.equals("Falta energia") && d.thermal.tanks[0].getFluidAmount()==16000,"no FE");
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void coolantProduction(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(9);
         var machine=place(l,p,"demineralizer");

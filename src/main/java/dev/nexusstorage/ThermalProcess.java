@@ -98,8 +98,9 @@ final class ThermalProcess implements IFluidHandler {
     boolean enabled=true;
     int mode, production;
     private int quarters;
+    int progress(){return quarters;}
     void configure(int button){
-        if(button==0)enabled=!enabled;
+        if(button==0){enabled=!enabled;production=0;status="Aguardando ciclo";}
         else if(button>=1 && button<=5){mode=button-1;quarters=0;}
         d.setChanged();
     }
@@ -110,7 +111,10 @@ final class ThermalProcess implements IFluidHandler {
         if(height<2){status="Torre incompleta · 3×3 oca, mínimo 2 andares";return;}
         if(!enabled){status="Desligada";return;}
         int budget=(height-1)*(mode==0?4:mode)+quarters;
-        quarters=budget%4;
+        if(quarters!=budget%4){
+            quarters=budget%4;
+            d.setChanged();
+        }
         int made=0;
         status="Aguardando ciclo";
         for(int i=0;i<budget/4;i++){
@@ -166,12 +170,14 @@ final class ThermalProcess implements IFluidHandler {
         Device.tell(p,status+" · "+inputs+" → "+mb+" mB · "+d.power.getEnergyStored()+" FE");
     }
     void save(CompoundTag tag,HolderLookup.Provider reg){
+        tag.putInt("thermalQuarters",quarters);
         tag.putBoolean("thermalOff",!enabled);tag.putInt("thermalMode",mode);
         if(circuit!=null)circuit.save(tag);
         for(int i=0;i<tanks.length;i++)tag.put("tank"+i,tanks[i].writeToNBT(reg,new CompoundTag()));
         if(items!=null)tag.put("reagents",items.serializeNBT(reg));
     }
     void load(CompoundTag tag,HolderLookup.Provider reg){
+        quarters=Math.clamp(tag.getInt("thermalQuarters"),0,3);
         enabled=!tag.getBoolean("thermalOff");mode=Math.clamp(tag.getInt("thermalMode"),0,4);
         if(circuit!=null)circuit.load(tag);
         for(int i=0;i<tanks.length;i++)if(tag.contains("tank"+i))tanks[i].readFromNBT(reg,tag.getCompound("tank"+i));

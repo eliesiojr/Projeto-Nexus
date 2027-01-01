@@ -252,7 +252,7 @@ final class Device extends BlockEntity {
                 return;
             }
         }
-        if(held.isEmpty() && !player.isShiftKeyDown() && !drive() && cable()==0 &&
+        if(held.isEmpty() && !player.isShiftKeyDown() && !ThermalProcess.processor(kind) && !drive() && cable()==0 &&
             !is("terminal")&&!is("patterns")&&!is("generator")&&!is("importer")&&!is("exporter")){
             player.openMenu(new SimpleMenuProvider((id,inv,p)->new Panel(id,inv,this,false),getBlockState().getBlock().getName()));
             return;

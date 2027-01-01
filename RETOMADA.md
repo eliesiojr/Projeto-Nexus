@@ -1,5 +1,9 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+## TER-16 • Painéis após Dev.29, em desenvolvimento
+
+Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. No misturador, cada ícone indica estoque / custo por lote. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A próxima entrega é a revisão visual do livro. A main continua na Dev.29.
+
 Comece por aqui e por [AGENTS](AGENTS.md). O objetivo é uma rede independente de armazenamento e autocraft para ATM10, Minecraft 1.21.1, NeoForge 21.1.269 e Java 21. O jogador monta servidores com hardware visível. Referências funcionais são AE2, AdvancedAE, ExtendedAE, MEGA Cells e Applied Mekanistics. Arte industrial própria. Continuam excluídas a troca automática de ferramentas e a armazenagem espacial.
 
 | Onde consultar | Conteúdo |
@@ -12,7 +16,7 @@ Comece por aqui e por [AGENTS](AGENTS.md). O objetivo é uma rede independente d
 
 ## O que mudou desde a Dev.28
 
-ThermalProcess abre ThermalMenu com mão vazia. ThermalScreen exibe produção da torre, do misturador de concentrado e do desmineralizador. Energia lateral, temas, modos, pausa e diagnósticos. O servidor verifica acesso e distância. NBT conserva modo e pausa. Auto tenta a vazão máxima possível, sem controle de demanda. A fração de lote reinicia ao recarregar. GuideScreen ganhou Como operar em Exemplo. As sete comparações de hardware continuam disponíveis.
+ThermalProcess abre ThermalMenu com mão vazia. ThermalScreen exibe produção da torre, do misturador de concentrado e do desmineralizador. Energia lateral, temas, modos, pausa e diagnósticos. O servidor verifica acesso e distância. NBT conserva modo e pausa. Auto tenta a vazão máxima possível, sem controle de demanda. Na Dev.29 publicada, a fração reinicia ao recarregar. TER-16 corrige isso em desenvolvimento. GuideScreen ganhou Como operar em Exemplo. As sete comparações de hardware continuam disponíveis.
 
 Na torre atual, água tratada + concentrado geram PG25. A aba Circuito apenas lê Pg25Controller e avisa que está desconectado. Não há circulação V8 pelo mundo. O rack ainda usa encaixes fixos. O modelo térmico novo e os compartimentos traseiros continuam em desenvolvimento.
 
@@ -47,7 +51,7 @@ Comece por git status -sb e git fetch origin. Antes de retomar uma frente sem al
 
 Para promover develop à main, feche o escopo da versão, atualize gradle.properties, compile o JAR, rode verifyRules, GameTests, cliente e integrações afetadas, verifique migração quando aplicável e registre resultados, falhas e limitações. Atualize manual, evidências e manifesto. Faça a revisão final pelo pull request, marque a versão entregue e sincronize develop com a main. Este fluxo é uma regra do projeto, sem bloqueio técnico no GitHub.
 
-O commit local cfc2d67 preserva os textos anteriores à consolidação. Consulte git status e git log antes de editar. Graphify exige conectar o repositório Nexus em espaço próprio. O espaço consultado era de outro projeto. Não usar seus resultados. Quando conectado, comparar commitSha com git rev-parse HEAD e conferir mudanças locais. Os JARs e as dependências ficam locais. Em clone sem releases, use `python tools/verify_handoff.py --source-only`. Na pasta de distribuição execute sem esse argumento para conferir e gerar SHA256SUMS.txt. Não instalar mods nem publicar sem autorização.
+O commit local cfc2d67 preserva os textos anteriores à consolidação. Consulte git status e git log antes de editar. Graphify conectado e validado. No espaço compartilhado sistemafinanceirolab, especifique sempre o repositório eliesiojr/Projeto-Nexus. A consulta ThermalScreen retornou o commit c2dccc4 da main. Compare o commitSha com git rev-parse HEAD e examine git diff <SHA> e git status antes de aplicar conclusões à branch ativa. Os JARs e as dependências ficam locais. Em clone sem releases, use `python tools/verify_handoff.py --source-only`. Na pasta de distribuição execute sem esse argumento para conferir e gerar SHA256SUMS.txt. Não instalar mods nem publicar sem autorização.
 
 
 [RETOMADA](#ref--retomada) · [PRIORIDADES](#ref-docs-prioridades)
