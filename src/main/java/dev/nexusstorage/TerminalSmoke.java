@@ -327,14 +327,14 @@ final class TerminalSmoke {
                 check(m.get(0)==3 && m.amount(3)==90000,"tower sync");
                 if(ready==120){
                     ModelSmoke.capture(mc,"thermal-production");
-                    s.mouseClicked(s.getGuiLeft()+92,s.getGuiTop()+101,0);
+                    s.mouseClicked(s.getGuiLeft()+80,s.getGuiTop()+121,0);
                 }else if(ready==135){
                     check(m.get(2)==1,"25%");
-                    s.mouseClicked(s.getGuiLeft()+17,s.getGuiTop()+101,0);
+                    s.mouseClicked(s.getGuiLeft()+285,s.getGuiTop()+10,0);
                 }else{
                     check(m.get(1)==0,"pause");
-                    s.mouseClicked(s.getGuiLeft()+185,s.getGuiTop()+10,0);
-                    s.mouseClicked(s.getGuiLeft()+130,s.getGuiTop()+10,0);
+                    s.mouseClicked(s.getGuiLeft()+267,s.getGuiTop()+10,0);
+                    s.mouseClicked(s.getGuiLeft()+234,s.getGuiTop()+10,0);
                 }
             }
             if(ready==160)ModelSmoke.capture(mc,"thermal-loop");
@@ -361,7 +361,7 @@ final class TerminalSmoke {
                     check(m.get(0)==type && m.get(type==3?9:8)>0 && m.get(16)>0,"active tanks "+type);
                     if(type==2)check(m.get(18)==4*m.get(19) && m.get(19)==m.get(20),"reagents");
                     ModelSmoke.capture(mc,"thermal-active-"+type);
-                    s.mouseClicked(s.getGuiLeft()+56+33*(type+1),s.getGuiTop()+104,0);
+                    s.mouseClicked(s.getGuiLeft()+28+55*(type+1),s.getGuiTop()+121,0);
                 }
                 if(step==48){
                     check(((ThermalScreen)mc.screen).getMenu().get(2)==type+1,"mode "+type);
