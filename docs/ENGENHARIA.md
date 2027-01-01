@@ -1,5 +1,42 @@
 # Nexus • Engenharia • Dev.29 alfa
 
+## Ambiente portátil e dependências
+
+### Pré-requisitos
+
+- Git, internet para a primeira resolução e JDK 21 recomendado. O Gradle Wrapper 9.3.0 inicia com um Java compatível (17 a 25) e usa o resolvedor Foojay para localizar ou provisionar a toolchain 21. Se não houver Java para iniciar o Wrapper, instale o JDK 21 pelo gerenciador local ou pela distribuição oficial do fornecedor. Não é necessário instalar Gradle à parte.
+- Python 3.11 a 3.13 para os scripts de verificação e geração. Instale Pillow e NumPy somente para criar/atualizar arte: `python -m pip install -r requirements-dev.txt` dentro de um ambiente virtual. No Linux/macOS, use `python3` quando `python` não estiver disponível.
+- Os recursos já gerados fazem parte do Git. A compilação do mod não depende dos scripts de arte, de Blockbench nem de plugins da IA. As prévias renderizadas escolhem uma fonte disponível no sistema, com fallback do Pillow; a tipografia pode variar entre sistemas.
+
+### Primeiro clone
+
+Clone o [repositório Nexus](https://github.com/eliesiojr/Projeto-Nexus), entre na pasta, confira `git status -sb`, leia os documentos de orientação e siga o fluxo de branches. Rode inicialmente **sem `--offline`**. No Windows: `.\gradlew.bat :core:verifyRules build runGameTestServer`; no Linux/macOS: `./gradlew :core:verifyRules build runGameTestServer`. Use `javaToolchains` com o Wrapper para diagnosticar a seleção do Java. O JAR compilado está em `build/libs/`; não confunda o resultado de desenvolvimento com um release publicado. Em uma distribuição com JARs oficiais locais, escolha outro `-PmodVersion=...-preview` para evitar sobrescrever o nome da produção. Em clone limpo execute `python tools/verify_handoff.py --source-only` e, após build com a versão padrão, `python tools/verify_models.py`.
+
+Para executar o cliente descartável, use `runClient` pelo Wrapper. O cliente mantém a configuração de áudio nulo já existente. Depois da primeira compilação bem sucedida, `--offline` pode ser usado se todas as suas dependências estiverem no cache. Não copie `.gradle/`, `build/`, `run/` nem `viewer-libs/` para o Git.
+
+### Ambientes com permissões restritas
+
+Em Codex ou CI, use o diretório de trabalho autorizado e, se o diretório global do Gradle não puder ser escrito, defina `GRADLE_USER_HOME` para uma pasta gravável relativa ao clone, por exemplo `.gradle-user-home` (ignorada pelo Git). Em PowerShell: `$env:GRADLE_USER_HOME = Join-Path $PWD '.gradle-user-home'`; em Bash: `export GRADLE_USER_HOME="$PWD/.gradle-user-home"`. Se o Java 21 já existir mas não for detectado, configure `JAVA_HOME` no processo para o caminho real dessa máquina, sem gravá-lo no projeto. Não use cache compartilhado somente leitura para downloads ou recompilação. O primeiro preparo completo do NeoForge pode demorar minutos e requer rede, espaço e RAM. Se a etapa `createMinecraftArtifacts` falhar, registre o erro e repita num cache gravável e com o Java 21; não declare o mod validado antes de compilar e executar os GameTests.
+
+### Integrações opcionais
+
+O build base resolve NeoForge, Mekanism (API de compilação), JEI e EMI pelos repositórios Maven configurados, sem copiar JARs de outro PC. `-Pmek` e `-Pviewer=jei,emi` ativam as integrações escolhidas; o Gradle tenta Maven quando o arquivo local correspondente não estiver disponível. `-Pcompat` exige as fixtures abaixo, obtidas de fontes oficiais/licenciadas pelo responsável; não são distribuídas neste repositório. A execução com `-Pextra` ainda precisa de seus complementos locais em `viewer-libs/extra` e `-Pgt` dos arquivos identificados em `build.gradle`.
+
+| Nome local em viewer-libs | Mod / versão de referência |
+|---|---|
+| ae2.jar | Applied Energistics 2 19.2.20 |
+| Ck4E7v7R.jar | GuideME 21.1.22 |
+| 9s6osm5g.jar | Cloth Config 15.0.166 |
+| flux.jar | Flux Networks 8.0.0 |
+| powah.jar | Powah 6.2.10 |
+| modern-industrialization.jar | Modern Industrialization 2.5.14 |
+| iron-furnaces.jar | Iron Furnaces 4.3.2 |
+| mekanism.jar | Mekanism 10.7.19 |
+
+Um erro de fixture ausente só afeta o teste de compatibilidade solicitado e não o build base. Nunca publique os JARs de terceiros, caches, mundos ou credenciais.
+
+**Validação ENV-01:** [relatório](evidencias/ambiente/validacao.txt). A compilação, o JAR, a verificação de modelos e os 35 GameTests passaram em uma cópia limpa do código versionado, com reaproveitamento apenas do cache global Gradle preparado durante a sessão. O ambiente real Linux/macOS e a matriz de integrações opcionais ainda precisam de execução. Para preparar a arte sem alterar Python global, no Windows use `python -m venv .venv` e `.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`; no Linux/macOS, use `python3 -m venv .venv` e `.venv/bin/python -m pip install -r requirements-dev.txt`.
+
 ## LIV-30 • Livro visual e prévia V8
 
 GuideScene desenha modelos de blocos locais sem alterar o mundo. GuideScreen usa uma área lógica de 424 × 222 e converte cliques pela escala da tela. As vistas estáticas de V8 usam os modelos geométricos do projeto em tools/torre_v6.py e tools/misturador_pg25.py. Não são renderizadores dos multiblocos no mundo. TerminalSmoke verifica nove exemplos, etapas manuais, rotação, busca, prévia e retorno. As telas térmicas continuam usando os tanques existentes. Não vincular o novo misturador ao ID pg_mixer, reservado ao concentrado. Antes de mudar mixing_tower ou cooling_plant, testar migração de NBT e preservação de FE e fluidos.

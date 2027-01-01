@@ -1,5 +1,9 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+## ENV-01 — Continuidade em outro computador
+
+A frente `fix/ambiente-portavel` registra a toolchain automática Java 21, Wrapper multiplataforma, dependências Python de arte e fontes com fallback. O build base não depende de `viewer-libs`. Leia [Ambiente portátil e dependências](docs/ENGENHARIA.md#ambiente-portável-e-dependências) para preparar clone novo, usar um cache gravável em Codex e montar fixtures opcionais. Validação: build e 35 GameTests passaram também em cópia limpa dos arquivos versionados, sem `viewer-libs`, JARs de release ou mundo prévio; 288 partes de modelos aprovadas. [Evidência](docs/evidencias/ambiente/validacao.txt). Próxima ação: retomar a frente PG25. Linux/macOS e integrações opcionais não foram executados.
+
 ## GAB-18 • Última revisão e passagem para outro chat
 
 Leia AGENTS.md e este registro antes de editar. A main permanece na Dev.29. A develop incorporou os PRs 1 a 3 até 9b03467, incluindo a prévia Dev.30. Use develop atualizada como base. O Graphify foi verificado na main, portanto compare o SHA com o código local.

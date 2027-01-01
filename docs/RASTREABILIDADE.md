@@ -1,5 +1,9 @@
 # Nexus • Decisões e histórico até Dev.29
 
+## ENV-01 — Ambiente de desenvolvimento portátil
+
+**Decisão do usuário:** permitir retomada do Nexus em outro PC ou ambiente Codex. **Motivo:** o ambiente anterior exigia localização manual do JDK 21 e havia dependência de fonte Windows. **Entrega:** resolvedor de toolchain Foojay, Wrapper executável no Unix, dependências Python registradas, fontes com fallback, regras para caches locais e fixtures opcionais. A preparação do ambiente é independente da integração PG25. **Evidência:** [validação Windows/Codex](evidencias/ambiente/validacao.txt), incluindo build completo e 35 GameTests em cópia limpa sem arquivos privados. **Estado:** validado no Windows; Linux/macOS e integrações opcionais não executados. **Próxima ação:** retomar a frente térmica.
+
 ## GAB-18 • Última revisão e passagem para outro chat
 
 Leia AGENTS.md e este registro antes de editar. A main permanece na Dev.29. A develop incorporou os PRs 1 a 3 até 9b03467, incluindo a prévia Dev.30. Use develop atualizada como base. O Graphify foi verificado na main, portanto compare o SHA com o código local.

@@ -74,7 +74,7 @@ def scene(close):
  view=view.resize((1600,740 if close else 575),Image.Resampling.LANCZOS)
  img=Image.new('RGB',(1600,view.height+112),'#e3eaec');img.paste(view,(0,59))
  d=ImageDraw.Draw(img)
- def txt(x,y,t,n=21,col='#253949'):d.text((x,y),t,font=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',n),fill=col,anchor='mm')
+ def txt(x,y,t,n=21,col='#253949'):d.text((x,y),t,font=bold_font(n),fill=col,anchor='mm')
  txt(800,32,'NEXUS    /    '+('CENTRAL TÉRMICA E CONEXÕES TRASEIRAS' if close else 'TORRE PG25     •     CENTRAL TÉRMICA     •     QUATRO GABINETES'),26)
  txt(435,img.height-29,'Central térmica' if close else 'Reposição de PG25',21,'#087963');txt(810,img.height-29,'Ida do fluido frio  →',21,'#156f9e');txt(1190,img.height-29,'←  Retorno aquecido',21,'#b85627')
  img.save(dest/('detalhe.png' if close else 'conjunto.png'))

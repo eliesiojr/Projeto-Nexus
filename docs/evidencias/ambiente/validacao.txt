@@ -1,0 +1,27 @@
+ENV-01 — 31/12/2026 — Windows / Codex
+Gradle 9.3.0 / Minecraft 1.21.1 / NeoForge 21.1.269
+
+Antes: --offline falhou ao resolver o plugin NeoForge 2.0.152; com rede, Gradle não detectou Java 21; com JAVA_HOME configurado manualmente a primeira recompilação NeoForm falhou (Cannot close compiler resources). Não houve teste do código do mod nessa tentativa.
+
+Depois: gradlew.bat :core:verifyRules javaToolchains, sem JAVA_HOME manual:
+Auto-detection: Enabled
+Auto-download: Enabled
+Eclipse Temurin JDK 21 (21.0.13.1+2-LTS), detected by provisioned toolchain
+PG25_PASS sequence, 180s steady flow, open path, off, capacity and fractional loss
+BUILD SUCCESSFUL in 27s
+
+Nexus: gradlew.bat :core:verifyRules runGameTestServer
+createMinecraftArtifacts: recompile complete; 3890 assets downloaded (790 MiB)
+All 35 required tests passed :)
+BUILD SUCCESSFUL in 2m 10s
+
+Cópia limpa produzida por git archive da árvore de trabalho preparada para commit; sem .gradle, build, viewer-libs, releases JAR ou mundo herdado. O cache global do Gradle, já preparado pelos comandos anteriores, pôde ser reutilizado.
+python tools/verify_handoff.py --source-only: PASS source docs and priorities (without release verification)
+gradlew.bat :core:verifyRules build: BUILD SUCCESSFUL in 1m 16s (9 tasks executed; verifyModJar passed)
+python tools/verify_models.py: PASS 288 cable parts, geometry, widths and texture references
+gradlew.bat --offline runGameTestServer: All 35 required tests passed :) / BUILD SUCCESSFUL in 44s
+
+Python 3.13.3 — Pillow 13.0.0 / NumPy 2.2.4: py_compile dos quatro scripts de arte e visual_fonts; carregamento de fonte e medição de texto passou. Não foram regeneradas imagens conceituais.
+Verificador completo na cópia com releases locais: PASS 0.1.0-dev.29-alpha 8 Markdown files, local links, six priorities, 2 releases.
+
+Limites: testado no Windows, sem execução em Linux/macOS real; dependências opcionais de compatibilidade e cliente gráfico não testados nesta etapa. Avisos de APIs obsoletas e criação de server.properties no primeiro GameTest não impediram build ou testes.
