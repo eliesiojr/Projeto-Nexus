@@ -1,5 +1,15 @@
 # Nexus • Engenharia • Dev.29 alfa
 
+## TER-19 — Apoios traseiros do PG25
+
+A geometria em `tools/infra.py` divide as travessas, apoios e flanges pelas células da estrutura existente de 48 × 32 × 32 unidades. Os quatro conectores permanecem na mesma posição, com acesso pela face traseira. Nenhuma mudança de contrato funcional.
+
+## TER-18 — Misturador PG25 (implementação experimental)
+
+`Pg25Mixer` exige 12 blocos carregados, da mesma orientação e dono. Frente: controlador no meio superior. Traseira inferior, da esquerda à direita **vista pela frente**: água (azul), PG25 (verde), concentrado (roxo); FE no centro superior. As outras sete posições são carcaças. O controlador mantém todos os saldos, as portas delegam operações sempre revalidando a estrutura (inclusive capacidades em cache); não expõem entrada/saída em outras faces. A carcaça assume a seção visual ao formar. As colisões continuam por célula inteira nesta prévia.
+
+Reutiliza `ThermalProcess` e o NBT já empregado, sem alterar IDs antigos. 7 lotes/s em Auto e 100%, modos fracionados com progresso persistido, tanque de 16.000 mB por líquido. O valor mostrado por segundo é produção efetiva, portanto 25% alterna lotes inteiros com média de 1.750 mB/s sob alimentação contínua. 4.000 FE/1.000 mB. A capacidade, receita de montagem e vazão são experimentais; falta dimensionar no circuito real. A saída é o mesmo fluido PG25 existente: estágio morno na arquitetura V8, sem migração implícita. Não há integração com a torre V8 nem autocraft multiporta ainda. O desenho final com apoios traseiros e o painel foram aprovados em 01/01/2027; o balanceamento continua experimental. [Validação](evidencias/pg25/ter18.txt).
+
 ## TER-17 — Contrato de reposição PG25
 
 `Pg25Controller.advance` recebe o tanque interno de reposição explicitamente conectado (ou `null` se ausente). Apenas PG25 é aceito; o volume removido da origem corresponde a `Pg25Loop.Result.freshAccepted`, sem débito quando pausado ou cheio. A política de energia e os três saldos permanecem separados do tanque legado. A chamada é destinada ao adaptador de mundo no servidor, que ainda não está ligado ao tick. Não selecionar como origem um tanque legado de forma implícita. Validação: [35 GameTests aprovados](evidencias/pg25/ter17.txt), com saldo aceito, origem preservada na pausa e NBT legado separado.

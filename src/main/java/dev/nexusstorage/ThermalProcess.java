@@ -24,7 +24,7 @@ final class ThermalProcess implements IFluidHandler {
     private final boolean loop;
     String status="Aguardando";
     static boolean processor(String s){
-        return s.equals("demineralizer")||s.equals("pg_mixer")||s.equals("mixing_tower");
+        return s.equals("demineralizer")||s.equals("pg_mixer")||s.equals("mixing_tower")||s.equals(Pg25Mixer.ID);
     }
     static ThermalProcess create(Device d){
         return processor(d.kind)||d.is("cooling_plant")||d.is("chiller")?new ThermalProcess(d):null;
@@ -33,7 +33,7 @@ final class ThermalProcess implements IFluidHandler {
         d=owner;
         circuit=d.is("mixing_tower")?new Pg25Controller(d):null;
         loop=!processor(d.kind);
-        tanks=new FluidTank[loop?1:d.is("mixing_tower")?3:2];
+        tanks=new FluidTank[loop?1:(d.is("mixing_tower")||d.is(Pg25Mixer.ID))?3:2];
         for(int i=0;i<tanks.length;i++){
             final int index=i;
             tanks[i]=new FluidTank(d.is("chiller")?1000:16000,f->accepts(index,f.getFluid())){
@@ -106,7 +106,13 @@ final class ThermalProcess implements IFluidHandler {
     }
     void tick(){
         production=0;
-        int height=d.is("mixing_tower")?height():2;
+        boolean pg25=d.is(Pg25Mixer.ID);
+        if(pg25){
+            boolean formed=Pg25Mixer.formed(d);
+            Pg25Mixer.visuals(d,formed);
+            if(!formed){status="Misturador incompleto";return;}
+        }
+        int height=d.is("mixing_tower")?height():pg25?8:2;
         if(d.is("mixing_tower"))join(height);
         if(height<2){status="Torre incompleta · 3×3 oca, mínimo 2 andares";return;}
         if(!enabled){status="Desligada";return;}
@@ -118,7 +124,7 @@ final class ThermalProcess implements IFluidHandler {
         int made=0;
         status="Aguardando ciclo";
         for(int i=0;i<budget/4;i++){
-            boolean mixing=items!=null,tower=d.is("mixing_tower");
+            boolean mixing=items!=null,tower=d.is("mixing_tower")||pg25;
             int water=mixing?250:tower?750:1000;
             int volume=mixing?250:1000;
             int cost=mixing?1000:tower?4000:2000;

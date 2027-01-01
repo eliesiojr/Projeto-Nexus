@@ -1,5 +1,19 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+## VIS-01 — Fluxo de aprovação visual
+
+Em 01/01/2027 o usuário aprovou a traseira reforçada e o painel do misturador PG25. Pré-visualizações antigas removidas da árvore ativa; evidências textuais TER-18/19 preservadas. Novas revisões ficam em [pasta temporária](docs/aprovacao-visual/README.md) e são limpas após aprovação. A pasta não publica capturas no GitHub. Próxima frente: torre em V e circuito térmico após integração à develop.
+
+## TER-19 — Reforço estrutural traseiro do misturador
+
+O jogador solicitou apoio para as conexões traseiras que aparentavam flutuar. Modelo corrigido com duas travessas presas aos pilares, suportes até a base e placas individuais com fixadores. Portas e interface mantidas. 36 GameTests, cliente e verificação dos modelos aprovados. [evidência](docs/evidencias/pg25/ter19.txt). Design e painel aprovados pelo usuário em 01/01/2027; integrar a branch e iniciar a torre em V.
+
+## TER-18 — Misturador PG25 funcional na prévia, aprovado visualmente
+
+Branch `feature/pg25-misturador`, base cb25940. Controlador independente com 7 carcaças e quatro portas traseiras, 3 × 2 × 2. Receita 750 mB água tratada + 250 mB concentrado + 4.000 FE → 1.000 mB PG25. 7.000 mB/s em Auto/100% é referência experimental; 16.000 mB por tanque, FE interno existente. 36 GameTests e cliente passaram. [Evidência](docs/evidencias/pg25/ter18.txt). Desenho e painel aprovados em 01/01/2027; integração em andamento. A torre V8 ainda não opera, nenhum tanque legado foi convertido, ATM10 não testado.
+
+**Ordem solicitada pelo usuário em 01/01/2027:** 1. Misturador PG25 (implementação, ensaio e aprovação visual concluídos); 2. Torre em V e circuito térmico; 3. Hardware e gabinetes; 4. Interfaces e manual; 5. Balanceamento do autocraft; 6. P4; 7. P5; 8. P6; 9. Compatibilidade e testes ATM10; 10. Validação e publicação da próxima versão. Prosseguir automaticamente após cada etapa validada, pausar para decisões e aprovação de layouts/designs finais. Não promover trabalho parcial à main.
+
 ## GIT-01 — Publicação das etapas validadas em 01/01/2027
 
 Os PRs [#5](https://github.com/eliesiojr/Projeto-Nexus/pull/5), [#6](https://github.com/eliesiojr/Projeto-Nexus/pull/6) e [#7](https://github.com/eliesiojr/Projeto-Nexus/pull/7) foram integrados à `develop` em 3cf4d2c. O conector GitHub publicou árvores idênticas aos commits locais validados; os SHAs remotos são 9709da9 (política), 3f5ce2f (ambiente) e 3f6611c (reposição PG25). O Git local foi sincronizado com o remoto e os commits originais estão preservados na branch exclusivamente local `backup-publicacao-local-2027-01-01`. Não publicar essa branch. A `main` continua em c2dccc4, Dev.29 alfa.

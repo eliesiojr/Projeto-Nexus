@@ -38,13 +38,13 @@ public final class Nexus {
 
     public Nexus(IEventBus bus) {
         Progression.register();
-        for(String name:"formation_plane annihilation_plane stock_interface level_emitter circuit_press controller server_rack storage_rack storage_shelf compute_shelf link_hub data_switch heat_sink cooling_plant demineralizer pg_mixer mixing_tower tower_casing range_booster dimensional_relay chiller coolant_pipe pump radiator cable_copper cable_cat5 cable_cat6 cable_cat7 cable_cat8 cable_fiber cable_advanced cable_quantum drive terminal terminal_face generator mini_rack provider provider_face fabricator patterns patterns_face external importer exporter".split(" ")) {
+        for(String name:"formation_plane annihilation_plane stock_interface level_emitter circuit_press controller server_rack storage_rack storage_shelf compute_shelf link_hub data_switch heat_sink cooling_plant demineralizer pg_mixer pg25_mixer pg25_casing pg25_water_port pg25_concentrate_port pg25_output_port pg25_energy_port mixing_tower tower_casing range_booster dimensional_relay chiller coolant_pipe pump radiator cable_copper cable_cat5 cable_cat6 cable_cat7 cable_cat8 cable_fiber cable_advanced cable_quantum drive terminal terminal_face generator mini_rack provider provider_face fabricator patterns patterns_face external importer exporter".split(" ")) {
             var block = BLOCKS.<DeviceBlock>registerBlock(name,p->name.startsWith("cable_")?new Cable(name,p):
                 name.endsWith("_face")?new ScreenPlate(name.substring(0,name.length()-5),p):
                 Set.of("importer","exporter","external").contains(name)?new ScreenPlate(name,p):
                 name.endsWith("_shelf")||name.equals("drive")?new Chassis.Shelf(name,p):
                 name.equals("storage_rack")?new Chassis.CabinetPart(name,p):
-                name.equals("tower_casing")?new Chassis.TowerWall(name,p):name.equals("controller")?new Chassis.Adaptive(name,p):
+                name.equals(Pg25Mixer.CASING)?new Chassis.MixerCasing(name,p):name.equals("tower_casing")?new Chassis.TowerWall(name,p):name.equals("controller")?new Chassis.Adaptive(name,p):
                 name.equals("level_emitter")?new Chassis.Signal(name,p):
                 name.equals("data_switch")?new DataSwitch(name,p):
                 name.equals("coolant_pipe")?new CoolantPipe(name,p):name.equals("server_rack")?new ServerRack(name,p):name.equals("mini_rack")?new Chassis.Rack(name,p):new Chassis(name,p),
@@ -101,9 +101,9 @@ public final class Nexus {
     }
     static void capabilities(RegisterCapabilitiesEvent e) {
         Reservoir.register(e);
-        e.registerBlockEntity(Capabilities.FluidHandler.BLOCK,DEVICE.get(),(device,side)->device.thermal);
+        e.registerBlockEntity(Capabilities.FluidHandler.BLOCK,DEVICE.get(),(device,side)->Pg25Mixer.part(device.kind)?Pg25Mixer.fluid(device,side):device.is(Pg25Mixer.ID)?null:device.thermal);
         e.registerBlockEntity(Capabilities.ItemHandler.BLOCK,DEVICE.get(),(device,side)->device.thermal==null?null:device.thermal.items);
         e.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, DEVICE.get(),
-            (device,side)->(device.source() || device.is("circuit_press") || ThermalProcess.processor(device.kind)) ? device.power : device.cable()>0 && EnergyRoute.rate(device.module)>0 ? device.energy : null);
+            (device,side)->Pg25Mixer.part(device.kind)?Pg25Mixer.energy(device,side):device.is(Pg25Mixer.ID)?null:(device.source() || device.is("circuit_press") || ThermalProcess.processor(device.kind)) ? device.power : device.cable()>0 && EnergyRoute.rate(device.module)>0 ? device.energy : null);
     }
 }

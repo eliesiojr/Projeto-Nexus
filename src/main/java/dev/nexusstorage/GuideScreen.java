@@ -27,7 +27,7 @@ final class GuideScreen extends Screen {
     int sx(int x){return left+Math.round(x*zoom);}
     int sy(int y){return top+Math.round(y*zoom);}
     private static boolean supported(String id){
-        if(ServerRack.index(id)>=0||id.startsWith("ssd_")||id.startsWith("core_"))return true;
+        if(Pg25Mixer.part(id)||id.equals(Pg25Mixer.ID)||ServerRack.index(id)>=0||id.startsWith("ssd_")||id.startsWith("core_"))return true;
         return switch(id){
             case "controller","generator","drive","ssd_1k","terminal","manual","tower_casing","mixing_tower","coolant",
                 "server_rack","storage_shelf","storage_rack","provider","provider_face","fabricator","patterns",
@@ -274,6 +274,7 @@ final class GuideScreen extends Screen {
     private void operation(GuiGraphics g){
         label(g,"Operação térmica",137,16,TEAL);
         String instruction=switch(page.item){
+            case "pg25_mixer"->"Complete a estrutura de 3×2×2. Coloque o controlador no centro superior frontal. Ligue cada fluido na porta traseira da sua cor e FE na amarela. Abra o painel pela frente.";
             case "pg_mixer"->"Clique com 4 açúcares, depois com 1 bola de slime e 1 redstone. Forneça 250 mB de água tratada e 1.000 FE para obter 250 mB de concentrado. Shift e mão vazia retiram sobras.";
             case "demineralizer"->"Use um balde de água e forneça 2.000 FE. Retire 1.000 mB com o balde vazio. A 25%, com abastecimento contínuo, sai um balde a cada quatro segundos.";
             default->"Com dois andares, 750 mB de água tratada, 250 mB de concentrado e 4.000 FE rendem 1.000 mB de PG25. Circuito só mostra os estágios. Os dutos de retorno ainda estão em desenvolvimento.";

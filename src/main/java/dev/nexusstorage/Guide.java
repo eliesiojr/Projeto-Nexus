@@ -36,8 +36,8 @@ final class Guide {
             "gpu_1 gpu_2 gpu_3 gpu_4 gpu_5 gpu_6 nic_1 nic_2 nic_3 nic_4 nic_5 nic_6"),
         chapter("Gabinetes","Alinhe duas colunas de Drives com 2 ou 3 andares. Para processar, substitua o Drive superior esquerdo pelo rack. Ele assume o controle. Abra pela frente com Shift e mão vazia.",
             "compute_shelf storage_rack storage_shelf"),
-        chapter("Central térmica","Nesta versão, a torre antiga fabrica PG25 e a central resfria os racks. Abra Projeto V8 para conhecer a futura torre em V e o misturador de PG25.",
-            "cooling_plant demineralizer demin_water pg_mixer pg_concentrate tower_casing mixing_tower coolant"),
+        chapter("Central térmica","O misturador 3×2×2 fabrica PG25 em paralelo à torre antiga. A central legada ainda resfria os racks; a torre em V continua em projeto.",
+            "cooling_plant demineralizer demin_water pg_mixer pg_concentrate tower_casing mixing_tower pg25_mixer pg25_casing pg25_water_port pg25_concentrate_port pg25_output_port pg25_energy_port coolant"),
         chapter("Acesso sem fio","Clique no terminal da rede com o portátil para vincular. Use no ar para abrir. A rede e o terminal precisam estar carregados.",
             "wireless_terminal range_booster dimensional_relay"),
         chapter("Fontes","O rack recebe FE pela fonte. Para mais refrigeração, feche um anel com bomba e radiador.",
@@ -138,6 +138,12 @@ final class Guide {
             case "cooling_plant"->"Ligue o tubo térmico ao rack. Abasteça com 1.000 mB por radiador. Até 16 radiadores e quatro por bomba.";
             case "demineralizer"->"Conecte água e energia. Produz 1.000 mB de água tratada por segundo por 2.000 FE.";
             case "demin_water"->"Água do desmineralizador. Dissipa 720 por radiador ou alimenta o misturador e a torre.";
+            case "pg25_mixer"->"Monte 3×2×2: controlador no centro superior frontal; 7 carcaças e 4 portas traseiras. 750 mB tratados + 250 mB concentrado + 4.000 FE por lote.";
+            case "pg25_casing"->"Preencha os sete espaços sem controlador ou porta; todas as peças devem apontar para a mesma frente.";
+            case "pg25_water_port"->"Entrada de água tratada: esquerda inferior, vista pela frente.";
+            case "pg25_concentrate_port"->"Entrada de concentrado: direita inferior, vista pela frente.";
+            case "pg25_output_port"->"Saída de PG25: centro inferior traseiro.";
+            case "pg25_energy_port"->"Entrada FE: centro superior traseiro.";
             case "pg_mixer"->"4 açúcares, 1 slime, 1 redstone e 250 mB de água tratada geram 250 mB de concentrado por 1.000 FE.";
             case "pg_concentrate"->"Produza no misturador químico. Bombeie para o controlador da torre.";
             case "tower_casing"->"Faça anéis 3×3 com centro vazio. Substitua o meio de uma lateral da base pelo controlador voltado para fora.";

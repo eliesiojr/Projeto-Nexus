@@ -1,5 +1,17 @@
 # Nexus • Decisões e histórico até Dev.29
 
+## VIS-01 — Aprovação visual e limpeza de prévias
+
+**Decisão do usuário:** aprovar o misturador PG25 após o reforço e centralizar futuras prévias em docs/aprovacao-visual. Apagar capturas temporárias e substituídas depois da decisão, conservar logs e modelos. **Estado:** aprovado, prévias removidas da árvore ativa. **Próxima ação:** integrar a etapa e produzir a revisão da torre em V.
+
+## TER-19 — Fixação das portas traseiras
+
+**Solicitação do usuário:** eliminar o aspecto flutuante das conexões. **Implementação:** dois perfis horizontais ligados à armação, pés de apoio para as portas inferiores, apoio superior para FE e flanges com fixadores. Sem alteração da receita, colisão ou interface. **Validação:** [36 GameTests, cliente e modelos](evidencias/pg25/ter19.txt). **Estado:** aprovado pelo usuário em 01/01/2027; publicação da etapa em andamento.
+
+## TER-18 — Implementação do misturador PG25
+
+**Decisão do usuário:** manter 3 × 2 × 2 e confirmar os desenhos/GUI finais antes de avançar. **Implementação:** controlador independente, sete carcaças, portas unidirecionais e persistência do controlador. Reaproveitado o processamento existente; capacidade e vazão experimentais, sem alteração de máquinas legadas. **Evidência:** [36 GameTests, cliente, modelos](evidencias/pg25/ter18.txt). **Estado:** prévia funcional local, aprovado visualmente; main e develop inalteradas. **Próxima ação:** integrar por PR à develop e iniciar torre em V/circuito térmico.
+
 ## GIT-01 — Integração das três etapas em 01/01/2027
 
 **Decisão:** o usuário autorizou a publicação das etapas validadas antes de avançar na implementação do misturador. **Entrega:** PRs [#5](https://github.com/eliesiojr/Projeto-Nexus/pull/5), [#6](https://github.com/eliesiojr/Projeto-Nexus/pull/6) e [#7](https://github.com/eliesiojr/Projeto-Nexus/pull/7), todos integrados à develop (3cf4d2c). O envio Git local falhou no armazenamento de credenciais Windows; o conector GitHub criou commits com árvores idênticas aos originais 31185dd, 0b87eeb e 95061b6. O SHA da árvore final local e remota foi conferido: a3c52d91a18ddf68ec7d4e8b9a011b7a71ea812a. **Estado:** publicado e sincronizado; main inalterada em c2dccc4. **Próxima ação:** `feature/pg25-misturador`, somente após atualizar sua base com develop.

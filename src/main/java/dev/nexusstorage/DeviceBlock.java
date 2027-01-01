@@ -52,6 +52,7 @@ class DeviceBlock extends Block implements EntityBlock {
     @Override protected void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){
         if(!s.is(next.getBlock()) && l instanceof ServerLevel level && l.getBlockEntity(p) instanceof Device d){
             if(d.is("mixing_tower"))d.thermal.join(0);
+            if(d.is(Pg25Mixer.ID))Pg25Mixer.visuals(d,false);
             for(int i=0;i<d.bays.length;i++)if(!d.bays[i].isEmpty())
                 popResource(l,p,Storage.get(level).eject(d,i));
             if(!d.is("importer") || !Storage.get(level).hold(d.owner,d.module,level))

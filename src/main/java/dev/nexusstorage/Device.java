@@ -23,7 +23,7 @@ final class Device extends BlockEntity {
     @Override public void setLevel(net.minecraft.world.level.Level world){super.setLevel(world);topologyChanged();}
     @Override public void onLoad(){
         super.onLoad();topologyChanged();
-        if(level instanceof ServerLevel l && (getBlockState().getBlock() instanceof Chassis.CabinetPart||is("tower_casing")))
+        if(level instanceof ServerLevel l && (getBlockState().getBlock() instanceof Chassis.CabinetPart||is("tower_casing")||is(Pg25Mixer.CASING)))
             l.scheduleTick(worldPosition,getBlockState().getBlock(),1);
     }
     @Override public void setRemoved(){topologyChanged();super.setRemoved();}
@@ -172,7 +172,7 @@ final class Device extends BlockEntity {
     int channels(){
         if(cable()>0)return 0;
         return switch(kind){
-            case "circuit_press","controller","generator","server_rack","data_switch","link_hub","heat_sink","pump","chiller","radiator","coolant_pipe","demineralizer","cooling_plant","mixing_tower","tower_casing","pg_mixer" -> 0;
+            case "circuit_press","controller","generator","server_rack","data_switch","link_hub","heat_sink","pump","chiller","radiator","coolant_pipe","demineralizer","cooling_plant","mixing_tower","tower_casing","pg_mixer",Pg25Mixer.ID,Pg25Mixer.CASING,Pg25Mixer.WATER,Pg25Mixer.CONCENTRATE,Pg25Mixer.OUTPUT,Pg25Mixer.ENERGY -> 0;
             case "compute_shelf" -> 2;
             case "mini_rack" -> module.isEmpty()?0:2;
             default -> 1;
@@ -205,6 +205,15 @@ final class Device extends BlockEntity {
             if(terminalUsers.remove(other.getUUID()))tell(player,"Acesso revogado · "+name);
             else{terminalUsers.add(other.getUUID());tell(player,"Acesso completo ao terminal · "+name);}
             setChanged();return;
+        }
+        if(Pg25Mixer.part(kind)){
+            var handler=Pg25Mixer.fluid(this,side);
+            if(handler!=null&&!held.isEmpty()&&net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player,net.minecraft.world.InteractionHand.MAIN_HAND,handler))return;
+            tell(player,"Porta do misturador · "+(Pg25Mixer.controller(this)!=null?"Conectada":"Estrutura incompleta"));
+            return;
+        }
+        if(is(Pg25Mixer.ID)&&(!held.isEmpty()||side!=Pg25Mixer.front(this))){
+            tell(player,"Use o painel frontal e as conexões traseiras");return;
         }
         if(Automation.device(this)&&!held.isEmpty()&&!held.is(Guide.item("analyzer"))){
             sample=held.copyWithCount(1);setChanged();tell(player,"Alvo · "+sample.getHoverName().getString());return;

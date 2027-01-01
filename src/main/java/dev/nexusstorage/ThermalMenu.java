@@ -24,7 +24,7 @@ final class ThermalMenu extends AbstractContainerMenu {
     private void sync(){
         if(host==null)return;
         var t=host.thermal;
-        data.set(0,t.tanks.length==3?3:t.items==null?1:2);
+        data.set(0,host.is(Pg25Mixer.ID)?4:t.tanks.length==3?3:t.items==null?1:2);
         data.set(1,t.enabled?1:0);
         data.set(2,t.mode);
         put(3,host.power.getEnergyStored());
@@ -40,7 +40,7 @@ final class ThermalMenu extends AbstractContainerMenu {
             case "Falta fluido"->2;
             case "Faltam ingredientes"->3;
             case "Falta energia"->4;
-            default->t.status.startsWith("Torre incompleta")?5:0;
+            default->(t.status.startsWith("Torre incompleta")||t.status.startsWith("Misturador incompleto"))?5:0;
         });
         if(t.items!=null)for(int i=0;i<3;i++)data.set(18+i,t.items.getStackInSlot(i).getCount());
         data.set(21,t.getTankCapacity(0));

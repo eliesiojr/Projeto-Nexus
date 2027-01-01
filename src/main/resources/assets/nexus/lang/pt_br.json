@@ -136,5 +136,11 @@
   "item.nexus.resonant_chip": "Chip ressonante",
   "item.nexus.matrix_extractor": "Extrator de matriz",
   "block.nexus.resonant_crystal": "Cristal ressonante",
-  "block.nexus.resonant_matrix": "Matriz ressonante"
+  "block.nexus.resonant_matrix": "Matriz ressonante",
+  "block.nexus.pg25_mixer": "Controlador do misturador PG25",
+  "block.nexus.pg25_casing": "Carcaça do misturador PG25",
+  "block.nexus.pg25_water_port": "Entrada de água tratada",
+  "block.nexus.pg25_concentrate_port": "Entrada de concentrado",
+  "block.nexus.pg25_output_port": "Saída de PG25",
+  "block.nexus.pg25_energy_port": "Entrada de energia PG25"
 }

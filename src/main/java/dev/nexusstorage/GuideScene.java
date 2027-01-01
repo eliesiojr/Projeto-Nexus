@@ -52,6 +52,19 @@ final class GuideScene {
             return;
         }
         switch(id){
+            case Pg25Mixer.ID,Pg25Mixer.CASING,Pg25Mixer.WATER,Pg25Mixer.CONCENTRATE,Pg25Mixer.OUTPUT,Pg25Mixer.ENERGY -> {
+                scale=24;
+                for(int x=-1;x<=1;x++)for(int z=0;z<2;z++)for(int y=0;y<2;y++){
+                    String piece=Pg25Mixer.expected(x,z,y);
+                    add(piece,x,1-y,z,piece.equals(Pg25Mixer.ID)?2:piece.equals(Pg25Mixer.CASING)?0:1);
+                }
+                steps=new String[]{"Use sete carcaças, na mesma direção, deixando espaço para as quatro portas e o controlador.",
+                    "Na traseira inferior: água azul, PG25 verde, concentrado roxo. No centro superior: entrada FE amarela.",
+                    "Coloque o controlador na frente, centro superior. As 12 peças assumem o desenho da máquina.",
+                    "Forneça 750 mB tratados, 250 mB de concentrado e 4.000 FE por 1.000 mB de PG25."};
+                path=ids("demin_water pg_concentrate pg25_mixer coolant");
+                fault="Incompleta? Confira posição, orientação e dono das 12 peças.";
+            }
             case "tower_casing","mixing_tower","coolant" -> {
                 scale=19;
                 for(int y=0;y<2;y++)for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){
@@ -155,6 +168,10 @@ final class GuideScene {
             if(state.hasProperty(BlockStateProperties.HORIZONTAL_FACING))
                 state=state.setValue(BlockStateProperties.HORIZONTAL_FACING,
                     p.id.equals("provider_face")||p.id.equals("importer")||p.id.equals("exporter")||p.id.equals("external")?Direction.EAST:Direction.SOUTH);
+            if(p.id.equals(Pg25Mixer.ID)||Pg25Mixer.part(p.id)){
+                state=state.setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH);
+                if(p.id.equals(Pg25Mixer.CASING)&&stage>=2)state=state.setValue(Chassis.MixerCasing.SECTION,Pg25Mixer.section(p.x,p.z,1-p.y));
+            }
             pose.pushPose();
             pose.translate(p.x-.5f-midX,p.y-.5f-midY+(p.stage==stage?.35f*Math.max(0,1-progress*6):0),p.z-.5f);
             mc.getBlockRenderer().renderSingleBlock(state,pose,g.bufferSource(),LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);

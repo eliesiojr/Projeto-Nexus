@@ -30,3 +30,7 @@ __pycache__/
 *.zip
 releases/*.jar
 releases/previas/*.jar
+
+# Prévias temporárias de aprovação visual
+/docs/aprovacao-visual/*
+!/docs/aprovacao-visual/README.md
