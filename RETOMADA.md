@@ -1,5 +1,11 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+## GIT-01 — Publicação das etapas validadas em 01/01/2027
+
+Os PRs [#5](https://github.com/eliesiojr/Projeto-Nexus/pull/5), [#6](https://github.com/eliesiojr/Projeto-Nexus/pull/6) e [#7](https://github.com/eliesiojr/Projeto-Nexus/pull/7) foram integrados à `develop` em 3cf4d2c. O conector GitHub publicou árvores idênticas aos commits locais validados; os SHAs remotos são 9709da9 (política), 3f5ce2f (ambiente) e 3f6611c (reposição PG25). O Git local foi sincronizado com o remoto e os commits originais estão preservados na branch exclusivamente local `backup-publicacao-local-2027-01-01`. Não publicar essa branch. A `main` continua em c2dccc4, Dev.29 alfa.
+
+**Próximo passo:** desenvolver o multibloco 3 × 2 × 2 do misturador de PG25 em `feature/pg25-misturador`, baseada na `develop` atualizada. Preservar o misturador de concentrado e os tanques legados. Seguir o contrato TER-17 abaixo; validar estrutura, portas, receita, FE, interface, persistência e interrupções antes de integrar à develop.
+
 ## TER-17 — Reposição PG25 e validação do misturador V8
 
 Frente ativa `feature/pg25`, atualizada com `develop` em 4d11b5a, a política de modelos em 31185dd e o ambiente portátil em 0b87eeb. O usuário confirmou o misturador PG25 novo com 3 × 2 × 2 blocos, independente do misturador de concentrado e da torre legada. O controlador passou a receber explicitamente um tanque de reposição e debitar somente `freshAccepted` (PG25, sem conversão automática). O ensaio `pg25ControllerPersistence` agora abrange reposição parcial, pausa, fluido incorreto e preservação de fluido e FE legados. Validação: núcleo e 35 GameTests aprovados, incluindo `PG25_MAKEUP_PASS` ([evidência](docs/evidencias/pg25/ter17.txt)). Não há novo JAR jogável; a V8 ainda não está ligada ao tick do mundo.
