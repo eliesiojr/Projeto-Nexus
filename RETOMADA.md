@@ -1,5 +1,13 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+## GAB-18 • Última revisão e passagem para outro chat
+
+Leia AGENTS.md e este registro antes de editar. A main permanece na Dev.29. A develop incorporou os PRs 1 a 3 até 9b03467, incluindo a prévia Dev.30. Use develop atualizada como base. O Graphify foi verificado na main, portanto compare o SHA com o código local.
+
+**Decisão confirmada pelo jogador** — Manter o gabinete modular 2×2 ou 2×3 com uma frente compartilhada e duas folhas de vidro fumê que abrem simultaneamente para lados opostos. A interpretação anterior de uma única folha foi corrigida pelo jogador. Não substituir a porta. O comportamento atual é o desejado. Referências para regressão em Cabinet.toggle, Cabinet.aimedDoor e tools/infra.py (cab_leaf_left e cab_leaf_right).
+
+**Próxima implementação** — A frente térmica continua pendente em feature/pg25. Atualizar a branch com develop antes de implementar misturador e torre em V, preservando tanques antigos. As prioridades P4–P6 e as demais pendências abaixo continuam abertas.
+
 ## LIV-30 • Livro visual e prévia V8
 
 A produção continua na Dev.29. [JAR local para testes](releases/previas/nexus-0.1.0-dev.30-preview.jar) compilado com `-PmodVersion=0.1.0-dev.30-preview`. Não carregar os dois juntos. A prévia tem busca, montagem em quatro passos, giro, HUD escura e exemplos por nível. O projeto V8 aparece no manual. Os multiblocos novos ainda não operam. A torre antiga e a central antiga permanecem para mundos existentes. O misturador de concentrado é uma etapa separada do futuro misturador de PG25.
