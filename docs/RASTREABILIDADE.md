@@ -1,5 +1,9 @@
 # Nexus • Decisões e histórico até Dev.29
 
+## GIT-01 — Integração das três etapas em 01/01/2027
+
+**Decisão:** o usuário autorizou a publicação das etapas validadas antes de avançar na implementação do misturador. **Entrega:** PRs [#5](https://github.com/eliesiojr/Projeto-Nexus/pull/5), [#6](https://github.com/eliesiojr/Projeto-Nexus/pull/6) e [#7](https://github.com/eliesiojr/Projeto-Nexus/pull/7), todos integrados à develop (3cf4d2c). O envio Git local falhou no armazenamento de credenciais Windows; o conector GitHub criou commits com árvores idênticas aos originais 31185dd, 0b87eeb e 95061b6. O SHA da árvore final local e remota foi conferido: a3c52d91a18ddf68ec7d4e8b9a011b7a71ea812a. **Estado:** publicado e sincronizado; main inalterada em c2dccc4. **Próxima ação:** `feature/pg25-misturador`, somente após atualizar sua base com develop.
+
 ## TER-17 — Reposição exata e dimensão do misturador
 
 **Decisão do usuário:** confirmar o multibloco 3 × 2 × 2 do misturador de PG25 V8. **Decisão técnica:** passar o tanque de reposição ao controlador, debitando exatamente o volume aceito, para impedir criação de PG25 sem retirada da origem e preservar os tanques existentes. **Evidência:** `Pg25Controller.advance` e `NexusTests.pg25ControllerPersistence`; [35 GameTests e PG25_MAKEUP_PASS aprovados](evidencias/pg25/ter17.txt). **Estado:** integração parcial, ainda sem chamada pelo mundo. **Próxima ação:** implementar o multibloco distinto e suas portas, depois integrar a topologia V8; preservar a máquina antiga e validar migração.
