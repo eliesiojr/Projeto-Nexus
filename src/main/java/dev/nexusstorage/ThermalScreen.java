@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Inventory;
 final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
     private static boolean night=true;
     private static final String[] MODES={"Auto","25%","50%","75%","100%"};
-    private static final String[] STATUS={"Aguardando","Saída cheia","Falta fluido","Faltam itens","Falta FE","Incompleta"};
+    private static final String[] STATUS={"Aguardando","Saída cheia","Falta fluido","Faltam itens","Falta FE","Incompleta","Sem circuito"};
     private final int[] history=new int[48];
     private int samples,ink,well,edge,mint,muted,base;
     private long last=-1;
@@ -34,9 +34,10 @@ final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
         g.fill(x+1,y+1,x+w-1,y+h-1,fill);
     }
     private void tank(GuiGraphics g,int cx,int i,String name,int color,int x,int y){
-        boolean large=loop&&i==1;
+        boolean stages=loop||menu.get(0)==5;
+        boolean large=stages&&i==1;
         int w=large?23:17,top=large?34:39,bottom=large?95:91;
-        int n=loop?menu.amount(10+i*2):menu.get(7+i);
+        int n=stages?menu.amount(10+i*2):menu.get(7+i);
         int max=loop?Math.max(16000,n):Math.max(1,menu.get(21));
         text(g,name,cx,top-11,large?mint:ink);
         frame(g,cx-w,top,2*w,bottom-top,edge,well);
@@ -97,24 +98,31 @@ final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
             g.fill(14,87-j*3,22,89-j*3,gold);
         text(g,100L*energy/cap+"%",18,96,gold);
         if(x<33&&y>22&&y<108)tip=energy+" / "+cap+" FE";
-        String[] names=loop?new String[]{"Quente","Morno","Frio"}:switch(type){
+        boolean stages=loop||type==5;
+        String[] names=stages?new String[]{"Quente","Morno","Frio"}:switch(type){
             case 1->new String[]{"Água","Tratada"};
             case 2->new String[]{"Tratada","Concentrado"};
             default->new String[]{"Tratada","Concentrado","PG25"};
         };
         for(int i=0;i<names.length;i++){
             int cx=names.length==3?66+98*i:79+167*i;
-            int color=loop?(i==0?0xfff48646:i==1?0xff2ed9b5:0xff58b9fc)
+            int color=stages?(i==0?0xfff48646:i==1?0xff2ed9b5:0xff58b9fc)
                 :i==0?0xff52affd:i==1&&type!=1?0xffb487e6:0xff3ddac4;
             tank(g,cx,i,names[i],color,x,y);
             if(i>0){
                 int mid=cx-(names.length==3?49:84);
-                boolean plus=type>=3&&!loop&&i==1;
+                boolean plus=type>=3&&!stages&&i==1;
                 frame(g,mid-15,56,30,14,edge,well);
                 if(plus)text(g,"+",mid,59,ink);
                 else for(int k=0;k<3;k++)
                     text(g,">",mid-8+k*8,59,!loop&&menu.get(1)>0&&menu.get(16)>0&&minecraft.level.getGameTime()/5%3==k?mint:muted);
             }
+        }
+        if(type==5){
+            g.pose().pushPose();g.pose().translate(115,72,0);g.pose().scale(.8f,.8f,1);
+            text(g,"Radiador",0,0,muted);g.pose().popPose();
+            g.pose().pushPose();g.pose().translate(213,72,0);g.pose().scale(.8f,.8f,1);
+            text(g,"Compressor",0,0,muted);g.pose().popPose();
         }
         if(type==2)for(int i=0;i<3;i++){
             int px=122+30*i;
@@ -139,9 +147,10 @@ final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
                 g.fill(12,109,12+69*menu.get(22),111,mint);
         }
         g.drawString(font,"Inventário",13,143,muted,false);
+        if(type==5)text(g,"Reposição "+menu.get(7)+" mB",126,143,muted);
         for(var slot:menu.slots)frame(g,slot.x-1,slot.y-1,18,18,edge,well);
         if(!loop){
-            text(g,"Produção",236,143,muted);graph(g);
+            text(g,type==5?"Circulação":"Produção",236,143,muted);graph(g);
             if(x>=185&&x<288&&y>=154&&y<230)tip="Últimos "+Math.min(48,samples)+" s • escala automática";
         }else{
             text(g,"Retorno",236,162,muted);
@@ -154,10 +163,10 @@ final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
     private void labelHeader(GuiGraphics g,int type,int x,int y){
         text(g,"NEXUS",23,6,mint);
         g.fill(43,5,44,16,edge);
-        String title=loop?"Refrigeração":type==1?"Desmineralizador":type==2?"Concentrado":type==4?"Misturador PG25":"Torre antiga";
+        String title=loop?"Refrigeração":type==1?"Desmineralizador":type==2?"Concentrado":type==4?"Misturador PG25":type==5?"Torre em V":"Torre antiga";
         g.drawString(font,title,49,6,ink,false);
         boolean on=menu.get(1)==1;
-        String state=loop?"Inativo":!on?"Pausada":menu.get(16)>0?"Produzindo":STATUS[menu.get(17)];
+        String state=loop?"Inativo":!on?"Pausada":menu.get(16)>0?(type==5?"Resfriando":"Produzindo"):STATUS[menu.get(17)];
         text(g,state,185,6,on&&!loop&&menu.get(16)>0?mint:muted);
         if(type==3){
             frame(g,223,3,34,15,edge,well);

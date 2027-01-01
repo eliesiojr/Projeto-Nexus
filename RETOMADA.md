@@ -1,5 +1,33 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+## TER-24 - Tomadas em relevo e duto térmico pareado
+
+Em 01/01/2027 o usuário apresentou a referência traseira e pediu entradas ligeiramente salientes e dutos próximos. As três tomadas da torre e a térmica traseira de cada rack ganharam flange, corpo, moldura colorida e cavidade. O duto duplo usa azul frio acima de laranja quente nas linhas horizontais, abraçadeiras comuns e junções escuras. Mantidas as três tomadas físicas, dimensões, formação, lógica e hitboxes. 37 GameTests, verificação de 64 máscaras e cliente com dois gabinetes ativos aprovados. [Evidência](docs/evidencias/pg25/ter24.txt). Design final aprovado pelo usuário em 01/01/2027 (incluindo torre, painel e conexões); integrar à develop por PR e iniciar prioridade 3. O acabamento completo dos racks será tratado na prioridade 3; não foram adicionadas tomadas falsas.
+
+## TER-23 - Correção visual: malha 3D original das torres em V
+
+Em 01/01/2027 o usuário rejeitou a primeira geometria formada por cubos em degraus e exigiu a aparência das vistas de referência. A correção reutiliza o modelo de `tools/torre_v6.py` em malha OBJ real, através de `tools/tower_mesh.py` e do carregador nativo NeoForge. Inclinações, aletas dos radiadores, armação, suportes diagonais, letreiro NEXUS, painel frontal e 4/6/8 ventoinhas são derivados da geometria conceitual, não redesenhados com blocos. Três tomadas físicas traseiras mantidas conforme TER-22, em vez das quatro tomadas das imagens antigas. Os recursos e capturas anteriores foram substituídos. 37 GameTests, 289 modelos (273 OBJ), cliente e painel passaram; foram inspecionadas as dez novas capturas. [Evidência TER-23](docs/evidencias/pg25/ter23.txt). Aprovado na revisão TER-24.
+
+Nenhuma mudança de IDs, dimensões, formação, circuito, autonomia, vazões ou save. O modelo é dividido em seções com polígonos contínuos, com sobreposição de até uma célula vizinha nas regiões sem bloco exigido pela estrutura (a grande tem quatro células lógicas sem faces próprias). A colisão permanece por bloco inteiro: a aparência não representa uma hitbox exata. Esta prévia é para aprovação da estética; desempenho em ATM10, colisões mais fiéis e ensaios prolongados continuam pendentes. Aprovação final registrada em TER-24; integrar apenas à develop.
+
+## TER-22 - Torre PG25 em V: implementação da primeira revisão
+
+Em 01/01/2027 o usuário aprovou os três tamanhos fixos (3 × 2 × 2, 4 × 5 × 4, 5 × 9 × 8) e as três tomadas físicas: reposição morna, duto duplo frio/quente e FE. A branch feature/pg25-torre-v usa a develop 1e9b4c4; main não foi alterada. Substitui as pendências de decisão TER-20/21, sem migrar a torre antiga.
+
+A implementação usa oito IDs novos, formação por coordenadas, válvulas traseiras unidirecionais e duto nativo com duas vias lógicas. Saldos quente/morno/frio e reposição persistidos no controlador. Limite nominal experimental por porte: 2.500/7.500/17.500 mB/s e FE 120.000/360.000/840.000. Meta de 30 s somente para energia a regime nominal, com reposição de PG25 disponível; sem meta temporal para os tanques. A diferença de calor para vazão (3:2) é experimental.
+
+Segunda rodada: 37 GameTests, 289 modelos V8 e cliente passaram. Revisão inclui travessas diagonais, painel com circulação real, tomadas alinhadas à proposta e ensaio de 30 ciclos de FE nominal por porte. A cena do manual compilou, sem inspeção visual nesta rodada. Consultar [evidência TER-22](docs/evidencias/pg25/ter22.txt) e [manual](docs/MANUAL.md#ter-22---torres-pg25-em-v-prévia). Aprovação visual obtida em TER-24; não promover à main. Capturas temporárias removidas após decisão.
+
+## TER-21 — Autonomia elétrica da torre: 30 segundos
+
+O usuário esclareceu que a meta antiga de três minutos sempre se referia à energia e reduziu-a para cerca de 30 segundos. Não criar tanque de refrigerante gigantesco nem impor reserva de PG25 por tempo. Na referência experimental de 1 FE/mB por estágio, a carga de quatro clusters (15.750 mB/s comprimidos + 9.450 mB/s radiados) consome 25.200 FE/s, ou 756.000 FE em 30 s. A torre no máximo nominal (17.500 + 10.500 mB/s) consome 28.000 FE/s, ou 840.000 FE em 30 s. Se ambos os estágios atingirem simultaneamente 17.500 mB/s num transiente, o consumo sobe a 35.000 FE/s; validar autonomia real e capacidade por escala. Valores experimentais, não implementados. Aguardar somente a decisão de tamanhos e tomadas físicas da torre, mantendo a topologia aprovada de duto duplo.
+
+## TER-20 — Frente da torre em V iniciada
+
+O misturador aprovado foi integrado à develop no [PR #9](https://github.com/eliesiojr/Projeto-Nexus/pull/9), merge 1e9b4c4. A árvore publicada é idêntica à versão local 643318b (fda2379). O histórico das revisões e imagens antigas permanece exclusivamente na branch local `backup-pg25-local-2027-01-01`; não publicar. Main preservada. Frente atual `feature/pg25-torre-v`.
+
+Proposta de formação e conectores em `docs/aprovacao-visual/torre-v/` (arquivos locais temporários, não versionados). Reutiliza as três escalas de referência 3 × 2 × 2, 4 × 5 × 4 e 5 × 9 × 8. Decisão pendente: três variantes fixas ou dimensões livres; quatro vias funcionais por três tomadas (reposição morna, ida/retorno duplos, FE) ou quatro portas físicas com adaptador. Reserva corrigida pelo usuário: exclusivamente energia, aproximadamente 30 segundos sob carga; não há meta de autonomia de PG25. Capacidade elétrica por porte será dimensionada após validar FE por estágio. Aguardar confirmação antes de fixar a formação/capacidades no jogo. Nenhuma implementação da torre nesta revisão.
+
 ## VIS-01 — Fluxo de aprovação visual
 
 Em 01/01/2027 o usuário aprovou a traseira reforçada e o painel do misturador PG25. Pré-visualizações antigas removidas da árvore ativa; evidências textuais TER-18/19 preservadas. Novas revisões ficam em [pasta temporária](docs/aprovacao-visual/README.md) e são limpas após aprovação. A pasta não publica capturas no GitHub. Próxima frente: torre em V e circuito térmico após integração à develop.

@@ -142,5 +142,13 @@
   "block.nexus.pg25_water_port": "Treated water inlet",
   "block.nexus.pg25_concentrate_port": "Concentrate inlet",
   "block.nexus.pg25_output_port": "PG25 outlet",
-  "block.nexus.pg25_energy_port": "PG25 power inlet"
+  "block.nexus.pg25_energy_port": "PG25 power inlet",
+  "block.nexus.pg25_tower_casing": "V tower casing",
+  "block.nexus.pg25_tower_small": "Small PG25 tower",
+  "block.nexus.pg25_tower_medium": "Medium PG25 tower",
+  "block.nexus.pg25_tower_large": "Large PG25 tower",
+  "block.nexus.pg25_tower_makeup": "PG25 makeup inlet",
+  "block.nexus.pg25_tower_energy": "PG25 tower power inlet",
+  "block.nexus.pg25_tower_dual": "PG25 dual duct socket",
+  "block.nexus.pg25_dual_pipe": "PG25 dual duct"
 }

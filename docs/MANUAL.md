@@ -1,5 +1,166 @@
 # Nexus • Manual do jogador • Dev.29 alfa
 
+## TER-24 - Conexões térmicas traseiras
+
+O duto duplo PG25 é uma única peça que transporta ida fria (azul) e retorno quente (laranja). Encaixe-o diretamente na tomada dupla em relevo atrás da torre e na tomada térmica traseira do controlador do gabinete. Não é necessário colocar dois tubos separados. Verde: reposição de PG25; amarelo: energia FE. As abraçadeiras e os cotovelos escuros fazem parte do modelo do duto; não exigem itens adicionais. O encaixe é visual, sem mudança nas regras de conexão.
+
+## TER-22 - Torres PG25 em V (prévia)
+
+A torre usa três tamanhos fixos. Recebe PG25 morno produzido pelo misturador e FE pelas respectivas conexões traseiras. O duto novo representa ida de PG25 frio e retorno quente; não utilize o tubo refrigerante antigo. Só o conector verde aceita reposição. A face frontal do controlador abre o painel com mão vazia.
+
+| Variante | L × P × A | Vazão nominal experimental | Capacidade por estágio | Reserva elétrica |
+|---|---|---:|---:|---:|
+| Pequena | 3 × 2 × 2 | 2.500 mB/s | 16.000 mB | 120.000 FE |
+| Média | 4 × 5 × 4 | 7.500 mB/s | 22.500 mB | 360.000 FE |
+| Grande | 5 × 9 × 8 | 17.500 mB/s | 52.500 mB | 840.000 FE |
+
+A autonomia de aproximadamente 30 segundos se refere a FE no regime nominal, com reposição de PG25 disponível; não à duração de refrigerante. O tanque de reposição separado tem 16.000 mB. O painel acompanha quente, morno, frio e circulação efetiva. Os modos limitam a vazão de cada etapa. Se faltar conexão não há circulação, mas as etapas internas podem preparar PG25 frio; se pausada, sem FE ou incompleta, não opera.
+
+A revisão visual TER-23 usa malha 3D contínua, com quatro, seis e oito ventoinhas conforme o porte. As três tomadas e a montagem abaixo são as mesmas. A colisão por célula ainda não acompanha todas as inclinações do modelo.
+
+### Montagem por camadas
+
+Todas as peças devem ter o mesmo dono e estar voltadas para a mesma frente. Nas grades, a primeira linha é a frente e a última a traseira; colunas da esquerda para a direita vistas de trás. A camada 0 é a base. Legenda: C = carcaça, P = controlador do porte, R = reposição (verde), U = duto duplo, E = energia (amarela), . = espaço vazio obrigatório. As três tomadas ficam na camada 0, acessíveis pela traseira. Use o guia 3D do jogo para conferir a montagem.
+
+**Pequena**
+
+```text
+Camada 0
+CCC
+RUE
+
+Camada 1
+CPC
+CCC
+
+```
+
+**Média**
+
+```text
+Camada 0
+CCCC
+CC.C
+CC.C
+CCCC
+RUCE
+
+Camada 1
+.PC.
+.CC.
+.CC.
+.CC.
+.CC.
+
+Camada 2
+CCCC
+C..C
+C..C
+C..C
+CCCC
+
+Camada 3
+CCCC
+CCCC
+CCCC
+CCCC
+CCCC
+
+```
+
+**Grande**
+
+```text
+Camada 0
+CCCCC
+C.C.C
+C.C.C
+CCCCC
+C.C.C
+C.C.C
+CCCCC
+C.C.C
+RCUCE
+
+Camada 1
+.CPC.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.CCC.
+
+Camada 2
+.CCC.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.CCC.
+
+Camada 3
+.CCC.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.C.C.
+.CCC.
+
+Camada 4
+CCCCC
+C...C
+C...C
+C...C
+C...C
+C...C
+C...C
+C...C
+CCCCC
+
+Camada 5
+CCCCC
+C...C
+C...C
+C...C
+C...C
+C...C
+C...C
+C...C
+CCCCC
+
+Camada 6
+CCCCC
+C...C
+C...C
+C...C
+C...C
+C...C
+C...C
+C...C
+CCCCC
+
+Camada 7
+CCCCC
+CCCCC
+CCCCC
+CCCCC
+CCCCC
+CCCCC
+CCCCC
+CCCCC
+CCCCC
+
+```
+
 ## TER-18 — Misturador PG25 V8 (prévia local, design aprovado)
 
 Monte 3 blocos de largura por 2 de profundidade e 2 de altura, todos orientados para a mesma frente. Use sete carcaças, um controlador no centro superior frontal e quatro portas na traseira:

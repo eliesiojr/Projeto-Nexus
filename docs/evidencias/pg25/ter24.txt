@@ -1,0 +1,8 @@
+TER-24 | 01/01/2027 | NeoForge 21.1.269 | Minecraft 1.21.1 | Java 21
+Referência: tomadas em relevo, dutos pareados azul e laranja, abraçadeiras e cotovelos.
+Comando: gradlew.bat --offline :core:verifyRules jar runGameTestServer runClient -PmodVersion=0.1.0-dev.30-preview
+NEXUS_TERMINAL_TEST=1; NEXUS_PG25_TOWER_TEST=1; mundo descartável.
+PASS: All 37 required tests passed; PG25_V_TOWER_PASS; PG25_V_CLIENT_PASS; BUILD SUCCESSFUL.
+PASS: python tools/verify_models.py 0.1.0-dev.30-preview: 292 modelos V/duto, 273 seções OBJ, 64 máscaras, 4 orientações de tomada do rack, 288 peças de cabos e misturador.
+Cliente: 9 blocos de duto, 2 gabinetes completos separados e conectados, braços coerentes, circulação positiva, suprimento térmico positivo em ambos, painel e pausa. Capturas reais geral e detalhe inspecionadas: perfis pareados, junções, abraçadeiras, tomadas em relevo.
+Limites: a tomada nativa única por rack não reproduz a segunda tomada ilustrativa da referência; acabamento integral de hardware/gabinete reservado à prioridade 3. A geometria da torre e colisões não mudaram. Sem teste ATM10. Aprovação visual confirmada pelo usuário em 01/01/2027; prévias locais removidas.

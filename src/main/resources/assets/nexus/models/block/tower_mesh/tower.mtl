@@ -1,0 +1,33 @@
+newmtl m0
+Kd 0.0784 0.1137 0.1490
+map_Kd nexus:block/m_tower_white
+newmtl m1
+Kd 0.1804 0.2431 0.2941
+map_Kd nexus:block/m_tower_white
+newmtl m2
+Kd 0.3451 0.4275 0.4824
+map_Kd nexus:block/m_tower_white
+newmtl m3
+Kd 0.5647 0.6353 0.6706
+map_Kd nexus:block/m_tower_white
+newmtl m4
+Kd 0.7373 0.7882 0.7922
+map_Kd nexus:block/m_tower_white
+newmtl m5
+Kd 0.2549 0.7765 0.7373
+map_Kd nexus:block/m_tower_white
+newmtl m6
+Kd 0.7373 0.5020 0.2824
+map_Kd nexus:block/m_tower_white
+newmtl m7
+Kd 0.0431 0.0706 0.1020
+map_Kd nexus:block/m_tower_white
+newmtl m8
+Kd 0.2706 0.6196 0.9137
+map_Kd nexus:block/m_tower_white
+newmtl m9
+Kd 0.9137 0.7137 0.2863
+map_Kd nexus:block/m_tower_white
+newmtl m10
+Kd 0.7059 0.5255 0.8431
+map_Kd nexus:block/m_tower_white

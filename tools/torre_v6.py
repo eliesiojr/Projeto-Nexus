@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw
 from visual_fonts import bold_font
 dest=Path(__file__).resolve().parents[1]/'docs/visual/torre-v'
 colors=['#141d26','#2e3e4b','#586d7b','#90a2ab','#bcc9ca','#41c6bc','#bc8048','#0b121a','#459ee9','#e9b649','#b486d7']
-def model(W,D,H,strong=False):
+def model(W,D,H,strong=False,native_ports=False):
  faces=[]
  def box(x,y,z,w,h,d,c,rot=0,angle=0):
   a,b=math.cos(rot),math.sin(rot);u,v=math.cos(angle),math.sin(angle)
@@ -100,7 +100,7 @@ def model(W,D,H,strong=False):
  box(0,t,z-.06,1.06*scale,.86*scale,.16,0)
  box(0,t+.05*scale,z-.15,.88*scale,.55*scale,.04,1)
  for i,c in enumerate([8,5,10]):
-  box((i-1)*.23*scale,t+.05*scale,z-.18,.14*scale,.35*scale,.03,c)
+  box((i-1)*.23*scale*(-1 if native_ports else 1),t+.05*scale,z-.18,.14*scale,.35*scale,.03,c)
  box(0,t-.29*scale,z-.15,.64*scale,.065*scale,.04,9)
  if H>2:
   for side in (-1,1):
@@ -112,32 +112,44 @@ def model(W,D,H,strong=False):
  slots={3:[(1,1.5),(1,.5),(-1,1.5),(-1,.5)],4:[(1.5,.5),(.5,.5),(-.5,.5),(-1.5,.5)],5:[(2,.5),(1,.5),(-1,.5),(-2,.5)]}[W]
  box(0,low-.035,0,2*bottom,.14,D-.34,1)
  box(0,low-.11,rear-(.9 if W==3 else 1.45),2*bottom+.12,.15,.68 if W==3 else 1.42,2)
- for i,((x,y),c) in enumerate(zip(slots,[8,10,9,5])):
-  box(x,y,rear+.071,.89,.88,.05,2)
-  box(x,y,rear+.098,.68,.66,.06,0)
-  box(x,y,rear+.138,.54,.52,.045,c)
-  box(x,y,rear+.17,.36,.34,.04,7)
-  for side in (-1,1):box(x+side*.055,y+.365,rear+.111,.11,.065,.035,c)
-  box(x,y+(.31 if i==3 else .42),rear+.111,.08,.06,.035,c)
-  # Compact top ports descend inside the rear housing.
-  side=1 if x>0 else -1
-  u=side*bottom*(.77 if i in [0,3] else .29)
-  a=rear-({3:.75,4:1.1,5:1.21}[W] if i in [0,3] else {3:1.08,4:1.77,5:1.93}[W])
-  h={3:.405,4:.49,5:.85}[W]
-  w={3:.10,4:.145,5:.21}[W]
-  v=side*(.54 if i in [0,3] else .21) if W==3 else x
-  if W==3:box(v,h,rear-.36,w+.06,w+.06,.1,c)
-  box(v,h,(rear-.36+a)/2,w,w,rear-.36-a,3 if i!=2 else 1)
-  box((v+u)/2,h,a,max(w,abs(v-u)),w,w,3)
-  box(u,(low-.16+h)/2,a,w,low-.16-h,w,3)
-  for xx in (v,u):box(xx,h,a,w*1.28,w*1.28,w*1.28,1)
-  box(v,h,a+.17,w*1.1,w*1.1,.08,c)
-  box(u,low-.21,a,w*1.27,.075,w*1.27,c)
-  box(u,low-.15,a,w*1.65,.09,w*1.65,0)
- # Service rail and fasteners for rear sockets
- for x,y in slots:
-  for side in (-1,1):
-   for v in (-1,1):box(x+side*.385,y+v*.38,rear+.11,.053,.053,.039,4)
+ if native_ports:
+  # Four internal lines terminate in three physical rear sockets. The socket
+  # blocks themselves are rendered by their own models in the game.
+  for x,c in [(-W/2+.5,5),((W-1)//2+.5-W/2-.12,8),((W-1)//2+.5-W/2+.12,6),(W/2-.5,9)]:
+   target=max(-bottom+.14,min(bottom-.14,x))
+   h=min(.55,low-.35);a=rear-.9
+   box(x,h,(a+rear-.24)/2,.12,.12,rear-.24-a,3)
+   box((x+target)/2,h,a,max(.12,abs(x-target)),.12,.12,3)
+   box(target,(low-.13+h)/2,a,.12,low-.13-h,.12,3)
+   for xx in (x,target):box(xx,h,a,.18,.18,.18,c)
+   box(target,low-.17,a,.22,.09,.22,0)
+ else:
+  for i,((x,y),c) in enumerate(zip(slots,[8,10,9,5])):
+   box(x,y,rear+.071,.89,.88,.05,2)
+   box(x,y,rear+.098,.68,.66,.06,0)
+   box(x,y,rear+.138,.54,.52,.045,c)
+   box(x,y,rear+.17,.36,.34,.04,7)
+   for side in (-1,1):box(x+side*.055,y+.365,rear+.111,.11,.065,.035,c)
+   box(x,y+(.31 if i==3 else .42),rear+.111,.08,.06,.035,c)
+   # Compact top ports descend inside the rear housing.
+   side=1 if x>0 else -1
+   u=side*bottom*(.77 if i in [0,3] else .29)
+   a=rear-({3:.75,4:1.1,5:1.21}[W] if i in [0,3] else {3:1.08,4:1.77,5:1.93}[W])
+   h={3:.405,4:.49,5:.85}[W]
+   w={3:.10,4:.145,5:.21}[W]
+   v=side*(.54 if i in [0,3] else .21) if W==3 else x
+   if W==3:box(v,h,rear-.36,w+.06,w+.06,.1,c)
+   box(v,h,(rear-.36+a)/2,w,w,rear-.36-a,3 if i!=2 else 1)
+   box((v+u)/2,h,a,max(w,abs(v-u)),w,w,3)
+   box(u,(low-.16+h)/2,a,w,low-.16-h,w,3)
+   for xx in (v,u):box(xx,h,a,w*1.28,w*1.28,w*1.28,1)
+   box(v,h,a+.17,w*1.1,w*1.1,.08,c)
+   box(u,low-.21,a,w*1.27,.075,w*1.27,c)
+   box(u,low-.15,a,w*1.65,.09,w*1.65,0)
+  # Service rail and fasteners for rear sockets
+  for x,y in slots:
+   for side in (-1,1):
+    for v in (-1,1):box(x+side*.385,y+v*.38,rear+.11,.053,.053,.039,4)
  if W!=4:
   height=1.82 if W==3 else 1.17
   yy=1 if W==3 else .73
@@ -159,7 +171,7 @@ def model(W,D,H,strong=False):
  for i,rows in enumerate(glyphs):
   for j,bits in enumerate(rows):
    for k in range(5):
-    if bits & (16>>k):box((6*i+k-14)*.092*kfac,ly+(3-j)*.092*kfac,z-.093,.092*kfac,.092*kfac,.042,5 if i==2 else 4)
+    if bits & (16>>k):box((6*i+k-14)*.092*kfac*(-1 if native_ports else 1),ly+(3-j)*.092*kfac,z-.093,.092*kfac,.092*kfac,.042,5 if i==2 else 4)
  return faces
 def render(faces,name,width,height,eye):
  obj=['mtllib torre.mtl'];buf=np.full((height,width,3),[227,234,236],dtype=np.uint8);depth=np.full((height,width),-1e5)
@@ -183,21 +195,22 @@ def render(faces,name,width,height,eye):
   old[mask]=d[mask];buf[y:Y,x:X][mask]=np.clip(np.array(list(bytes.fromhex(colors[c][1:])))*(.83+normal@[-.12,.33,-.18]),0,255)
  if name: (dest/(name+'.obj')).write_text('\n'.join(obj))
  return Image.fromarray(buf)
-dest=dest/'rev6'
-dest.mkdir(exist_ok=True)
-(dest/'torre.mtl').write_text(''.join('newmtl m%d\nKd %.3f %.3f %.3f\n'%((i,)+tuple(v/255 for v in bytes.fromhex(c[1:]))) for i,c in enumerate(colors)))
+if __name__ == '__main__':
+ dest=dest/'rev6'
+ dest.mkdir(exist_ok=True)
+ (dest/'torre.mtl').write_text(''.join('newmtl m%d\nKd %.3f %.3f %.3f\n'%((i,)+tuple(v/255 for v in bytes.fromhex(c[1:]))) for i,c in enumerate(colors)))
 
 
-for rear in (False,True):
- im=Image.new('RGB',(1650,810),'#e3eaec')
- draw=ImageDraw.Draw(im)
- def label(x,y,t,sz):draw.text((x,y),t,font=bold_font(sz),fill='#213749')
- label(42,25,'NEXUS   /   PG25      •      '+('CONEXÕES TRASEIRAS' if rear else 'TERMINAL FRONTAL'),30)
- for i,dims in enumerate([(3,2,2),(4,5,4),(5,9,8)]):
-  f=model(*dims,True)
-  name='x'.join(map(str,dims))
-  view=render(f,None if rear else name,1100,1220,[-.4,.28,1] if rear else [.5,.33,-1])
-  im.paste(view.resize((550,610),Image.Resampling.LANCZOS),(i*550,84))
-  label(i*550+55,710,' × '.join(map(str,dims))+'   blocos',24)
-  label(i*550+55,749,('2 colunas de 2 portas' if i==0 else '4 portas em linha') if rear else ('Tela a 1,30 blocos' if i==0 else 'Tela a 1,92 bloco'),20)
- im.save(dest/('portas.png' if rear else 'torres.png'))
+ for rear in (False,True):
+  im=Image.new('RGB',(1650,810),'#e3eaec')
+  draw=ImageDraw.Draw(im)
+  def label(x,y,t,sz):draw.text((x,y),t,font=bold_font(sz),fill='#213749')
+  label(42,25,'NEXUS   /   PG25      •      '+('CONEXÕES TRASEIRAS' if rear else 'TERMINAL FRONTAL'),30)
+  for i,dims in enumerate([(3,2,2),(4,5,4),(5,9,8)]):
+   f=model(*dims,True)
+   name='x'.join(map(str,dims))
+   view=render(f,None if rear else name,1100,1220,[-.4,.28,1] if rear else [.5,.33,-1])
+   im.paste(view.resize((550,610),Image.Resampling.LANCZOS),(i*550,84))
+   label(i*550+55,710,' × '.join(map(str,dims))+'   blocos',24)
+   label(i*550+55,749,('2 colunas de 2 portas' if i==0 else '4 portas em linha') if rear else ('Tela a 1,30 blocos' if i==0 else 'Tela a 1,92 bloco'),20)
+  im.save(dest/('portas.png' if rear else 'torres.png'))
