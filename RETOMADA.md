@@ -1,5 +1,15 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+## GAB-18 • Última revisão e passagem para outro chat
+
+Leia AGENTS.md e este registro antes de editar. A main permanece na Dev.29. A develop incorporou os PRs 1 a 3 até 9b03467, incluindo a prévia Dev.30. Use develop atualizada como base. O Graphify foi verificado na main, portanto compare o SHA com o código local.
+
+**Pendência recém-verificada** — O gabinete 2×2 ou 2×3 já sincroniza a abertura, mas há duas folhas de vidro. Para a frente única desejada, trabalhar em feature/porta-rack a partir de develop. Examinar Cabinet.toggle, Cabinet.aimedDoor, Chassis.CabinetPart, DeviceBlock e tools/infra.py (cab_leaf_left e cab_leaf_right). Não confundir a miniatura do livro com o modelo formado no mundo. A mudança física ainda não foi feita. Lado da dobradiça não definido.
+
+Validar uma folha de vidro em toda a frente, sem emenda central, nos dois tamanhos e nas quatro orientações, com Drives e processamento. Verificar espaço de abertura, interação na porta aberta, Shift com mão vazia, permissões, acesso às baias, persistência e desmontagem. Rodar GameTests e cliente sem áudio, guardar capturas e atualizar o manual. Integrar por PR na develop. Não alterar a main.
+
+A frente térmica continua pendente em feature/pg25. Atualizar a branch com develop antes de implementar misturador e torre em V, preservando tanques antigos. As prioridades P4–P6 e as demais pendências abaixo continuam abertas.
+
 ## LIV-30 • Livro visual e prévia V8
 
 A produção continua na Dev.29. [JAR local para testes](releases/previas/nexus-0.1.0-dev.30-preview.jar) compilado com `-PmodVersion=0.1.0-dev.30-preview`. Não carregar os dois juntos. A prévia tem busca, montagem em quatro passos, giro, HUD escura e exemplos por nível. O projeto V8 aparece no manual. Os multiblocos novos ainda não operam. A torre antiga e a central antiga permanecem para mundos existentes. O misturador de concentrado é uma etapa separada do futuro misturador de PG25.
