@@ -1,5 +1,9 @@
 # Regra permanente do Nexus
 
+## Git e entregas
+
+A main é produção jogável. Não faça commits diretos nela. Crie feature/<tema> ou fix/<tema> a partir da develop atualizada. Teste cada alteração e integre por pull request na develop. Somente ao concluir uma versão jogável, validar o conjunto e atualizar documentação e evidências, abra o pull request de develop para main. Preserve arquivo-local fora do GitHub. Consulte RETOMADA.md para os critérios e branches em uso.
+
 Após alterar uma decisão, acrescente ou atualize sua entrada no [registro de rastreabilidade](docs/RASTREABILIDADE.md), com marco, motivo, evidência, estado e próxima ação.
 
 Após cada etapa, registre em RETOMADA.md a decisão, a entrega, a validação, os limites e o próximo passo. Atualize os documentos pertinentes antes de seguir. A retomada deve funcionar em outro chat ou outra IA sem histórico.

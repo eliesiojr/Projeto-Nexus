@@ -30,7 +30,24 @@ Na torre atual, água tratada + concentrado geram PG25. A aba Circuito apenas l�
 
 ## Continuidade
 
-Git local, branch main. O commit cfc2d67 preserva os textos anteriores à consolidação. Consulte git status e git log antes de editar. Graphify exige conectar o repositório Nexus em espaço próprio. O espaço consultado era de outro projeto. Não usar seus resultados. Quando conectado, comparar commitSha com git rev-parse HEAD e conferir mudanças locais. Os JARs e as dependências ficam locais. Em clone sem releases, use `python tools/verify_handoff.py --source-only`. Na pasta de distribuição execute sem esse argumento para conferir e gerar SHA256SUMS.txt. Não instalar mods nem publicar sem autorização.
+## Fluxo Git vigente
+
+[Projeto-Nexus](https://github.com/eliesiojr/Projeto-Nexus) é público. A main continua na base jogável Dev.29 alfa, c2dccc4. A designação de produção não elimina os limites da alfa.
+
+| Branch | Uso |
+|---|---|
+| main | Versões completas e jogáveis |
+| develop | Integração e regressão antes da entrega |
+| feature/interfaces | Próxima frente ativa, validação das telas |
+| feature/livro | Manual após as interfaces. Atualizar com develop antes de começar |
+| feature/pg25 | Integração térmica após validar a migração |
+| arquivo-local | Histórico anterior à publicação, somente local. Nunca enviar com push --all |
+
+Comece por git status -sb e git fetch origin. Antes de retomar uma frente sem alterações, atualize-a com git merge --ff-only origin/develop. Se houver divergência, revise os commits antes de integrar. Use fix/<tema> para correções. Direcione os pull requests das frentes à develop. Não misture mudanças independentes nem promova versões parciais à main.
+
+Para promover develop à main, feche o escopo da versão, atualize gradle.properties, compile o JAR, rode verifyRules, GameTests, cliente e integrações afetadas, verifique migração quando aplicável e registre resultados, falhas e limitações. Atualize manual, evidências e manifesto. Faça a revisão final pelo pull request, marque a versão entregue e sincronize develop com a main. Este fluxo é uma regra do projeto, sem bloqueio técnico no GitHub.
+
+O commit local cfc2d67 preserva os textos anteriores à consolidação. Consulte git status e git log antes de editar. Graphify exige conectar o repositório Nexus em espaço próprio. O espaço consultado era de outro projeto. Não usar seus resultados. Quando conectado, comparar commitSha com git rev-parse HEAD e conferir mudanças locais. Os JARs e as dependências ficam locais. Em clone sem releases, use `python tools/verify_handoff.py --source-only`. Na pasta de distribuição execute sem esse argumento para conferir e gerar SHA256SUMS.txt. Não instalar mods nem publicar sem autorização.
 
 
 [RETOMADA](#ref--retomada) · [PRIORIDADES](#ref-docs-prioridades)

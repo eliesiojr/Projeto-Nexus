@@ -12,6 +12,10 @@ A [retomada](../RETOMADA.md) informa a versão executável. Os registros até De
 | ESC-12 | Usuário pediu menos arquivos e continuidade sem chat. Incorporar prioridades na retomada, decisões e versões aqui, guias no manual e especificações em engenharia. Preservar pedido original e histórico 06. | Git local iniciado em cfc2d67. Revogadas orientações antigas de manter um arquivo por etapa |
 | ESC-13 | Usuário solicitou Git e Graphify. Manter código sob controle de versão local e separar indexação externa. | Estado da conexão na retomada. Conferir SHA antes de usar o grafo |
 
+## ESC-14 • Separação de produção após publicar a Dev.29
+
+O usuário reservou main para versões jogáveis completas, evitando expor alterações parciais como produção. A base pública é c2dccc4. A implementação usa develop para integração e feature/interfaces, feature/livro e feature/pg25 para frentes isoladas. Verificar com git ls-remote --heads origin. Próxima ação em feature/interfaces. As regras e critérios estão na [retomada](../RETOMADA.md). A autorização do Graphify continua pendente.
+
 ## Referência anterior à Dev.29
 
 [RASTREABILIDADE](#ref-docs-rastreabilidade) · [DECISOES](#ref-docs-decisoes) · [CHANGELOG](#ref--changelog) · [AUDITORIA-CORRECOES](#ref-docs-auditoria-correcoes) · [RESULTADOS](#ref-28-resultados)
