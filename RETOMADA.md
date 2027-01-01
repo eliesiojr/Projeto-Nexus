@@ -218,3 +218,9 @@ Cobertura controlada para disco duplicado, retirada do SSD, dois menus concorren
 - [ ] Redes funcionando continuamente por várias horas.
 
 Cada ensaio deve registrar ambiente, preparação, ação, resultado esperado e observado, hipótese para divergências, correção e repetição. Distinguir servidor dedicado, cliente integrado e modpack completo.
+
+## POL-01 — Modelos, plugins e revisão crítica
+
+Regra permanente adicionada em `AGENTS.md`. Para código cotidiano, usar `gpt-6.2-sol` em `medium`; para documentação simples, o mesmo modelo em `low`; para arquitetura, regressões e bugs que atravessam sistemas, `gpt-6.3-astra` em `medium`; para leitura visual, `gpt-6.1-terra` em `medium`. `high` não é padrão e exige autorização explícita. Ponytail `full` vale para todo trabalho de código. A lista de ferramentas por tipo de tarefa e o processo para questionar propostas frágeis ou ambiguidades estão em [Modelos e plugins](docs/MODELOS_E_PLUGINS.md).
+
+**Estado:** regra documentada. Esta alteração não mudou código nem executou testes do mod. Próximo passo: aplicar a política nas tarefas seguintes e ajustar os perfis se a lista de modelos disponíveis mudar.
