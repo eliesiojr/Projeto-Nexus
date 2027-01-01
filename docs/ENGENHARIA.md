@@ -1,5 +1,11 @@
 # Nexus • Engenharia • Dev.29 alfa
 
+## TER-17 — Contrato de reposição PG25
+
+`Pg25Controller.advance` recebe o tanque interno de reposição explicitamente conectado (ou `null` se ausente). Apenas PG25 é aceito; o volume removido da origem corresponde a `Pg25Loop.Result.freshAccepted`, sem débito quando pausado ou cheio. A política de energia e os três saldos permanecem separados do tanque legado. A chamada é destinada ao adaptador de mundo no servidor, que ainda não está ligado ao tick. Não selecionar como origem um tanque legado de forma implícita. Validação: [35 GameTests aprovados](evidencias/pg25/ter17.txt), com saldo aceito, origem preservada na pausa e NBT legado separado.
+
+O usuário aprovou a geometria geral 3 × 2 × 2 do novo misturador PG25. Manter controlador independente e a frente/traseira do projeto V8; portas de entrada de água tratada e concentrado, saída de PG25 e FE. Dimensões externas decididas; balanceamento de capacidade, energia, vazão e progressão ainda precisa de ensaio. O ID `pg_mixer` continua reservado à máquina de concentrado.
+
 ## Ambiente portátil e dependências
 
 ### Pré-requisitos

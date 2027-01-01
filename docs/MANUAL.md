@@ -1,5 +1,9 @@
 # Nexus • Manual do jogador • Dev.29 alfa
 
+## TER-17 — Misturador PG25 V8 (projeto aprovado)
+
+A futura máquina de 3 × 2 × 2 blocos fabrica PG25 morno a partir de água tratada e concentrado; as conexões ficam na traseira. O misturador de concentrado existente permanece uma etapa separada. A montagem é aprovada como projeto, mas ainda não está disponível para operação em jogo. A Dev.29 continua usando a torre legada descrita neste manual.
+
 ## LIV-30 • Livro visual e prévia V8
 
 Abra a etapa 13 e escolha **Projeto V8**. Selecione a máquina e use Frente e Traseira. Versão jogável retorna ao exemplo legado. As imagens da V8 são estudos. Não tente montar essas estruturas na prévia Dev.30.
