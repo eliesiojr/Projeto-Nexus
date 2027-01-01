@@ -1,12 +1,21 @@
 # Nexus • Manual do jogador • Dev.29 alfa
 
-## TER-17 — Misturador PG25 V8 (projeto aprovado)
+## TER-18 — Misturador PG25 V8 (prévia local, design aprovado)
 
-A futura máquina de 3 × 2 × 2 blocos fabrica PG25 morno a partir de água tratada e concentrado; as conexões ficam na traseira. O misturador de concentrado existente permanece uma etapa separada. A montagem é aprovada como projeto, mas ainda não está disponível para operação em jogo. A Dev.29 continua usando a torre legada descrita neste manual.
+Monte 3 blocos de largura por 2 de profundidade e 2 de altura, todos orientados para a mesma frente. Use sete carcaças, um controlador no centro superior frontal e quatro portas na traseira:
+
+| Vista pela frente | Esquerda | Centro | Direita |
+| --- | --- | --- | --- |
+| Traseira superior | Carcaça | Entrada FE amarela | Carcaça |
+| Traseira inferior | Entrada água azul | Saída PG25 verde | Entrada concentrado roxa |
+
+A frente tem cinco carcaças e o controlador. Conecte fluidos/FE às faces traseiras respectivas; abra o painel com mão vazia pela frente. 750 mB de água tratada + 250 mB concentrado + 4.000 FE produzem 1.000 mB de PG25. Se a máquina estiver incompleta, as portas e produção ficam bloqueadas; recomponha a estrutura sem quebrar o controlador para preservar os saldos. A pausa mantém o progresso e o estoque. O modo Auto tenta sete lotes/s (parâmetro experimental). A Dev.29 estável não contém essa máquina.
+
+Design e painel aprovados pelo jogador em 01/01/2027. Torre em V e circuito ainda pendentes.
 
 ## LIV-30 • Livro visual e prévia V8
 
-Abra a etapa 13 e escolha **Projeto V8**. Selecione a máquina e use Frente e Traseira. Versão jogável retorna ao exemplo legado. As imagens da V8 são estudos. Não tente montar essas estruturas na prévia Dev.30.
+Abra a etapa 13 e escolha **Projeto V8**. Selecione a máquina e use Frente e Traseira. Versão jogável retorna ao exemplo legado. As imagens da V8 são estudos. As imagens da torre em V ainda não representam uma montagem funcional; o misturador TER-18 possui montagem própria na prévia local.
 
 | Etapa | Operação prevista |
 |---|---|

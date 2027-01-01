@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"nexus:block/pg25_energy_port","y":0},"facing=east":{"model":"nexus:block/pg25_energy_port","y":90},"facing=south":{"model":"nexus:block/pg25_energy_port","y":180},"facing=west":{"model":"nexus:block/pg25_energy_port","y":270}}}

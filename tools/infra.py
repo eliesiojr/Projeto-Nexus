@@ -470,6 +470,101 @@ register('demineralizer','Desmineralizador','Demineralizer','case @sand @charcoa
 register('pg_mixer','Misturador de concentrado','Concentrate mixer','case @cauldron @piston @copper_block logic engineering')
 register('mixing_tower','Torre antiga de produção de PG25','Legacy PG25 production tower','case tower_casing tower_casing engineering calculation pump')
 register('tower_casing','Revestimento da torre','Tower casing','@iron_ingot @copper_ingot @glass @iron_ingot')
+
+# V8 mixer: one 48x32x32 model split by block coordinates; assembled casing
+# sections are selected by the controller. Geometry never crosses a cell.
+register('pg25_mixer','Controlador do misturador PG25','PG25 mixer controller','case logic engineering pump @redstone')
+register('pg25_casing','Carcaça do misturador PG25','PG25 mixer casing','@iron_ingot @copper_ingot @glass')
+for key,pt,en,mat in [
+ ('pg25_water_port','Entrada de água tratada','Treated water inlet','blue'),
+ ('pg25_concentrate_port','Entrada de concentrado','Concentrate inlet','purple'),
+ ('pg25_output_port','Saída de PG25','PG25 outlet','mint'),
+ ('pg25_energy_port','Entrada de energia PG25','PG25 power inlet','brass')]:
+ register(key,pt,en,'pg25_casing @copper_ingot @redstone' if mat=='brass' else 'pg25_casing @copper_ingot @bucket')
+assembly=[]
+def mixer_box(*args):assembly.append(box(*args))
+# stepped drums, horizontal trim and front gauges
+from math import sqrt
+def mixer_drum(mat,x,z,y,r,h):
+ for i in range(9):
+  dz=-r+(i+.5)*2*r/9
+  w=sqrt(max(0,r*r-dz*dz))
+  mixer_box(mat,x-w,y,z-r+i*2*r/9,2*w,h,2*r/9)
+mixer_box('shell',.5,1,1,47,2,30)
+for x in (1,45):
+ for z in (1,29):
+  mixer_box('steel',x,3,z,2,26,2)
+for z in (1,29):mixer_box('rim',1,27,z,46,2,2)
+for x in (1,45):mixer_box('rim',x,27,1,2,2,30)
+# Rear service rails carry the sockets instead of leaving them suspended.
+# They are tied to the base and both rear corner posts.
+mixer_box('steel',1,5.5,27,46,4.5,2)
+mixer_box('steel',1,22,27,46,3.5,2)
+for x,y in ((8,8),(24,8),(40,8),(24,24)):
+ if y==8:
+  mixer_box('rim',x-2,3,27,4,3,2)
+ else:
+  mixer_box('rim',x-2,25,27,4,3,2)
+ # Individual mounting flange and four visible fasteners.
+ mixer_box('rim',x-4,y-4,26.8,8,8,1.2)
+ for dx in (-3.25,3.25):
+  for dy in (-3.25,3.25):
+   mixer_box('black',x+dx-.32,y+dy-.32,28,.64,.64,.45)
+for x,mat,r,z in [(8,'purple',5.2,9),(24,'mint',7.4,14),(40,'blue',5.2,9)]:
+ mixer_drum('shell',x,z,4,r,19)
+ for y in (4,7,20,23):
+  mixer_drum('rim',x,z,y,r+.45,1)
+ for y in (9,18):mixer_drum(mat,x,z,y,r+.18,.6)
+ mixer_box('black',x-2.2,8,z-r-.4,4.4,11,.7)
+ for i in range(7):mixer_box(mat if i<5 else 'steel',x-1.6,9+i*1.35,z-r-.65,3.2,1,.35)
+ if x!=24:
+  mixer_box('steel',x-1,24,z-1,2,4,2)
+  mixer_box('steel',min(x,24),27,z-1,abs(x-24),2,2)
+  mixer_box('steel',x-1,7,z,2,2,20-z)
+ else:
+  mixer_drum('black',x,z,24,3.6,5)
+  mixer_drum('rim',x,z,29,5,2)
+  for k in range(5):mixer_box('black',20,31,11+k*1.5,8,.7,.6)
+ mixer_box(mat,x-1,7,20,2,2,9)
+ for size,depth,material in [(6,28,'black'),(4.5,29,mat),(2.8,30.5,'rubber')]:
+  mixer_box(material,x-size/2,8-size/2,depth,size,size,min(2,32-depth))
+# controller panel and rear power socket
+mixer_box('steel',18,18,1,12,9,3)
+mixer_box('black',19,19,.5,10,7,1)
+mixer_box('screen',20,21,.2,8,4,.5)
+for i,mat in enumerate(('blue','mint','purple')):mixer_box(mat,20.6+i*2.5,21.5,.05,1.8,2.8,.25)
+mixer_box('brass',21,19.5,.1,6,.55,.4)
+mixer_box('steel',23,23,19,2,2,10)
+for size,depth,mat in [(6,28,'black'),(4.5,29,'brass'),(2.8,30.5,'rubber')]:
+ mixer_box(mat,24-size/2,24-size/2,depth,size,size,min(2,32-depth))
+model('pg25_casing',[box('shell',0,0,0,16,16,16),box('rim',1,1,0,14,1,.2),box('rim',1,14,0,14,1,.2)])
+variants={}
+for x in range(3):
+ for z in range(2):
+  for y in range(2):
+   id='pg25_casing'
+   if z==0 and x==1 and y==0:id='pg25_mixer'
+   elif z==1 and y==1:id=('pg25_concentrate_port','pg25_output_port','pg25_water_port')[x]
+   elif z==1 and x==1 and y==0:id='pg25_energy_port'
+   role=1+x+3*z+6*y
+   name=id if id!='pg25_casing' else f'{id}_{role}'
+   origin=(16*x,16*(1-y),16*z)
+   parts=[]
+   for el in assembly:
+    lo=[round(max(a,b)-b,3) for a,b in zip(el['from'],origin)]
+    hi=[round(min(a,b+16)-b,3) for a,b in zip(el['to'],origin)]
+    if all(a<b for a,b in zip(lo,hi)):
+     parts.append(box(el['faces']['north']['texture'][1:],*lo,*(b-a for a,b in zip(lo,hi))))
+   assert parts,name
+   model(name,parts)
+   if id=='pg25_casing':
+    for i,f in enumerate(dirs):variants[f'facing={f},section={role}']=dict(model='nexus:block/'+name,y=i*90)
+for i,f in enumerate(dirs):variants[f'facing={f},section=0']=dict(model='nexus:block/pg25_casing',y=i*90)
+# Unused sections resolve to standalone casing rather than missing textures.
+for role in range(1,13):
+ for i,f in enumerate(dirs):variants.setdefault(f'facing={f},section={role}',dict(model='nexus:block/pg25_casing',y=i*90))
+save(a/'blockstates/pg25_casing.json',dict(variants=variants))
+
 for key,pt,en in [('demin_water','Água desmineralizada','Demineralized water'),('pg_concentrate','Concentrado de propilenoglicol','Propylene glycol concentrate'),('coolant','Fluido refrigerante PG25','PG25 coolant')]:
  for path,strings in lang.items():
   name=pt if path.stem=='pt_br' else en

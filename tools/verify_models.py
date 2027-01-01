@@ -1,8 +1,9 @@
 """Validate all multipart cable states against resources packed into the mod."""
-import zipfile,json,itertools
+import zipfile,json,itertools,sys
 from pathlib import Path
 base=Path(__file__).resolve().parents[1]
 version=next(s.split('=',1)[1].strip() for s in (base/'gradle.properties').read_text().splitlines() if s.startswith('modVersion='))
+if len(sys.argv)>1:version=sys.argv[1]
 jar=zipfile.ZipFile(base/'build/libs'/f'nexus-{version}.jar')
 names=set(jar.namelist())
 assert not jar.testzip()
@@ -28,4 +29,11 @@ for name in names:
     width=max(q['to'][2] for q in arm)-min(q['from'][2] for q in arm)
     assert 2<=width<=4.06,(key,width)
 assert n==288
+mixer_models=[name for name in names if name.startswith('assets/nexus/models/block/pg25_') and name.endswith('.json')]
+assert len(mixer_models)==13,mixer_models
+for name in mixer_models:
+    for box in json.loads(jar.read(name)).get('elements',[]):
+        assert all(0<=lo<hi<=16 for lo,hi in zip(box['from'],box['to'])),name
+assert len(json.loads(jar.read('assets/nexus/blockstates/pg25_casing.json'))['variants'])==52
+print('PASS 12 PG25 mixer parts + standalone casing; all models confined to block cells')
 print('PASS',n,'cable parts, geometry, widths and texture references')

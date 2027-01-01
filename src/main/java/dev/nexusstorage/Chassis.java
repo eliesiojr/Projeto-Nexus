@@ -13,6 +13,15 @@ class Chassis extends DeviceBlock {
     @Override public BlockState getStateForPlacement(BlockPlaceContext ctx){
         return defaultBlockState().setValue(HORIZONTAL_FACING,ctx.getHorizontalDirection().getOpposite());
     }
+    static final class MixerCasing extends Chassis {
+        static final net.minecraft.world.level.block.state.properties.IntegerProperty SECTION=
+            net.minecraft.world.level.block.state.properties.IntegerProperty.create("section",0,12);
+        MixerCasing(String id,Properties props){super(id,props);registerDefaultState(defaultBlockState().setValue(SECTION,0));}
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){super.createBlockStateDefinition(b);b.add(SECTION);}
+        @Override protected void tick(BlockState state,net.minecraft.server.level.ServerLevel level,net.minecraft.core.BlockPos pos,net.minecraft.util.RandomSource rng){
+            if(level.getBlockEntity(pos) instanceof Device d)Pg25Mixer.setSection(d,Pg25Mixer.casingSection(d));
+        }
+    }
     static final class TowerWall extends Chassis {
         static final net.minecraft.world.level.block.state.properties.IntegerProperty COURSE=net.minecraft.world.level.block.state.properties.IntegerProperty.create("course",0,3);
         TowerWall(String id,Properties props){super(id,props);registerDefaultState(defaultBlockState().setValue(COURSE,0));}

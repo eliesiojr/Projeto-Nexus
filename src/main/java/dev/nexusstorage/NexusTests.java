@@ -741,6 +741,74 @@ public final class NexusTests {
     }
 
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void pg25Mixer(GameTestHelper h){
+        var l=h.getLevel();
+        var p=h.absolutePos(new BlockPos(2,2,2)).above(12);
+        var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        var controller=Nexus.DEVICES.get(Pg25Mixer.ID).get();
+        l.setBlockAndUpdate(p,controller.defaultBlockState().setValue(facing,Direction.NORTH));
+        var d=(Device)l.getBlockEntity(p);
+        var fluid=net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK;
+        var energy=net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK;
+        var execute=net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+        var sim=net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
+        var pure=new net.neoforged.neoforge.fluids.FluidStack(ThermalFluids.PURE.source.get(),5250);
+        var pg=new net.neoforged.neoforge.fluids.FluidStack(ThermalFluids.PG.source.get(),1750);
+        var raw=new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,1000);
+        var waterPos=p.east().south().below();
+        var concPos=p.west().south().below();
+        var outPos=p.south().below();
+        var powerPos=p.south();
+        // Explicit back row positions, as viewed from the front (north).
+        for(int x=-1;x<=1;x++)for(int y=0;y<2;y++)for(int z=0;z<2;z++){
+            var at=p.offset(x,-y,z);
+            if(at.equals(p))continue;
+            String id=at.equals(waterPos)?Pg25Mixer.WATER:at.equals(concPos)?Pg25Mixer.CONCENTRATE:
+                at.equals(outPos)?Pg25Mixer.OUTPUT:at.equals(powerPos)?Pg25Mixer.ENERGY:Pg25Mixer.CASING;
+            l.setBlockAndUpdate(at,Nexus.DEVICES.get(id).get().defaultBlockState().setValue(facing,Direction.NORTH));
+        }
+        var water=l.getCapability(fluid,waterPos,Direction.SOUTH);
+        var conc=l.getCapability(fluid,concPos,Direction.SOUTH);
+        var out=l.getCapability(fluid,outPos,Direction.SOUTH);
+        var power=l.getCapability(energy,powerPos,Direction.SOUTH);
+        h.assertTrue(Pg25Mixer.formed(d)&&water!=null&&conc!=null&&out!=null&&power!=null,"formed and rear ports");
+        h.assertTrue(l.getCapability(fluid,p,Direction.SOUTH)==null&&l.getCapability(energy,p,Direction.SOUTH)==null
+            && l.getCapability(fluid,waterPos,Direction.UP)==null&&l.getCapability(energy,powerPos,Direction.NORTH)==null,"no bypass");
+        h.assertTrue(water.fill(raw,execute)==0&&water.fill(pg,execute)==0&&out.fill(pure,execute)==0
+            &&conc.fill(pure,execute)==0&&water.fill(pure,sim)==5250&&water.getFluidInTank(0).isEmpty(),"filters and simulation");
+        h.assertTrue(water.fill(pure,execute)==5250&&conc.fill(pg,execute)==1750&&power.receiveEnergy(27999,false)==27999,"inputs");
+        h.assertTrue(water.drain(1000,execute).isEmpty()&&power.extractEnergy(1000,false)==0,"one way");
+        var wall=(Device)l.getBlockEntity(p.east());
+        wall.owner=java.util.UUID.randomUUID();d.thermal.tick();
+        h.assertTrue(d.thermal.production==0&&power.receiveEnergy(1,false)==0&&water.fill(pure,execute)==0,"foreign casing blocks cached ports");
+        wall.owner=d.owner;
+        d.thermal.tick();
+        h.assertTrue(d.thermal.production==6000&&power.getEnergyStored()==3999&&water.getFluidInTank(0).getAmount()==750,"exact six batches");
+        power.receiveEnergy(1,false);d.thermal.tick();
+        h.assertTrue(d.thermal.production==1000&&out.getFluidInTank(0).getAmount()==7000&&power.getEnergyStored()==0,"exact seventh batch");
+        h.assertTrue(wall.getBlockState().getValue(Chassis.MixerCasing.SECTION)>0,"assembled visuals");
+        var tag=d.saveWithoutMetadata(l.registryAccess());
+        d.loadWithComponents(tag,l.registryAccess());
+        h.assertTrue(out.getFluidInTank(0).getAmount()==7000,"saved product");
+        l.removeBlock(p.east(),false);d.thermal.tick();
+        h.assertTrue(d.thermal.production==0&&out.drain(1000,execute).isEmpty(),"disassembly blocks cached access");
+        l.setBlockAndUpdate(p.east(),Nexus.DEVICES.get(Pg25Mixer.CASING).get().defaultBlockState().setValue(facing,Direction.NORTH));
+        h.assertTrue(out.drain(1000,execute).getAmount()==1000&&out.getFluidInTank(0).getAmount()==6000,"reassembly preserves contents");
+        // Turn the whole structure and verify orientation-relative roles.
+        for(var dir:java.util.List.of(Direction.EAST,Direction.SOUTH,Direction.WEST)){
+            var base=p.above(4+dir.ordinal()*3);
+            l.setBlockAndUpdate(base,controller.defaultBlockState().setValue(facing,dir));
+            var rotated=(Device)l.getBlockEntity(base);
+            for(int x=-1;x<=1;x++)for(int z=0;z<2;z++)for(int y=0;y<2;y++){
+                if(x==0&&z==0&&y==0)continue;
+                l.setBlockAndUpdate(Pg25Mixer.at(rotated,x,z,y),Nexus.DEVICES.get(Pg25Mixer.expected(x,z,y)).get().defaultBlockState().setValue(facing,dir));
+            }
+            h.assertTrue(Pg25Mixer.formed(rotated)&&Pg25Mixer.controller((Device)l.getBlockEntity(Pg25Mixer.at(rotated,1,1,1)))==rotated,"rotation "+dir);
+        }
+        System.out.println("PG25_MIXER_PASS ports, exact recipe, assembly, rotation, cache, persistence");
+        h.succeed();
+    }
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void coolantProduction(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(9);
         var machine=place(l,p,"demineralizer");
@@ -1041,7 +1109,7 @@ public final class NexusTests {
     public static void drive(GameTestHelper h){
         var level=h.getLevel();
         var pages=new java.util.HashSet<>(Guide.keys());
-        h.assertTrue(pages.size()==131 && Guide.keys().size()==131 && pages.size()+1==Nexus.ITEMS.getEntries().size(),"manual catalog");
+        h.assertTrue(pages.size()==137 && Guide.keys().size()==137 && pages.size()+1==Nexus.ITEMS.getEntries().size(),"manual catalog");
         var results=new java.util.HashSet<String>();
         for(var recipe:level.getRecipeManager().getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING))
             results.add(Guide.key(recipe.value().getResultItem(level.registryAccess()).getItem()));

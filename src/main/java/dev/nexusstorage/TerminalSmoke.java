@@ -310,6 +310,56 @@ final class TerminalSmoke {
         }
         mc.getToasts().clear();
         if(mc.player==null || mc.level==null || ++ready<80)return;
+        if("1".equals(System.getenv("NEXUS_PG25_TEST"))){
+            if(mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen)mc.setScreen(null);
+            if(ready==80)server(mc,p->{
+                var l=p.serverLevel();
+                var base=p.blockPosition().atY(220);
+                l.setDayTime(1000);
+                var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+                for(int x=-6;x<=6;x++)for(int z=-7;z<=7;z++)
+                    l.setBlockAndUpdate(base.offset(x,-1,z),net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE.defaultBlockState());
+                var pos=base.above();
+                l.setBlockAndUpdate(pos,Nexus.DEVICES.get(Pg25Mixer.ID).get().defaultBlockState().setValue(facing,Direction.NORTH));
+                var d=(Device)l.getBlockEntity(pos);d.owner=p.getUUID();
+                for(int x=-1;x<=1;x++)for(int z=0;z<2;z++)for(int y=0;y<2;y++){
+                    if(x==0&&z==0&&y==0)continue;
+                    var at=Pg25Mixer.at(d,x,z,y);
+                    l.setBlockAndUpdate(at,Nexus.DEVICES.get(Pg25Mixer.expected(x,z,y)).get().defaultBlockState().setValue(facing,Direction.NORTH));
+                    ((Device)l.getBlockEntity(at)).owner=p.getUUID();
+                }
+                d.thermal.tick();check(Pg25Mixer.formed(d),"PG25 world assembly");
+                dev=new Device[]{d};
+                p.getAbilities().flying=true;p.onUpdateAbilities();
+                p.connection.teleport(base.getX()+2.2,base.getY()+1.1,base.getZ()-4.8,22,13);
+            });
+            if(ready==125)ModelSmoke.capture(mc,"pg25-mixer-front");
+            if(ready==130)server(mc,p->{
+                var b=dev[0].getBlockPos();
+                p.connection.teleport(b.getX()-1.9,b.getY()+.1,b.getZ()+5.8,-154,13);
+            });
+            if(ready==170)ModelSmoke.capture(mc,"pg25-mixer-rear");
+            if(ready==175)server(mc,p->{
+                var d=dev[0];var b=d.getBlockPos();
+                p.connection.teleport(b.getX()+.5,b.getY()-1,b.getZ()-2.5,0,0);
+                d.thermal.tanks[0].setFluid(new net.neoforged.neoforge.fluids.FluidStack(ThermalFluids.PURE.source.get(),12000));
+                d.thermal.tanks[1].setFluid(new net.neoforged.neoforge.fluids.FluidStack(ThermalFluids.PG.source.get(),4000));
+                d.thermal.out().setFluid(new net.neoforged.neoforge.fluids.FluidStack(ThermalFluids.MIX.source.get(),3000));
+                d.power.receiveEnergy(120000,false);d.thermal.configure(2);d.use(p,ItemStack.EMPTY,Direction.NORTH);
+            });
+            if(ready==210){
+                var screen=(ThermalScreen)mc.screen;
+                check(screen.getMenu().get(0)==4&&screen.getMenu().get(9)>3000,"PG25 production panel");
+                ModelSmoke.capture(mc,"pg25-mixer-panel");
+                screen.mouseClicked(screen.getGuiLeft()+285,screen.getGuiTop()+10,0);
+            }
+            if(ready==225){
+                check(((ThermalScreen)mc.screen).getMenu().get(1)==0,"PG25 pause");
+                mc.player.closeContainer();System.out.println("PG25_CLIENT_PASS");
+                mc.level.disconnect();mc.stop();
+            }
+            return;
+        }
         if("1".equals(System.getenv("NEXUS_BOOK_TEST"))){
             String[] pages={"mixing_tower","server_rack","provider_face","controller","pg_mixer","importer","fabricator","ram_2","ssd_256m"};
             int idx=(ready-80)/55, step=(ready-80)%55;

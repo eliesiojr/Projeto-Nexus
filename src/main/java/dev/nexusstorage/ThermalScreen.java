@@ -109,7 +109,7 @@ final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
             tank(g,cx,i,names[i],color,x,y);
             if(i>0){
                 int mid=cx-(names.length==3?49:84);
-                boolean plus=type==3&&!loop&&i==1;
+                boolean plus=type>=3&&!loop&&i==1;
                 frame(g,mid-15,56,30,14,edge,well);
                 if(plus)text(g,"+",mid,59,ink);
                 else for(int k=0;k<3;k++)
@@ -154,7 +154,7 @@ final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
     private void labelHeader(GuiGraphics g,int type,int x,int y){
         text(g,"NEXUS",23,6,mint);
         g.fill(43,5,44,16,edge);
-        String title=loop?"Refrigeração":type==1?"Desmineralizador":type==2?"Concentrado":"Torre antiga";
+        String title=loop?"Refrigeração":type==1?"Desmineralizador":type==2?"Concentrado":type==4?"Misturador PG25":"Torre antiga";
         g.drawString(font,title,49,6,ink,false);
         boolean on=menu.get(1)==1;
         String state=loop?"Inativo":!on?"Pausada":menu.get(16)>0?"Produzindo":STATUS[menu.get(17)];

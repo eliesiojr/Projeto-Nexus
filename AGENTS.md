@@ -27,3 +27,7 @@ A pasta Nexus é a fonte de continuidade deste projeto. Toda alteração de cód
 Siga [Modelos e plugins](docs/MODELOS_E_PLUGINS.md) em todas as tarefas do Nexus. Use os modelos e níveis de raciocínio indicados ali; `high` não é padrão e só pode ser usado se o usuário autorizar. Use Ponytail em tarefas de código, no modo `full` por padrão.
 
 Não concorde automaticamente com propostas. Confira-as contra o código, os requisitos, as evidências e os riscos. Se uma ideia for tecnicamente frágil, incompatível ou mais complexa do que precisa, diga por quê e recomende uma alternativa. Se a ambiguidade puder mudar comportamento, escopo, compatibilidade ou dados salvos, faça uma pergunta objetiva e aguarde a resolução antes da parte dependente. Registre claramente o que foi decidido pelo usuário e o que é recomendação técnica. Não transforme discordância em bloqueio quando uma correção segura e respaldada pelos requisitos já estiver clara.
+
+## Aprovação visual
+
+Use `docs/aprovacao-visual/` para capturas e prévias que aguardam aprovação, separadas por etapa. Após a decisão, registre a aprovação e os testes na documentação permanente e apague as prévias/revisões obsoletas. Mantenha apenas o README da pasta sob Git; não publique imagens temporárias. Não remova código, recursos do mod ou relatórios de validação ao limpar a pasta.

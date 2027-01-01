@@ -1,0 +1,18 @@
+TER-18 - 01/01/2027 - NeoForge 21.1.269, Java 21, preview Dev.30.
+Servidor: gradlew --offline :core:verifyRules jar runGameTestServer -PmodVersion=0.1.0-dev.30-preview
+Primeira execução: novo teste passou; catálogo antigo falhou por contagem fixa de 131 itens. Atualizado para 137; execução seguinte:
+PG25_PASS sequence, 180s steady flow, open path, off, capacity and fractional loss
+PG25_MIXER_PASS ports, exact recipe, assembly, rotation, cache, persistence
+PG25_MAKEUP_PASS exact debit, pause, wrong fluid, partial capacity, legacy NBT and FE
+[11:01:48] [Server thread/INFO] [minecraft/GameTestServer]: All 36 required tests passed :)
+BUILD SUCCESSFUL in 49s
+Cliente: NEXUS_TERMINAL_TEST=1 NEXUS_PG25_TEST=1 gradlew --offline jar runClient -PmodVersion=0.1.0-dev.30-preview
+Saved screenshot as pg25-mixer-front.png
+Saved screenshot as pg25-mixer-rear.png
+Saved screenshot as pg25-mixer-panel.png
+PG25_CLIENT_PASS
+BUILD SUCCESSFUL in 1m 7s
+Modelos: python tools/verify_models.py 0.1.0-dev.30-preview
+PASS 12 PG25 mixer parts + standalone casing; all models confined to block cells
+PASS 288 cable parts, geometry, widths and texture references
+Não executado: ATM10, reconexão em servidor dedicado, integração com torre V8, balanceamento longa duração.
