@@ -1,12 +1,18 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+## LIV-30 • Livro visual e prévia V8
+
+A produção continua na Dev.29. [JAR local para testes](releases/previas/nexus-0.1.0-dev.30-preview.jar) compilado com `-PmodVersion=0.1.0-dev.30-preview`. Não carregar os dois juntos. A prévia tem busca, montagem em quatro passos, giro, HUD escura e exemplos por nível. O projeto V8 aparece no manual. Os multiblocos novos ainda não operam. A torre antiga e a central antiga permanecem para mundos existentes. O misturador de concentrado é uma etapa separada do futuro misturador de PG25.
+
+[Ensaios](docs/evidencias/livro/testes.txt) • NEXUS_TERMINAL_TEST=1 mais NEXUS_BOOK_TEST=1 ou NEXUS_PANEL_TEST=1 em execuções separadas. Faltam testes com ATM10 completo, escala pequena e reconexão. Ampliar cenas para os capítulos ainda textuais, revisar as demais interfaces e implementar a migração em feature/pg25. Não marcar V8 como funcional sem testes no mundo.
+
 ## UI-17 • Padrão térmico V8 em desenvolvimento
 
 O desmineralizador, o misturador e a torre compartilham tanques graduados, FE âmbar, modos, botão de energia e gráfico dos últimos 48 segundos de tela aberta. O gráfico registra mB/s por amostra. O número abaixo de cada ingrediente agora é o estoque. Passe o mouse para consultar o custo. O botão Fluxo da torre continua em leitura. 35 GameTests e três cenas NEXUS_PANEL_TEST aprovados. Capturas em docs/evidencias/hud. Outras famílias de máquinas ainda exigem revisão.
 
 ## TER-16 • Painéis após Dev.29, em desenvolvimento
 
-Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. No misturador, cada ícone indica estoque / custo por lote. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A próxima entrega é a revisão visual do livro. A main continua na Dev.29.
+Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. Na primeira revisão, os ícones mostravam estoque e custo juntos. UI-17 substitui essa indicação. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A revisão do livro está registrada em LIV-30. A main continua na Dev.29.
 
 Comece por aqui e por [AGENTS](AGENTS.md). O objetivo é uma rede independente de armazenamento e autocraft para ATM10, Minecraft 1.21.1, NeoForge 21.1.269 e Java 21. O jogador monta servidores com hardware visível. Referências funcionais são AE2, AdvancedAE, ExtendedAE, MEGA Cells e Applied Mekanistics. Arte industrial própria. Continuam excluídas a troca automática de ferramentas e a armazenagem espacial.
 

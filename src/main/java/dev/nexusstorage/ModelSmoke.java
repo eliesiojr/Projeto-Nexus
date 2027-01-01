@@ -213,10 +213,10 @@ public final class ModelSmoke {
         }
         if(!"1".equals(System.getenv("NEXUS_CHECK_MODELS")) || !mc.isGameLoadFinished() || mc.getOverlay()!=null)return;
         if(done){
-            if(++frames==4 && screen!=null)screen.mouseClicked((screen.width-316)/2+46,(screen.height-222)/2+169,0);
-            if(frames==7 && screen!=null)screen.mouseClicked((screen.width-316)/2+44,(screen.height-222)/2+70,0);
+            if(++frames==4 && screen!=null)screen.mouseClicked(screen.sx(46),screen.sy(169),0);
+            if(frames==7 && screen!=null)screen.mouseClicked(screen.sx(44),screen.sy(70),0);
             if(frames==12)net.minecraft.client.Screenshot.grab(mc.gameDirectory,"nexus-rack13.png",mc.getMainRenderTarget(),m->System.out.println(m.getString()));
-            if(frames==17 && screen!=null)screen.mouseClicked((screen.width-316)/2+196,(screen.height-222)/2+150,0);
+            if(frames==17 && screen!=null)screen.mouseClicked(screen.sx(196),screen.sy(150),0);
             if(frames==27)net.minecraft.client.Screenshot.grab(mc.gameDirectory,"nexus-receita13.png",mc.getMainRenderTarget(),m->System.out.println(m.getString()));
             if(frames>=47)mc.stop();
             return;

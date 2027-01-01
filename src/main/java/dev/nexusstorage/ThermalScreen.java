@@ -154,7 +154,7 @@ final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
     private void labelHeader(GuiGraphics g,int type,int x,int y){
         text(g,"NEXUS",23,6,mint);
         g.fill(43,5,44,16,edge);
-        String title=loop?"Refrigeração":type==1?"Desmineralizador":type==2?"Misturador":"Torre PG25";
+        String title=loop?"Refrigeração":type==1?"Desmineralizador":type==2?"Concentrado":"Torre antiga";
         g.drawString(font,title,49,6,ink,false);
         boolean on=menu.get(1)==1;
         String state=loop?"Inativo":!on?"Pausada":menu.get(16)>0?"Produzindo":STATUS[menu.get(17)];

@@ -27,3 +27,4 @@ __pycache__/
 *.jks
 *.zip
 releases/*.jar
+releases/previas/*.jar
