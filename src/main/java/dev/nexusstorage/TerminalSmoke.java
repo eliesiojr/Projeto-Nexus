@@ -252,6 +252,47 @@ final class TerminalSmoke {
         var key=net.minecraft.resources.ResourceLocation.parse(id);
         if("jei".equals(plugin))ViewerSmoke.directJei(mc,ui,key);else ViewerSmoke.directEmi(ui,key);
     }
+    private static void thermalFixture(ServerPlayer p,int type){
+        var l=p.serverLevel();
+        var pos=p.blockPosition().east(3).above();
+        String id=type==1?"demineralizer":type==2?"pg_mixer":"mixing_tower";
+        l.setBlockAndUpdate(pos,Nexus.DEVICES.get(id).get().defaultBlockState());
+        var d=(Device)l.getBlockEntity(pos);
+        d.owner=p.getUUID();
+        var t=d.thermal;
+        var execute=net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+        if(type==3){
+            var center=pos.relative(d.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getOpposite());
+            for(int y=0;y<2;y++)for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){
+                var at=center.offset(x,y,z);
+                if(at.equals(pos))continue;
+                if(x==0&&z==0){l.removeBlock(at,false);continue;}
+                l.setBlockAndUpdate(at,Nexus.DEVICES.get("tower_casing").get().defaultBlockState());
+                ((Device)l.getBlockEntity(at)).owner=p.getUUID();
+            }
+            check(t.height()==2,"formed tower");
+            t.fill(new net.neoforged.neoforge.fluids.FluidStack(ThermalFluids.PG.source.get(),4000),execute);
+        }
+        if(type==2){
+            t.items.setStackInSlot(0,new ItemStack(Items.SUGAR,64));
+            t.items.setStackInSlot(1,new ItemStack(Items.SLIME_BALL,16));
+            t.items.setStackInSlot(2,new ItemStack(Items.REDSTONE,16));
+        }
+        t.fill(new net.neoforged.neoforge.fluids.FluidStack(type==1?net.minecraft.world.level.material.Fluids.WATER:ThermalFluids.PURE.source.get(),12000),execute);
+        d.power.receiveEnergy(90000,false);
+        t.tick();
+        d.use(p,ItemStack.EMPTY,Direction.UP);
+        var menu=(ThermalMenu)p.containerMenu;
+        check(!menu.clickMenuButton(p,6),"invalid button");
+        d.owner=java.util.UUID.randomUUID();
+        check(!menu.clickMenuButton(p,0)&&t.enabled,"foreign player");
+        d.owner=p.getUUID();
+        var origin=p.position();
+        p.setPos(origin.x+20,origin.y,origin.z);
+        check(!menu.clickMenuButton(p,0)&&t.enabled,"too far");
+        p.setPos(origin.x,origin.y,origin.z);
+    }
+
     static void tick(Minecraft mc){
         if(failure!=null)throw new AssertionError(failure);
         if(++ticks>2200)throw new AssertionError("timeout "+mc.screen);
@@ -278,7 +319,7 @@ final class TerminalSmoke {
                 var d=(Device)level.getBlockEntity(pos);
                 d.owner=p.getUUID();
                 d.power.receiveEnergy(90000,false);
-                d.thermal.use(p,net.minecraft.world.item.ItemStack.EMPTY);
+                d.use(p,ItemStack.EMPTY,Direction.UP);
             });
             if(ready==120 || ready==135 || ready==150){
                 var s=(ThermalScreen)mc.screen;
@@ -309,7 +350,26 @@ final class TerminalSmoke {
                 check(b.operating(),"guide operation");
             }
             if(ready==210){ModelSmoke.capture(mc,"thermal-guide");System.out.println("OPERATION_PASS");}
-            if(ready==215){mc.setScreen(null);mc.level.disconnect();mc.stop();}
+            if(ready==215)mc.setScreen(null);
+            if(ready>=220 && ready<400){
+                int type=1+(ready-220)/60;
+                int step=(ready-220)%60;
+                if(step==0)server(mc,p->thermalFixture(p,type));
+                if(step==32){
+                    var s=(ThermalScreen)mc.screen;
+                    var m=s.getMenu();
+                    check(m.get(0)==type && m.get(type==3?9:8)>0 && m.get(16)>0,"active tanks "+type);
+                    if(type==2)check(m.get(18)==4*m.get(19) && m.get(19)==m.get(20),"reagents");
+                    ModelSmoke.capture(mc,"thermal-active-"+type);
+                    s.mouseClicked(s.getGuiLeft()+56+33*(type+1),s.getGuiTop()+104,0);
+                }
+                if(step==48){
+                    check(((ThermalScreen)mc.screen).getMenu().get(2)==type+1,"mode "+type);
+                    mc.player.closeContainer();
+                    System.out.println("THERMAL_MACHINE_PASS "+type);
+                }
+            }
+            if(ready==405){mc.level.disconnect();mc.stop();}
             return;
         }
         if("1".equals(System.getenv("NEXUS_FIELD_TEST"))){
