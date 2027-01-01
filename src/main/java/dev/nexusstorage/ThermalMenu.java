@@ -15,7 +15,7 @@ final class ThermalMenu extends AbstractContainerMenu {
         user=inv.player;
         addDataSlots(data);
         for(int row=0;row<4;row++)for(int x=0;x<9;x++)
-            addSlot(new Slot(inv,row==3?x:9+row*9+x,31+x*18,134+row*18+(row==3?4:0)));
+            addSlot(new Slot(inv,row==3?x:9+row*9+x,14+x*18,155+row*18+(row==3?4:0)));
         sync();
     }
     int get(int i){return data.get(i)&65535;}
