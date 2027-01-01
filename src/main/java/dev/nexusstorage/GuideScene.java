@@ -1,0 +1,166 @@
+package dev.nexusstorage;
+
+import com.mojang.math.Axis;
+import java.util.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.*;
+import dev.nexusstorage.core.DiskPolicy;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.core.Direction;
+
+/** Local, non-interactive models. No world edits or block entities. */
+final class GuideScene {
+    record Part(String id,int x,int y,int z,int stage){}
+    final List<Part> parts=new ArrayList<>();
+    final String[] steps;
+    final String[] path;
+    final String fault;
+    final int scale;
+    GuideScene(String id){
+        int slot=ServerRack.index(id);
+        if(slot>=0){
+            int tier=id.charAt(id.length()-1)-'0';
+            scale=27;
+            add("drive",0,0,0,0);add("drive",1,0,0,0);add("drive",1,1,0,0);add("server_rack",0,1,0,1);
+            steps=new String[]{"Monte o gabinete com três Drives. Deixe o canto superior esquerdo livre para o rack.",
+                "Coloque o rack, abra a porta com Shift e mão vazia. Insira a peça na baia correspondente.",
+                Guide.description(id),switch(slot){
+                    case 0->"Com GPU VI e fabricadores suficientes, esta CPU permite até "+tier+" vias de bancada.";
+                    case 1->"Limite desta RAM: "+(256*tier)+" etapas. Um plano de "+(256*tier+1)+" etapas passa do limite.";
+                    case 2->"Com CPU VI, use até "+Math.min(6,1+tier)+" fabricadores em paralelo. Uma CPU I limita a uma via.";
+                    case 3->"As quatro portas juntas oferecem até "+4*ServerRack.PORT[tier]+" canais. Confira cada rota com o analisador.";
+                    default->"Compare o consumo interno do painel com o teto de "+ServerRack.SUPPLY[tier]+" FE/t desta fonte.";
+                }};
+            path=new String[]{"server_rack",id,"analyzer"};
+            fault="Se o rack parar, confira alimentação, calor e encaixes obrigatórios.";
+            return;
+        }
+        if(id.startsWith("ssd_")||id.startsWith("core_")){
+            String size=id.substring(id.indexOf('_')+1);
+            var disk=DiskPolicy.tier(Arrays.asList(Nexus.SIZES).indexOf(size));
+            scale=26;
+            add("drive",-1,0,0,0);add("controller",0,0,0,1);add("terminal",1,0,0,1);
+            steps=new String[]{"Combine o núcleo "+size.toUpperCase(Locale.ROOT)+" com a carcaça. Instale o SSD em uma baia livre do Drive.",
+                "Conecte o Drive a um controlador alimentado. Abra o terminal e deposite 64 pedras no disco vazio.",
+                "Uma variante custa "+disk.bytesPerType()+" bytes. A pilha inteira soma 8 bytes de carga. Uso total: "+disk.used(1,64)+" bytes.",
+                "Guarde mais 8 blocos de terra. Agora são 2 tipos e "+disk.used(2,72)+" bytes. Este SSD aceita até "+disk.maxTypes()+" tipos."};
+            path=new String[]{"core_"+size,"case","ssd_"+size,"drive"};
+            fault="Sem espaço com bytes livres? Confira tipos e componentes distintos.";
+            return;
+        }
+        switch(id){
+            case "tower_casing","mixing_tower","coolant" -> {
+                scale=19;
+                for(int y=0;y<2;y++)for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){
+                    if(x==0&&z==0)continue;
+                    boolean front=x==0&&z==1&&y==0;
+                    add(front?"mixing_tower":"tower_casing",x,y,z,front?1:y*2);
+                }
+                steps=new String[]{"Assente 7 carcaças em U. Reserve o meio da frente e mantenha livre o centro do anel.",
+                    "Feche a frente com o controlador voltado para você. A base agora tem oito blocos.",
+                    "Empilhe 8 carcaças. Deixe o centro vazio nos dois andares. O total é 15 carcaças e 1 controlador.",
+                    "Forneça 750 mB tratados, 250 mB de concentrado e 4.000 FE. Retire um balde de PG25."};
+                path=ids("demin_water pg_concentrate mixing_tower coolant");
+                fault="Torre incompleta? Confira o centro e os cantos dos dois anéis.";
+            }
+            case "server_rack","storage_shelf","storage_rack" -> {
+                scale=28;
+                add("drive",0,0,0,0);add("drive",1,0,0,0);add("drive",1,1,0,1);add("server_rack",0,1,0,2);
+                steps=new String[]{"Alinhe dois Drives com a frente na mesma direção. Deixe espaço para abrir o vidro.",
+                    "Coloque outro Drive sobre o da direita. As três unidades oferecem 24 baias.",
+                    "Complete o alto à esquerda com o rack. Ele substitui o controlador compacto.",
+                    "Shift e mão vazia na frente abrem a porta. Instale CPU, RAM, NIC e fonte. Ligue FE e refrigeração."};
+                path=ids("cpu_1 ram_1 nic_1 psu_1");
+                fault="Confira a orientação de cada bloco e a cobertura térmica no painel.";
+            }
+            case "provider","provider_face","fabricator","patterns","blank_pattern","encoded_pattern","mini_rack","compute_basic" -> {
+                scale=25;
+                boolean furnace=id.startsWith("provider");
+                add("mini_rack",-1,0,0,0);add(furnace?id:"provider",0,0,0,1);add(furnace?"furnace":"fabricator",1,0,0,2);
+                steps=furnace?new String[]{"Use uma rede ativa com Drive e Mini Rack. Reserve espaço no SSD para o vidro.",
+                    "Conecte o provedor à rede. Na versão de face, deixe a conexão de dados atrás.",
+                    "Encoste a fornalha no provedor e abasteça com carvão. Aponte a entrada para cima e a saída para baixo.",
+                    "Grave 1 areia para 1 vidro no modo máquina. Instale o padrão, guarde areia e peça um vidro."}
+                    :new String[]{"Instale o servidor básico no Mini Rack de uma rede ativa. Guarde um tronco de carvalho.",
+                    "Ligue o provedor à rede. Reserve dois padrões em branco no terminal de padrões.",
+                    "Encoste o Fabricator. Grave separadamente tronco para 4 tábuas e 2 tábuas para 4 gravetos.",
+                    "Peça 4 gravetos. O Fabricator executa duas receitas e sobram 2 tábuas no estoque."};
+                path=furnace?new String[]{"sand",id,"furnace","glass"}:ids("oak_log oak_planks fabricator stick");
+                fault=furnace?"Sem vidro? Verifique combustível e acesso à saída inferior.":"Pedido parado? Verifique os dois padrões e o servidor do Mini Rack.";
+            }
+            case "demineralizer","demin_water","pg_mixer","pg_concentrate" -> {
+                scale=27;
+                add("demineralizer",-1,0,0,0);add("pg_mixer",1,0,0,2);
+                steps=new String[]{"Ligue 2.000 FE ao desmineralizador. Insira um balde de água comum.",
+                    "Retire 1.000 mB tratados. Separe 250 mB para o concentrado e 750 mB para a torre.",
+                    "Alimente o misturador com os 250 mB, 4 açúcares, 1 slime, 1 redstone e 1.000 FE.",
+                    "Retire 250 mB de concentrado com um tanque. Para um balde inteiro faça quatro lotes."};
+                path=ids("water_bucket demin_water pg_mixer pg_concentrate");
+                fault="Balde vazio? Um balde exige 1.000 mB disponíveis na saída.";
+            }
+            case "importer","exporter","external" -> {
+                scale=26;
+                boolean ext=id.equals("external"),out=id.equals("exporter");
+                String face=ext?id:out?id:"importer";
+                add("controller",-1,0,0,0);add(face,0,0,0,1);add("chest",1,0,0,2);
+                path=ext?ids("chest external terminal"):out?ids("drive exporter chest"):ids("chest importer drive");
+                steps=new String[]{"Parta de uma rede ativa. Garanta um canal disponível e um Drive com espaço.",
+                    "Fixe a face de trabalho contra o baú e ligue a parte de trás à rede.",
+                    ext?"Coloque 16 pedras no baú. Abra o terminal. O estoque continua fisicamente no baú.":"Clique com pedra no filtro. O filtro guarda a referência e não consome a amostra.",
+                    ext?"Retire 1 pedra pelo terminal e confira as 15 restantes no baú.":out?"Guarde 16 pedras na rede. Confira se chegam ao baú.":"Coloque 16 pedras no baú. Confira a entrada no SSD pelo terminal."};
+                fault="Confira a direção da face e o espaço no destino.";
+            }
+            default -> {
+                scale=24;
+                add("controller",0,0,0,0);add("generator",-1,0,0,1);add("drive",1,0,0,2);add("terminal",0,1,0,3);
+                steps=new String[]{"Coloque o controlador. Reserve três faces livres para ligar os aparelhos sem usar cabos.",
+                    "Encoste o gerador à esquerda. Use carvão para reservar 10.000 FE.",
+                    "Encoste o Drive à direita e instale um SSD de 1K em uma baia livre.",
+                    "Ligue o terminal acima. Guarde 64 pedras, retire uma e confira se restaram 63."};
+                path=ids("generator controller drive terminal");
+                fault="Sem estoque? Confira a energia do gerador e o SSD instalado.";
+            }
+        }
+    }
+    static String[] ids(String s){return s.split(" ");}
+    void add(String id,int x,int y,int z,int step){parts.add(new Part(id,x,y,z,step));}
+    static ItemStack stack(String id){
+        var vanilla=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id));
+        return (vanilla==Items.AIR?Guide.item(id):vanilla).getDefaultInstance();
+    }
+    void draw(GuiGraphics g,int cx,int cy,int stage,float angle,float progress){
+        var mc=Minecraft.getInstance();
+        var pose=g.pose();
+        g.flush();
+        pose.pushPose();
+        pose.translate(cx,cy,120);
+        pose.scale(scale,-scale,scale);
+        pose.mulPose(Axis.XP.rotationDegrees(25));
+        pose.mulPose(Axis.YP.rotationDegrees(angle));
+        float midX=0,midY=0;
+        for(var p:parts){midY=Math.max(midY,p.y/2f);}
+        if(parts.size()==4&&scale>=27)midX=.5f;
+        for(var p:parts){
+            if(p.stage>stage)continue;
+            var item=stack(p.id).getItem();
+            if(!(item instanceof BlockItem block))continue;
+            var state=block.getBlock().defaultBlockState();
+            if(block.getBlock() instanceof ScreenPlate){
+                state=state.setValue(BlockStateProperties.FACING,Direction.WEST)
+                    .setValue(Cable.ENDS.get(Direction.WEST),true);
+            }
+            if(state.hasProperty(BlockStateProperties.HORIZONTAL_FACING))
+                state=state.setValue(BlockStateProperties.HORIZONTAL_FACING,
+                    p.id.equals("provider_face")||p.id.equals("importer")||p.id.equals("exporter")||p.id.equals("external")?Direction.EAST:Direction.SOUTH);
+            pose.pushPose();
+            pose.translate(p.x-.5f-midX,p.y-.5f-midY+(p.stage==stage?.35f*Math.max(0,1-progress*6):0),p.z-.5f);
+            mc.getBlockRenderer().renderSingleBlock(state,pose,g.bufferSource(),LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+        }
+        g.flush();
+        pose.popPose();
+    }
+}

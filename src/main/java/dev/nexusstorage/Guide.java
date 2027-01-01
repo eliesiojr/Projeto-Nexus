@@ -36,7 +36,7 @@ final class Guide {
             "gpu_1 gpu_2 gpu_3 gpu_4 gpu_5 gpu_6 nic_1 nic_2 nic_3 nic_4 nic_5 nic_6"),
         chapter("Gabinetes","Alinhe duas colunas de Drives com 2 ou 3 andares. Para processar, substitua o Drive superior esquerdo pelo rack. Ele assume o controle. Abra pela frente com Shift e mão vazia.",
             "compute_shelf storage_rack storage_shelf"),
-        chapter("Central térmica","Encoste bomba e radiadores na central. Ligue um tubo à traseira de um rack. Gabinetes alinhados compartilham o circuito. Cada vizinho da fileira soma 15% de calor até 75%.",
+        chapter("Central térmica","Nesta versão, a torre antiga fabrica PG25 e a central resfria os racks. Abra Projeto V8 para conhecer a futura torre em V e o misturador de PG25.",
             "cooling_plant demineralizer demin_water pg_mixer pg_concentrate tower_casing mixing_tower coolant"),
         chapter("Acesso sem fio","Clique no terminal da rede com o portátil para vincular. Use no ar para abrir. A rede e o terminal precisam estar carregados.",
             "wireless_terminal range_booster dimensional_relay"),

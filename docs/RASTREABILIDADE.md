@@ -1,12 +1,16 @@
 # Nexus • Decisões e histórico até Dev.29
 
+## LIV-30 • Livro visual e prévia V8
+
+Após UI-17 o usuário esclareceu que a torre produtora foi substituída no projeto. TER-10 a TER-13 continuam valendo. Preservamos IDs de mundo. Os nomes distinguem a produção antiga do desenho futuro. O livro ganhou uma prévia independente. As decisões de vazão, perda e topologia não mudaram. Referência examinada no JAR local SQ-Nuclear 0.99.9.5, pelas estruturas de navegação, miniaturas, busca e montagem. Não foi feita comparação simultânea em dois clientes. [Evidência](evidencias/livro/testes.txt).
+
 ## UI-17 • Padrão térmico V8 em desenvolvimento
 
 O desmineralizador, o misturador e a torre compartilham tanques graduados, FE âmbar, modos, botão de energia e gráfico dos últimos 48 segundos de tela aberta. O gráfico registra mB/s por amostra. O número abaixo de cada ingrediente agora é o estoque. Passe o mouse para consultar o custo. O botão Fluxo da torre continua em leitura. 35 GameTests e três cenas NEXUS_PANEL_TEST aprovados. Capturas em docs/evidencias/hud. Outras famílias de máquinas ainda exigem revisão.
 
 ## TER-16 • Painéis após Dev.29, em desenvolvimento
 
-Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. No misturador, cada ícone indica estoque / custo por lote. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A próxima entrega é a revisão visual do livro. A main continua na Dev.29.
+Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. Na primeira revisão, os ícones mostravam estoque e custo juntos. UI-17 substitui essa indicação. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A revisão do livro está registrada em LIV-30. A main continua na Dev.29.
 
 A [retomada](../RETOMADA.md) informa a versão executável. Os registros até Dev.28 conservam a época em que foram escritos. Decisões posteriores prevalecem sobre propostas. Datas sem evidência individual continuam relativas.
 

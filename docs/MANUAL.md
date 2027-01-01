@@ -1,12 +1,26 @@
 # Nexus • Manual do jogador • Dev.29 alfa
 
+## LIV-30 • Livro visual e prévia V8
+
+Abra a etapa 13 e escolha **Projeto V8**. Selecione a máquina e use Frente e Traseira. Versão jogável retorna ao exemplo legado. As imagens da V8 são estudos. Não tente montar essas estruturas na prévia Dev.30.
+
+| Etapa | Operação prevista |
+|---|---|
+| Desmineralizador | Água comum → água tratada |
+| Misturador de concentrado | Água tratada + açúcar, slime e redstone → concentrado |
+| [Misturador de PG25](evidencias/livro/book-mixer.png) | 750 mB tratados + 250 mB de concentrado → 1.000 mB de PG25 morno |
+| [Torre em V](evidencias/livro/book-cooler.png) | Radiador converte retorno quente em morno. O compressor converte morno em frio. A reposição entra no estágio morno |
+| Racks | Recebem frio pelo duto duplo. O retorno é quente. A perda de 40% aplica-se uma vez à circulação efetiva |
+
+Use Ctrl+F e digite parte do nome ou o ID. Role os resultados e pressione Enter para abrir o primeiro visível. Em **Exemplo**, use as setas para revisar uma etapa, Girar para ver outro lado e Continuar para retomar. Clique com o botão direito para voltar. Consulte [rack](evidencias/livro/book-scene-1.png), [RAM](evidencias/livro/book-scene-7.png) e [SSD](evidencias/livro/book-scene-8.png). As cenas usam os valores da implementação atual, inclusive RAM por etapas. A conversão futura em recursos continua pendente.
+
 ## UI-17 • Padrão térmico V8 em desenvolvimento
 
 O desmineralizador, o misturador e a torre compartilham tanques graduados, FE âmbar, modos, botão de energia e gráfico dos últimos 48 segundos de tela aberta. O gráfico registra mB/s por amostra. O número abaixo de cada ingrediente agora é o estoque. Passe o mouse para consultar o custo. O botão Fluxo da torre continua em leitura. 35 GameTests e três cenas NEXUS_PANEL_TEST aprovados. Capturas em docs/evidencias/hud. Outras famílias de máquinas ainda exigem revisão.
 
 ## TER-16 • Painéis após Dev.29, em desenvolvimento
 
-Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. No misturador, cada ícone indica estoque / custo por lote. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A próxima entrega é a revisão visual do livro. A main continua na Dev.29.
+Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. Na primeira revisão, os ícones mostravam estoque e custo juntos. UI-17 substitui essa indicação. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A revisão do livro está registrada em LIV-30. A main continua na Dev.29.
 
 ## Produza seu primeiro balde de PG25
 

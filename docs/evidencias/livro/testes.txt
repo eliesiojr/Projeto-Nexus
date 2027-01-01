@@ -1,0 +1,12 @@
+final-book
+[23:00:33] [Server thread/INFO] [minecraft/GameTestServer]: All 35 required tests passed :)
+GUIDE_3D_PASS
+BUILD SUCCESSFUL in 1m 26s
+book-panel
+PANEL_PASS
+OPERATION_PASS
+THERMAL_MACHINE_PASS 1
+THERMAL_MACHINE_PASS 2
+THERMAL_MACHINE_PASS 3
+BUILD SUCCESSFUL in 48s
+e19ffed3154b8dc6db951b450a50d923dd993505cdd3dbe038cd9fa1b44f74bd  nexus-0.1.0-dev.30-preview.jar

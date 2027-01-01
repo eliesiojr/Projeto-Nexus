@@ -16,7 +16,119 @@ final class GuideScreen extends Screen {
     private final Map<String,List<RecipeHolder<CraftingRecipe>>> recipes=new HashMap<>();
     private Page page=new Page(0,"",0);
     private int left,top,mx,my;
-    private static final int INK=0xff243541, MUTED=0xff465f64,TEAL=0xff13695d, PAPER=0xffeee9d7;
+    private float zoom;
+    private String query="";
+    private boolean typing,paused;
+    private GuideScene scene;
+    private String sceneId="";
+    private long started;
+    private int stage,rotation,offset;
+    boolean assembled(){return page.recipe==-1&&stage==3&&paused&&rotation==1;}
+    int sx(int x){return left+Math.round(x*zoom);}
+    int sy(int y){return top+Math.round(y*zoom);}
+    private static boolean supported(String id){
+        if(ServerRack.index(id)>=0||id.startsWith("ssd_")||id.startsWith("core_"))return true;
+        return switch(id){
+            case "controller","generator","drive","ssd_1k","terminal","manual","tower_casing","mixing_tower","coolant",
+                "server_rack","storage_shelf","storage_rack","provider","provider_face","fabricator","patterns",
+                "blank_pattern","encoded_pattern","mini_rack","compute_basic","demineralizer","demin_water","pg_mixer",
+                "pg_concentrate","importer","exporter","external" -> true;
+            default -> false;
+        };
+    }
+    private void resetScene(){
+        started=net.minecraft.Util.getMillis();
+        stage=0;rotation=0;paused=false;
+    }
+    private void build(GuiGraphics g){
+        if(!page.item.equals(sceneId)){
+            sceneId=page.item;
+            scene=new GuideScene(sceneId);
+            resetScene();
+        }
+        long elapsed=net.minecraft.Util.getMillis()-started;
+        if(!paused)stage=(int)(elapsed/6500%4);
+        float fraction=paused?1:(elapsed%6500)/6500f;
+        g.fill(135,56,272,174,0xff101c26);
+        for(int i=0;i<9;i++)g.fill(137+i*16,56,138+i*16,174,0xff1a2b36);
+        for(int i=0;i<7;i++)g.fill(135,62+16*i,272,63+16*i,0xff1a2b36);
+        scene.draw(g,203,111,stage,-30+rotation*90,fraction);
+        label(g,"PASSO "+(stage+1)+" / 4",281,60,TEAL);
+        g.drawWordWrap(font,Component.literal(scene.steps[stage]),281,74,133,INK);
+        for(int i=0;i<4;i++)g.fill(281+i*33,129,311+i*33,131,i<=stage?TEAL:0xff41515b);
+        g.drawWordWrap(font,Component.literal(scene.fault),281,137,133,0xffffc37c);
+        button(g,135,178,21,"<",()->{stage=(stage+3)%4;paused=true;},false);
+        button(g,158,178,57,paused?"Continuar":"Pausar",()->{
+            paused=!paused;
+            if(!paused)started=net.minecraft.Util.getMillis()-stage*6500L;
+        },false);
+        button(g,217,178,21,">",()->{stage=(stage+1)%4;paused=true;},false);
+        button(g,240,178,32,"Girar",()->rotation=(rotation+1)%4,false);
+        if(ThermalProcess.processor(page.item)||page.item.equals("tower_casing"))
+            button(g,137,196,82,"Como operar",()->go(new Page(page.chapter,page.item,-100)),false);
+        else button(g,137,196,82,"Reiniciar",this::resetScene,false);
+        button(g,222,196,50,"Receita",()->go(new Page(page.chapter,page.item,0)),false);
+        for(int i=0;i<scene.path.length;i++){
+            int x=282+i*34;
+            icon(g,x,183,GuideScene.stack(scene.path[i]));
+            if(i>0&& !page.item.equals("server_rack")){
+                int pos=x-13+(int)(fraction*10);
+                g.fill(pos,192,pos+3,194,TEAL);
+            }
+        }
+    }
+    private static String normalized(String value){
+        return java.text.Normalizer.normalize(value.toLowerCase(Locale.ROOT),java.text.Normalizer.Form.NFD)
+            .replaceAll("\\p{M}","");
+    }
+    private List<String> results=List.of();
+    private void find(){
+        String needle=normalized(query);
+        results=Guide.keys().stream().filter(id->normalized(id+" "+Guide.item(id).getDescription().getString()).contains(needle)).toList();
+        offset=0;
+    }
+    @Override public boolean charTyped(char c,int modifiers){
+        if(typing && !Character.isISOControl(c)){
+            if(font.width(query+c)<79){query+=c;find();}
+            return true;
+        }
+        return super.charTyped(c,modifiers);
+    }
+    @Override public boolean keyPressed(int key,int scan,int modifiers){
+        if(key==70 && hasControlDown()){typing=true;find();return true;}
+        if(typing){
+            if(key==256){typing=false;query="";}
+            if(key==259&&!query.isEmpty()){query=query.substring(0,query.length()-1);find();}
+            if(key==257&&offset<results.size())visit(results.get(offset));
+            return true;
+        }
+        return super.keyPressed(key,scan,modifiers);
+    }
+    @Override public boolean mouseScrolled(double x,double y,double dx,double dy){
+        if(typing){offset=Math.clamp(offset-(int)Math.signum(dy),0,Math.max(0,results.size()-7));return true;}
+        return super.mouseScrolled(x,y,dx,dy);
+    }
+    private void sidePanel(GuiGraphics g){
+        g.fill(312,9,416,214,0xff13212c);
+        label(g,"NEXUS  /  GUIA",321,17,TEAL);
+        String id=page.item.isEmpty()?Guide.chapters.get(page.chapter).keys().getFirst():page.item;
+        if(page.item.isEmpty()&&page.chapter==0)id="controller";
+        var stack=Guide.item(id).getDefaultInstance();
+        g.pose().pushPose();g.pose().translate(332,36,0);g.pose().scale(4,4,1);
+        g.renderItem(stack,0,0);g.pose().popPose();
+        g.drawWordWrap(font,stack.getHoverName(),320,109,91,INK);
+        g.fill(320,140,407,141,0xff334858);
+        label(g,"ATALHOS",320,150,MUTED);
+        label(g,"Ctrl+F  Buscar",320,164,INK);
+        label(g,"Direito  Voltar",320,177,INK);
+        if(page.chapter==12){
+            button(g,320,192,88,"Projeto V8",()->go(new Page(12,"mixing_tower",-101)),false);
+        }else if(page.item.isEmpty()){
+            String target=id;
+            button(g,320,192,88,"Abrir peça",()->visit(target),false);
+        }
+    }
+    private static final int INK=0xffecf4fa, MUTED=0xffa4bac8,TEAL=0xff56deca, PAPER=0xff1c2b37;
     private final net.minecraft.core.HolderLookup.Provider registries;
     GuideScreen(net.minecraft.core.HolderLookup.Provider registries){
         super(Component.literal("Manual do Nexus"));
@@ -41,9 +153,9 @@ final class GuideScreen extends Screen {
         mc.setScreen(guide);
     }
     @Override public boolean isPauseScreen(){return false;}
-    @Override protected void init(){left=(width-316)/2;top=(height-222)/2;}
+    @Override protected void init(){zoom=Math.min(1f,Math.min(width/424f,height/222f));left=(width-Math.round(424*zoom))/2;top=(height-Math.round(222*zoom))/2;}
     private void go(Page next){
-        if(next.equals(page))return;
+        typing=false;query="";resetScene();if(next.equals(page))return;
         if(history.size()==64)history.removeLast();
         history.push(page);page=next;
     }
@@ -121,7 +233,7 @@ final class GuideScreen extends Screen {
         String[] levels={"I","II","III","IV","V","VI"};
         for(int row=-1;row<(topic==5?5:topic==6?3:6);row++){
             int t=row+1,y=29+t*12;
-            if(row%2==0)g.fill(135,y-2,305,y+10,0xffdce2d6);
+            if(row%2==0)g.fill(135,y-2,305,y+10,0xff273e4d);
             String[] cells=row<0?cols:switch(topic){
                 case 0 -> new String[]{levels[row],""+ServerRack.CPU[t],""+t};
                 case 1 -> new String[]{levels[row],""+ServerRack.MEMORY[t],""+(256*t)};
@@ -138,6 +250,27 @@ final class GuideScreen extends Screen {
         button(g,137,195,76,"< Anterior",()->compare((topic+TOPICS.length-1)%TOPICS.length),false);
         button(g,220,195,82,"Próxima >",()->compare((topic+1)%TOPICS.length),false);
     }
+    boolean rear;
+    boolean preview(){return page.recipe==-101||page.recipe==-102;}
+    private void previewPg(GuiGraphics g){
+        boolean mixer=page.recipe==-101;
+        label(g,"PROJETO V8   /   PRÉVIA",137,12,0xffffc37c);
+        button(g,137,29,130,"Misturador de PG25",()->go(new Page(12,"mixing_tower",-101)),mixer);
+        button(g,270,29,144,"Torre de refrigeração",()->go(new Page(12,"mixing_tower",-102)),!mixer);
+        var texture=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Nexus.ID,
+            "textures/gui/pg25_"+(mixer?"mixer":"cooler")+(rear?1:0)+".png");
+        g.blit(texture,137,51,144,108,0f,0f,512,384,512,384);
+        button(g,137,164,69,"Frente",()->rear=false,!rear);
+        button(g,211,164,70,"Traseira",()->rear=true,rear);
+        label(g,mixer?"Mistura":"Resfriamento",289,53,TEAL);
+        String lesson=mixer?(rear?"Azul recebe água tratada. Roxo recebe concentrado. Amarelo recebe FE. Verde envia PG25 morno à torre.":
+            "O agitador combina 750 mB de água tratada e 250 mB de concentrado. A saída prevista é 1.000 mB de PG25 morno."):
+            (rear?"O duto duplo distribui frio e traz o retorno quente. A reposição entra no estágio morno. A perda prevista é 40% por circulação.":
+            "O radiador resfria o retorno quente até morno. O compressor resfria o morno até frio. Só então o PG25 volta aos racks.");
+        g.drawWordWrap(font,Component.literal(lesson),289,69,122,INK);
+        label(g,"Ainda sem montagem no mundo.",137,191,MUTED);
+        button(g,306,187,108,"Versão jogável",()->go(new Page(12,"mixing_tower",-1)),false);
+    }
     private void operation(GuiGraphics g){
         label(g,"Operação térmica",137,16,TEAL);
         String instruction=switch(page.item){
@@ -150,19 +283,19 @@ final class GuideScreen extends Screen {
         g.drawWordWrap(font,Component.literal("Clique com a mão vazia. Passe o mouse sobre FE e tanques. Auto usa os recursos disponíveis. Pausar conserva os insumos. Saída cheia? Retire o produto."),137,127,166,INK);
         button(g,137,195,158,"< Exemplo",()->go(new Page(page.chapter,page.item,-1)),false);
     }
-    private void back(){if(!history.isEmpty())page=history.pop();else page=new Page(0,"",0);}
+    private void back(){typing=false;query="";resetScene();if(!history.isEmpty())page=history.pop();else page=new Page(0,"",0);}
     private boolean over(int x,int y,int w,int h){return mx>=x && mx<x+w && my>=y && my<y+h;}
     private void label(GuiGraphics g,String s,int x,int y,int color){g.drawString(font,s,x,y,color,false);}
     private void button(GuiGraphics g,int x,int y,int w,String text,Runnable click,boolean selected){
         boolean focus=selected || over(x,y,w,15);
-        g.fill(x,y,x+w,y+15,focus?TEAL:0xffd6d7c9);
+        g.fill(x,y,x+w,y+15,focus?0xff165c59:0xff253746);
         label(g,text,x+4,y+4,focus?0xffffffff:INK);
         links.add(new Link(x,y,w,15,click,ItemStack.EMPTY));
     }
     private void icon(GuiGraphics g,int x,int y,ItemStack stack){
         String id=Guide.key(stack.getItem());
-        g.fill(x,y,x+20,y+20,over(x,y,20,20)?0xff8fcdbb:0xffc8cbbc);
-        g.fill(x+1,y+1,x+19,y+19,0xffe0dfd0);
+        g.fill(x,y,x+20,y+20,over(x,y,20,20)?0xff48cfbe:0xff445969);
+        g.fill(x+1,y+1,x+19,y+19,0xff101c27);
         if(stack.isEmpty())return;
         g.renderItem(stack,x+2,y+2);
         g.renderItemDecorations(font,stack,x+2,y+2);
@@ -170,24 +303,35 @@ final class GuideScreen extends Screen {
     }
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float delta){
         renderBackground(g,mouseX,mouseY,delta);
-        g.pose().pushPose();g.pose().translate(left,top,0);
-        links.clear();mx=mouseX-left;my=mouseY-top;
-        g.fill(0,0,316,222,0xff16272d);
-        g.fill(4,4,312,218,PAPER);g.fill(5,5,122,217,0xffdfe0d2);
-        g.fill(122,5,126,217,0xffbebfaf);g.fill(126,5,128,217,0xfffcf8e9);
-        label(g,"N E X U S",14,15,TEAL);button(g,10,26,107,"Comparar níveis",()->compare(0),page.recipe<=-2 && page.recipe!=-100);
+        g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(zoom,zoom,1);
+        links.clear();mx=(int)((mouseX-left)/zoom);my=(int)((mouseY-top)/zoom);
+        g.fill(0,0,424,222,0xff405569);
+        g.fill(1,1,423,221,PAPER);g.fill(5,5,122,217,0xff111e29);
+        g.fill(122,5,126,217,0xff304554);g.fill(126,5,128,217,0xff223341);
+        button(g,10,8,107,typing?query+"_":"Buscar...  Ctrl+F",()->{typing=true;find();},typing);
+        button(g,10,26,107,"Comparar níveis",()->compare(0),page.recipe<=-2 && page.recipe>=-8);
         g.fill(13,44,113,45,0xffa6ae9f);
+        if(typing){
+            label(g,results.size()+" resultados",13,48,MUTED);
+            for(int i=0;i<7&&i+offset<results.size();i++){
+                String id=results.get(i+offset);
+                button(g,10,60+i*17,107,font.plainSubstrByWidth(Guide.item(id).getDescription().getString(),99),()->visit(id),false);
+            }
+        }else{
         int group=page.chapter/7*7;
         for(int i=group;i<Math.min(group+7,Guide.chapters.size());i++){
             int idx=i;
             button(g,10,49+16*(i-group),107,(i+1)+" "+Guide.chapters.get(i).title(),()->go(new Page(idx,"",0)),page.chapter==i);
         }
         button(g,10,163,107,group+7<Guide.chapters.size()?"Mais etapas >":"< Início",()->go(new Page(group+7<Guide.chapters.size()?group+7:0,"",0)),false);
+        }
         button(g,10,183,107,"Testar autocraft",()->minecraft.setScreen(new CraftScreen(this)),true);
         button(g,10,200,56,"< Voltar",this::back,false);
         button(g,69,200,47,"Fechar",this::onClose,false);
         var ch=Guide.chapters.get(page.chapter);
-        if(page.recipe==-100)operation(g);
+        if(!preview()&&(page.recipe!=-1||!supported(page.item)))sidePanel(g);
+        if(preview())previewPg(g);
+        else if(page.recipe==-100)operation(g);
         else if(page.recipe<=-2)comparison(g,-2-page.recipe);
         else if(page.item.isEmpty()){
             label(g,"ETAPA "+(page.chapter+1)+" / "+Guide.chapters.size(),137,15,TEAL);
@@ -204,10 +348,15 @@ final class GuideScreen extends Screen {
         }else{
             var stack=Guide.item(page.item).getDefaultInstance();
             icon(g,137,12,stack);
-            g.drawWordWrap(font,stack.getHoverName(),162,14,141,TEAL);
+            g.drawWordWrap(font,stack.getHoverName(),162,14,page.recipe==-1&&supported(page.item)?245:141,TEAL);
             boolean demo=page.recipe<0;
             button(g,137,37,79,"Função",()->go(new Page(page.chapter,page.item,0)),!demo);
             button(g,220,37,82,"Exemplo",()->go(new Page(page.chapter,page.item,-1)),demo);
+            if(demo&&supported(page.item)){
+                if(page.chapter==12)button(g,312,37,102,"Projeto V8",()->go(new Page(12,"mixing_tower",-101)),false);
+                else label(g,"MONTAGEM 3D",319,41,TEAL);
+                build(g);
+            }else{
             String detail=demo?example(page.item):Guide.description(page.item);
             int line=0;
             var lines=font.split(Component.literal(detail),166);
@@ -216,20 +365,7 @@ final class GuideScreen extends Screen {
                 g.drawString(font,part,137,56+line*stepY,INK,false);line++;
             }
             if(demo){
-                if(page.item.equals("drive")||page.item.equals("server_rack")||page.item.equals("mixing_tower")||page.item.equals("tower_casing")){
-                    boolean tower=page.item.equals("mixing_tower")||page.item.equals("tower_casing");
-                    int count=tower?9:4;
-                    int step=(int)((System.currentTimeMillis()/650)%(count+4));
-                    for(int i=0;i<count;i++){
-                        if(tower&&i==4)continue;
-                        String id=tower?(i==7?"mixing_tower":"tower_casing"):(i==0&&page.item.equals("server_rack")?"server_rack":"drive");
-                        int cols=tower?3:2;
-                        icon(g,139+i%cols*21,138+i/cols*21,i<=step?Guide.item(id).getDefaultInstance():ItemStack.EMPTY);
-                    }
-                    label(g,tower?"Base · topo":"Frente · 2×2",209,151,TEAL);
-                    label(g,tower?"Centro livre":"Alinhe as faces",209,165,MUTED);
-                    if(tower)button(g,205,181,98,"Como operar",()->go(new Page(page.chapter,page.item,-100)),false);
-                }else {
+                {
                     var path=switch(page.item){
                         case "provider","provider_face"->List.of("drive",page.item,"furnace");
                         case "fabricator"->List.of("drive","provider","fabricator");
@@ -284,6 +420,7 @@ final class GuideScreen extends Screen {
             }
         }
         }
+        }
         for(var a:links)if(!a.hover.isEmpty() && over(a.x,a.y,a.w,a.h)){
             g.pose().popPose();g.renderTooltip(font,a.hover,mouseX,mouseY);return;
         }
@@ -291,7 +428,7 @@ final class GuideScreen extends Screen {
     }
     @Override public boolean mouseClicked(double x,double y,int button){
         if(button==1){back();return true;}
-        if(button==0)for(var a:links)if(x>=left+a.x && x<left+a.x+a.w && y>=top+a.y && y<top+a.y+a.h){
+        if(button==0)for(var a:links)if(x>=sx(a.x)&&x<sx(a.x+a.w)&&y>=sy(a.y)&&y<sy(a.y+a.h)){
             a.click.run();return true;
         }
         return super.mouseClicked(x,y,button);

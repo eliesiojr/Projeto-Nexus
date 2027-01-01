@@ -465,10 +465,10 @@ for key in ('range_booster','dimensional_relay'):
   b.extend([box('rim',2,13,6,12,2,4),box('blue',5.4,5.4,5.4,5.2,5.2,5.2),box('mint',6.6,6.6,5,2.8,2.8,.5)])
  model(key,b)
 # Thermal plant, twin resin columns and refillable charges.
-register('cooling_plant','Central de refrigeração','Cooling plant','chiller case engineering calculation @copper_block @comparator')
+register('cooling_plant','Central antiga de refrigeração','Legacy cooling plant','chiller case engineering calculation @copper_block @comparator')
 register('demineralizer','Desmineralizador','Demineralizer','case @sand @charcoal @glass @copper_ingot logic @bucket')
-register('pg_mixer','Misturador químico','Chemical mixer','case @cauldron @piston @copper_block logic engineering')
-register('mixing_tower','Controlador da torre PG25','PG25 tower controller','case tower_casing tower_casing engineering calculation pump')
+register('pg_mixer','Misturador de concentrado','Concentrate mixer','case @cauldron @piston @copper_block logic engineering')
+register('mixing_tower','Torre antiga de produção de PG25','Legacy PG25 production tower','case tower_casing tower_casing engineering calculation pump')
 register('tower_casing','Revestimento da torre','Tower casing','@iron_ingot @copper_ingot @glass @iron_ingot')
 for key,pt,en in [('demin_water','Água desmineralizada','Demineralized water'),('pg_concentrate','Concentrado de propilenoglicol','Propylene glycol concentrate'),('coolant','Fluido refrigerante PG25','PG25 coolant')]:
  for path,strings in lang.items():

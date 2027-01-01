@@ -310,6 +310,52 @@ final class TerminalSmoke {
         }
         mc.getToasts().clear();
         if(mc.player==null || mc.level==null || ++ready<80)return;
+        if("1".equals(System.getenv("NEXUS_BOOK_TEST"))){
+            String[] pages={"mixing_tower","server_rack","provider_face","controller","pg_mixer","importer","fabricator","ram_2","ssd_256m"};
+            int idx=(ready-80)/55, step=(ready-80)%55;
+            if(idx>=pages.length){
+                if(step==0)GuideScreen.open("mixing_tower");
+                var b=(GuideScreen)mc.screen;
+                if(step==5)b.mouseClicked(b.sx(333),b.sy(198),0);
+                if(step==9){check(b.preview(),"preview via sidebar");b.mouseClicked(b.sx(245),b.sy(171),0);}
+                if(step==14){
+                    check(b.rear,"rear view");
+                    ModelSmoke.capture(mc,"book-rear");
+                    b.mouseClicked(b.sx(330),b.sy(195),0);
+                }
+                if(step==18){
+                    check(!b.preview()&&b.showing("mixing_tower"),"back to current");
+                    b.mouseClicked(b.sx(32),b.sy(15),0);
+                    for(char c:"ram_2".toCharArray())b.charTyped(c,0);
+                }
+                if(step==22)b.keyPressed(257,0,0);
+                if(step==26){
+                    check(b.showing("ram_2"),"search result");
+                    System.out.println("GUIDE_3D_PASS");mc.setScreen(null);mc.level.disconnect();mc.stop();
+                }
+                return;
+            }
+            if(step==0)GuideScreen.open(pages[idx]);
+            if(step==5)ModelSmoke.capture(mc,"book-page-"+idx);
+            if(step==8||step==15||step==23||step==32||step==44){
+                var b=(GuideScreen)mc.screen;
+                int x=step==8?245:step==44?249:225;
+                int y=step==8?42:184;
+                check(b.mouseClicked(b.sx(x),b.sy(y),0),"scene click "+idx+" "+step);
+            }
+            if(step==39)ModelSmoke.capture(mc,"book-scene-"+idx);
+            if(step==49){
+                check(((GuideScreen)mc.screen).assembled(),"rotate and advance "+idx);
+                ModelSmoke.capture(mc,"book-spin-"+idx);
+            }
+            if(idx==0 && step>=50){
+                var b=(GuideScreen)mc.screen;
+                if(step==50)b.mouseClicked(b.sx(336),b.sy(43),0);
+                if(step==52){check(b.preview(),"preview mixer");ModelSmoke.capture(mc,"book-mixer");b.mouseClicked(b.sx(324),b.sy(36),0);}
+                if(step==54)ModelSmoke.capture(mc,"book-cooler");
+            }
+            return;
+        }
         if("1".equals(System.getenv("NEXUS_PANEL_TEST"))){
             if(mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen)mc.setScreen(null);
             if(ready==80)server(mc,p->{
@@ -342,11 +388,11 @@ final class TerminalSmoke {
             if(ready==180)GuideScreen.open("mixing_tower");
             if(ready==190){
                 var b=(GuideScreen)mc.screen;
-                b.mouseClicked((b.width-316)/2+245,(b.height-222)/2+42,0);
+                b.mouseClicked(b.sx(245),b.sy(42),0);
             }
             if(ready==200){
                 var b=(GuideScreen)mc.screen;
-                b.mouseClicked((b.width-316)/2+230,(b.height-222)/2+185,0);
+                b.mouseClicked(b.sx(160),b.sy(202),0);
                 check(b.operating(),"guide operation");
             }
             if(ready==210){ModelSmoke.capture(mc,"thermal-guide");System.out.println("OPERATION_PASS");}
@@ -355,6 +401,10 @@ final class TerminalSmoke {
                 int type=1+(ready-220)/60;
                 int step=(ready-220)%60;
                 if(step==0)server(mc,p->thermalFixture(p,type));
+                if(step==22&&type==1){
+                    var screen=(ThermalScreen)mc.screen;
+                    screen.mouseClicked(screen.getGuiLeft()+267,screen.getGuiTop()+10,0);
+                }
                 if(step==32){
                     var s=(ThermalScreen)mc.screen;
                     var m=s.getMenu();
@@ -382,16 +432,16 @@ final class TerminalSmoke {
                 check(mc.screen instanceof GuideScreen guide && guide.showing("provider_face"),"direct provider guide");
             }
             if(ready==174)ModelSmoke.capture(mc,"manual27");
-            if(ready==177 && mc.screen instanceof GuideScreen screen)screen.mouseClicked((screen.width-316)/2+243,(screen.height-222)/2+42,0);
+            if(ready==177 && mc.screen instanceof GuideScreen screen)screen.mouseClicked(screen.sx(243),screen.sy(42),0);
             if(ready==190)ModelSmoke.capture(mc,"exemplo27");
-            if(ready==193 && mc.screen instanceof GuideScreen book)book.mouseClicked((book.width-316)/2+30,(book.height-222)/2+32,0);
+            if(ready==193 && mc.screen instanceof GuideScreen book)book.mouseClicked(book.sx(30),book.sy(32),0);
             if(ready>=198 && ready<=234 && (ready-198)%6==0){
                 int topic=(ready-198)/6;
                 check(mc.screen instanceof GuideScreen guide && guide.comparing(topic),"guide table "+topic);
                 ModelSmoke.capture(mc,"comparacao28-"+topic);
             }
             if(ready>=200 && ready<=230 && (ready-200)%6==0 && mc.screen instanceof GuideScreen book)
-                book.mouseClicked((book.width-316)/2+240,(book.height-222)/2+200,0);
+                book.mouseClicked(book.sx(240),book.sy(200),0);
             if(ready==242){System.out.println("BOOK_PASS 7 tables");mc.setScreen(null);mc.options.hideGui=false;System.out.println("FIELD_PASS");mc.level.disconnect();mc.stop();}
             return;
         }

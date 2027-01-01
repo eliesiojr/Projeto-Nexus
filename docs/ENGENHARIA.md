@@ -1,12 +1,16 @@
 # Nexus • Engenharia • Dev.29 alfa
 
+## LIV-30 • Livro visual e prévia V8
+
+GuideScene desenha modelos de blocos locais sem alterar o mundo. GuideScreen usa uma área lógica de 424 × 222 e converte cliques pela escala da tela. As vistas estáticas de V8 usam os modelos geométricos do projeto em tools/torre_v6.py e tools/misturador_pg25.py. Não são renderizadores dos multiblocos no mundo. TerminalSmoke verifica nove exemplos, etapas manuais, rotação, busca, prévia e retorno. As telas térmicas continuam usando os tanques existentes. Não vincular o novo misturador ao ID pg_mixer, reservado ao concentrado. Antes de mudar mixing_tower ou cooling_plant, testar migração de NBT e preservação de FE e fluidos.
+
 ## UI-17 • Padrão térmico V8 em desenvolvimento
 
 O desmineralizador, o misturador e a torre compartilham tanques graduados, FE âmbar, modos, botão de energia e gráfico dos últimos 48 segundos de tela aberta. O gráfico registra mB/s por amostra. O número abaixo de cada ingrediente agora é o estoque. Passe o mouse para consultar o custo. O botão Fluxo da torre continua em leitura. 35 GameTests e três cenas NEXUS_PANEL_TEST aprovados. Capturas em docs/evidencias/hud. Outras famílias de máquinas ainda exigem revisão.
 
 ## TER-16 • Painéis após Dev.29, em desenvolvimento
 
-Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. No misturador, cada ícone indica estoque / custo por lote. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A próxima entrega é a revisão visual do livro. A main continua na Dev.29.
+Com a mão vazia, clique no controlador da torre, no desmineralizador ou no misturador. O painel genérico interceptava essa ação. Corrigimos a rota em Device.use e passamos a testar por ela. A barra indica a fração do próximo lote e a pausa conserva essa fração ao salvar. Na primeira revisão, os ícones mostravam estoque e custo juntos. UI-17 substitui essa indicação. Os 35 GameTests passaram, incluindo thermalModes. NEXUS_PANEL_TEST passou nos três painéis ativos, verificou os limites de acesso, a torre formada e a sincronização. Falta reconexão real com dois clientes. A revisão do livro está registrada em LIV-30. A main continua na Dev.29.
 
 ## Contrato atual e destino aprovado
 
