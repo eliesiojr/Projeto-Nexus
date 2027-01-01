@@ -1,5 +1,11 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+## TER-17 — Reposição PG25 e validação do misturador V8
+
+Frente ativa `feature/pg25`, atualizada com `develop` em 4d11b5a, a política de modelos em 31185dd e o ambiente portátil em 0b87eeb. O usuário confirmou o misturador PG25 novo com 3 × 2 × 2 blocos, independente do misturador de concentrado e da torre legada. O controlador passou a receber explicitamente um tanque de reposição e debitar somente `freshAccepted` (PG25, sem conversão automática). O ensaio `pg25ControllerPersistence` agora abrange reposição parcial, pausa, fluido incorreto e preservação de fluido e FE legados. Validação: núcleo e 35 GameTests aprovados, incluindo `PG25_MAKEUP_PASS` ([evidência](docs/evidencias/pg25/ter17.txt)). Não há novo JAR jogável; a V8 ainda não está ligada ao tick do mundo.
+
+Próximo passo: implementar o multibloco do misturador com ID distinto, controlador e portas traseiras conforme o projeto V8; manter a receita de 750 mB de água tratada + 250 mB de concentrado + 4.000 FE por lote. Vazões, energia e capacidade máximas continuam experimentais. Em seguida integrar a torre e duto duplo, sem alterar implicitamente os tanques existentes.
+
 ## ENV-01 — Continuidade em outro computador
 
 A frente `fix/ambiente-portavel` registra a toolchain automática Java 21, Wrapper multiplataforma, dependências Python de arte e fontes com fallback. O build base não depende de `viewer-libs`. Leia [Ambiente portátil e dependências](docs/ENGENHARIA.md#ambiente-portável-e-dependências) para preparar clone novo, usar um cache gravável em Codex e montar fixtures opcionais. Validação: build e 35 GameTests passaram também em cópia limpa dos arquivos versionados, sem `viewer-libs`, JARs de release ou mundo prévio; 288 partes de modelos aprovadas. [Evidência](docs/evidencias/ambiente/validacao.txt). Próxima ação: retomar a frente PG25. Linux/macOS e integrações opcionais não foram executados.

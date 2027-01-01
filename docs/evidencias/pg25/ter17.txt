@@ -1,0 +1,12 @@
+TER-17 — 31/12/2026 — feature/pg25
+Base: develop 4d11b5a + política de modelos 31185dd + ambiente portátil 0b87eeb.
+Execução Windows/Codex, Java 21 automático, NeoForge 21.1.269.
+Comando: gradlew.bat --offline :core:verifyRules runGameTestServer
+PG25_PASS sequence, 180s steady flow, open path, off, capacity and fractional loss
+PG25_MAKEUP_PASS exact debit, pause, wrong fluid, partial capacity, legacy NBT and FE
+35 GAME TESTS COMPLETE IN 2.440 s
+All 35 required tests passed :)
+BUILD SUCCESSFUL in 56s
+
+Cenários no controlador: 1.000 mB debitados integralmente; origem com 16.000 mB e tanque morno com 500 mB aceita 15.500 mB e preserva 500 mB na origem; pausa não debita; água tratada rejeitada; NBT preserva 250 mB legados, 123 FE, saldos e resto da perda.
+O adaptador ainda não está ligado ao tick do mundo; a V8 não está operacional. Novo misturador 3x2x2 confirmado pelo usuário. Nenhum release gerado ou publicado, ATM10 completo e cliente não executados.

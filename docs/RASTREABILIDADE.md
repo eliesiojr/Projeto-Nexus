@@ -1,5 +1,9 @@
 # Nexus • Decisões e histórico até Dev.29
 
+## TER-17 — Reposição exata e dimensão do misturador
+
+**Decisão do usuário:** confirmar o multibloco 3 × 2 × 2 do misturador de PG25 V8. **Decisão técnica:** passar o tanque de reposição ao controlador, debitando exatamente o volume aceito, para impedir criação de PG25 sem retirada da origem e preservar os tanques existentes. **Evidência:** `Pg25Controller.advance` e `NexusTests.pg25ControllerPersistence`; [35 GameTests e PG25_MAKEUP_PASS aprovados](evidencias/pg25/ter17.txt). **Estado:** integração parcial, ainda sem chamada pelo mundo. **Próxima ação:** implementar o multibloco distinto e suas portas, depois integrar a topologia V8; preservar a máquina antiga e validar migração.
+
 ## ENV-01 — Ambiente de desenvolvimento portátil
 
 **Decisão do usuário:** permitir retomada do Nexus em outro PC ou ambiente Codex. **Motivo:** o ambiente anterior exigia localização manual do JDK 21 e havia dependência de fonte Windows. **Entrega:** resolvedor de toolchain Foojay, Wrapper executável no Unix, dependências Python registradas, fontes com fallback, regras para caches locais e fixtures opcionais. A preparação do ambiente é independente da integração PG25. **Evidência:** [validação Windows/Codex](evidencias/ambiente/validacao.txt), incluindo build completo e 35 GameTests em cópia limpa sem arquivos privados. **Estado:** validado no Windows; Linux/macOS e integrações opcionais não executados. **Próxima ação:** retomar a frente térmica.
