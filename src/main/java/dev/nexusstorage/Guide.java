@@ -36,8 +36,8 @@ final class Guide {
             "gpu_1 gpu_2 gpu_3 gpu_4 gpu_5 gpu_6 nic_1 nic_2 nic_3 nic_4 nic_5 nic_6"),
         chapter("Gabinetes","Alinhe duas colunas de Drives com 2 ou 3 andares. Para processar, substitua o Drive superior esquerdo pelo rack. Ele assume o controle. Abra pela frente com Shift e mão vazia.",
             "compute_shelf storage_rack storage_shelf"),
-        chapter("Central térmica","O misturador 3×2×2 fabrica PG25 em paralelo à torre antiga. A central legada ainda resfria os racks; a torre em V continua em projeto.",
-            "cooling_plant demineralizer demin_water pg_mixer pg_concentrate tower_casing mixing_tower pg25_mixer pg25_casing pg25_water_port pg25_concentrate_port pg25_output_port pg25_energy_port coolant"),
+        chapter("Central térmica","O misturador 3×2×2 fabrica PG25. As torres em V resfriam gabinetes por duto duplo; a central e a torre antigas permanecem compatíveis.",
+            "cooling_plant demineralizer demin_water pg_mixer pg_concentrate tower_casing mixing_tower pg25_mixer pg25_casing pg25_water_port pg25_concentrate_port pg25_output_port pg25_energy_port pg25_tower_small pg25_tower_medium pg25_tower_large pg25_tower_casing pg25_tower_makeup pg25_tower_energy pg25_tower_dual pg25_dual_pipe coolant"),
         chapter("Acesso sem fio","Clique no terminal da rede com o portátil para vincular. Use no ar para abrir. A rede e o terminal precisam estar carregados.",
             "wireless_terminal range_booster dimensional_relay"),
         chapter("Fontes","O rack recebe FE pela fonte. Para mais refrigeração, feche um anel com bomba e radiador.",
@@ -138,6 +138,12 @@ final class Guide {
             case "cooling_plant"->"Ligue o tubo térmico ao rack. Abasteça com 1.000 mB por radiador. Até 16 radiadores e quatro por bomba.";
             case "demineralizer"->"Conecte água e energia. Produz 1.000 mB de água tratada por segundo por 2.000 FE.";
             case "demin_water"->"Água do desmineralizador. Dissipa 720 por radiador ou alimenta o misturador e a torre.";
+            case Pg25Tower.SMALL,Pg25Tower.MEDIUM,Pg25Tower.LARGE->"Torre em V de tamanho fixo. Complete a estrutura vazada e ligue PG25 morno, FE e duto duplo traseiro.";
+            case Pg25Tower.CASING->"Carcaça da torre em V; revela o trecho do modelo ao formar.";
+            case Pg25Tower.MAKEUP->"Entrada traseira de reposição PG25.";
+            case Pg25Tower.ENERGY->"Entrada traseira de FE.";
+            case Pg25Tower.DUAL->"Tomada traseira para ida fria e retorno quente, em duto duplo.";
+            case Pg25Tower.PIPE->"Duto de duas vias isoladas, ligado à torre e aos gabinetes.";
             case "pg25_mixer"->"Monte 3×2×2: controlador no centro superior frontal; 7 carcaças e 4 portas traseiras. 750 mB tratados + 250 mB concentrado + 4.000 FE por lote.";
             case "pg25_casing"->"Preencha os sete espaços sem controlador ou porta; todas as peças devem apontar para a mesma frente.";
             case "pg25_water_port"->"Entrada de água tratada: esquerda inferior, vista pela frente.";

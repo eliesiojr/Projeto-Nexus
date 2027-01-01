@@ -24,7 +24,7 @@ final class ThermalMenu extends AbstractContainerMenu {
     private void sync(){
         if(host==null)return;
         var t=host.thermal;
-        data.set(0,host.is(Pg25Mixer.ID)?4:t.tanks.length==3?3:t.items==null?1:2);
+        data.set(0,Pg25Tower.isTower(host.kind)?5:host.is(Pg25Mixer.ID)?4:t.tanks.length==3?3:t.items==null?1:2);
         data.set(1,t.enabled?1:0);
         data.set(2,t.mode);
         put(3,host.power.getEnergyStored());
@@ -34,16 +34,17 @@ final class ThermalMenu extends AbstractContainerMenu {
             var s=t.circuit.state();
             put(10,s.hot());put(12,s.warm());put(14,s.cold());
         }
-        data.set(16,t.production);
+        data.set(16,Pg25Tower.isTower(host.kind)?t.circulated:t.production);
         data.set(17,switch(t.status){
             case "Saída cheia","Saída bloqueada"->1;
             case "Falta fluido"->2;
             case "Faltam ingredientes"->3;
             case "Falta energia"->4;
+            case "Sem circuito"->6;
             default->(t.status.startsWith("Torre incompleta")||t.status.startsWith("Misturador incompleto"))?5:0;
         });
         if(t.items!=null)for(int i=0;i<3;i++)data.set(18+i,t.items.getStackInSlot(i).getCount());
-        data.set(21,t.getTankCapacity(0));
+        data.set(21,Pg25Tower.isTower(host.kind)?Pg25Tower.layout(host.kind).tank():t.getTankCapacity(0));
         data.set(22,t.progress());
     }
     @Override public void broadcastChanges(){sync();super.broadcastChanges();}

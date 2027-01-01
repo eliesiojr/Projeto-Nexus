@@ -21,6 +21,8 @@ final class CoolantPipe extends DeviceBlock {
         if(other.getBlock() instanceof ServerRack)return side.getAxis().isVertical()
             ||side==other.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
         if(other.getBlock() instanceof Chassis.Shelf)return side==Direction.UP;
+        if(kind.equals(Pg25Tower.PIPE))return other.getBlock() instanceof DeviceBlock b&&
+            (b.kind.equals(Pg25Tower.PIPE)||b.kind.equals(Pg25Tower.DUAL)&&side==other.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING));
         return other.getBlock() instanceof DeviceBlock b && switch(b.kind){
             case "cooling_plant","coolant_pipe","chiller","pump","radiator"->true;
             default->false;

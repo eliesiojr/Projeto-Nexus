@@ -293,6 +293,18 @@ final class TerminalSmoke {
         p.setPos(origin.x,origin.y,origin.z);
     }
 
+    private static void towerView(net.minecraft.server.level.ServerPlayer p,Device d,int view){
+        var s=Pg25Tower.layout(d.kind);var b=d.getBlockPos();
+        double cx=b.getX()-s.mid()+s.w()/2.0,cy=b.getY()-1+s.h()/2.0,cz=b.getZ()+s.depth()/2.0;
+        double dist=Math.max(s.w(),Math.max(s.h(),s.depth()))*1.7+1;
+        if(view==2){
+            p.connection.teleport(cx,b.getY()-1+s.h()+dist-1.62,cz,180,90);return;
+        }
+        double dx=dist*.55*(view==0?-1:1),dz=dist*(view==0?-1:1),dy=dist*.65;
+        float yaw=(float)Math.toDegrees(Math.atan2(dx,-dz));
+        float pitch=(float)Math.toDegrees(Math.atan2(dy,Math.hypot(dx,dz)));
+        p.connection.teleport(cx+dx,cy+dy-1.62,cz+dz,yaw,pitch);
+    }
     static void tick(Minecraft mc){
         if(failure!=null)throw new AssertionError(failure);
         if(++ticks>2200)throw new AssertionError("timeout "+mc.screen);
@@ -310,6 +322,104 @@ final class TerminalSmoke {
         }
         mc.getToasts().clear();
         if(mc.player==null || mc.level==null || ++ready<80)return;
+        if("1".equals(System.getenv("NEXUS_PG25_TOWER_TEST"))){
+            if(mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen)mc.setScreen(null);
+            if(ready==80){mc.options.hideGui=true;mc.options.fov().set(40);}
+            if(ready>=80&&ready<440){
+                int i=(ready-80)/120,step=(ready-80)%120;
+                if(step==0)server(mc,p->{
+                    var l=p.serverLevel();var s=Pg25Tower.LAYOUTS[i];
+                    var base=p.blockPosition().atY(220+i*15);var origin=base.above();
+                    var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+                    l.setDayTime(1000);
+                    for(int x=-7;x<=7;x++)for(int z=-5;z<=s.depth()+5;z++)
+                        l.setBlockAndUpdate(base.offset(x,-1,z),net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE.defaultBlockState());
+                    l.setBlockAndUpdate(origin,Nexus.DEVICES.get(s.id()).get().defaultBlockState().setValue(facing,Direction.NORTH));
+                    var d=(Device)l.getBlockEntity(origin);d.owner=p.getUUID();
+                    for(int y=0;y<s.h();y++)for(int z=0;z<s.depth();z++)for(int x=0;x<s.w();x++){
+                        var id=s.expected(x,z,y);if(id==null||id.equals(s.id()))continue;
+                        var pos=Pg25Tower.at(d,s,x,z,y);
+                        l.setBlockAndUpdate(pos,Nexus.DEVICES.get(id).get().defaultBlockState().setValue(facing,Direction.NORTH));
+                        ((Device)l.getBlockEntity(pos)).owner=p.getUUID();
+                    }
+                    d.thermal.tick();check(Pg25Tower.formed(d),"V tower world "+s.id());dev=new Device[]{d};
+                    p.getAbilities().flying=true;p.onUpdateAbilities();
+                    towerView(p,d,0);
+                });
+                if(step==30)ModelSmoke.capture(mc,"pg25-v-"+i+"-front");
+                if(step==35)server(mc,p->towerView(p,dev[0],1));
+                if(step==65)ModelSmoke.capture(mc,"pg25-v-"+i+"-rear");
+                if(step==70)server(mc,p->towerView(p,dev[0],2));
+                if(step==105)ModelSmoke.capture(mc,"pg25-v-"+i+"-top");
+            }
+            if(ready==440)server(mc,p->{
+                var d=dev[0];var l=p.serverLevel();var s=Pg25Tower.layout(d.kind);
+                var pipe=Pg25Tower.at(d,s,s.mid(),s.depth()-1,0).south();
+                var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+                for(int x=3;x<=12;x++)for(int z=-1;z<=5;z++){
+                    l.setBlockAndUpdate(pipe.offset(x,-2,z),net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE.defaultBlockState());
+                    l.removeBlock(pipe.offset(x,-1,z),false);
+                }
+                for(int offset:new int[]{4,8}){
+                    var rackPos=pipe.east(offset).north();
+                    l.setBlockAndUpdate(rackPos,Nexus.DEVICES.get("server_rack").get().defaultBlockState().setValue(facing,Direction.NORTH));
+                    var rack=(Device)l.getBlockEntity(rackPos);rack.owner=d.owner;
+                    for(int i=1;i<=3;i++){
+                        var pos=rackPos.below(i/2).west(i%2);
+                        l.setBlockAndUpdate(pos,Nexus.DEVICES.get("drive").get().defaultBlockState().setValue(facing,Direction.NORTH));
+                        ((Device)l.getBlockEntity(pos)).owner=d.owner;
+                    }
+                    Cabinet.refresh(l,rackPos);
+                    for(int i=0;i<5;i++)rack.bays[i]=Guide.item(ServerRack.TYPES.get(i)+"_6").getDefaultInstance();
+                    ServerRack.sync(rack);rack.power.receiveEnergy(3000000,false);
+                }
+                for(int i=0;i<=8;i++){
+                    var pos=pipe.east(i);
+                    l.setBlockAndUpdate(pos,Nexus.DEVICES.get(Pg25Tower.PIPE).get().defaultBlockState());
+                    ((Device)l.getBlockEntity(pos)).owner=d.owner;
+                }
+                for(int i=0;i<=8;i++){
+                    var pos=pipe.east(i);var state=l.getBlockState(pos);var block=(CoolantPipe)state.getBlock();
+                    for(var dir:Direction.values())state=block.updateShape(state,dir,l.getBlockState(pos.relative(dir)),l,pos,pos.relative(dir));
+                    l.setBlockAndUpdate(pos,state);
+                    check(state.getValue(Cable.ENDS.get(Direction.NORTH))==(i==0||i==4||i==8),"V duct rear sockets");
+                    check(state.getValue(Cable.ENDS.get(Direction.WEST))==(i>0)&&state.getValue(Cable.ENDS.get(Direction.EAST))==(i<8),"V duct continuity");
+                }
+                d.power.receiveEnergy(d.power.getMaxEnergyStored(),false);
+                d.thermal.tanks[0].setFluid(new net.neoforged.neoforge.fluids.FluidStack(ThermalFluids.MIX.source.get(),16000));
+                d.thermal.tick();d.thermal.tick();d.thermal.tick();
+                check(d.thermal.circulated>0,"V client flow");
+                for(int offset:new int[]{4,8})
+                    check(ThermalGrid.read((Device)l.getBlockEntity(pipe.east(offset).north()),false).supply()>0,"V paired rack flow");
+                p.connection.teleport(pipe.getX()+4.5,pipe.getY()+3.8,pipe.getZ()+11,180,23);
+            });
+            if(ready==475)ModelSmoke.capture(mc,"pg25-v-connections");
+            if(ready==480)server(mc,p->{
+                var d=dev[0];var s=Pg25Tower.layout(d.kind);
+                var pipe=Pg25Tower.at(d,s,s.mid(),s.depth()-1,0).south();
+                p.connection.teleport(pipe.getX()+5.5,pipe.getY()+1.4,pipe.getZ()+5,166,21);
+            });
+            if(ready==510)ModelSmoke.capture(mc,"pg25-v-connection-detail");
+            if(ready==515){mc.options.hideGui=false;mc.options.fov().set(70);}
+            if(ready==515)server(mc,p->{
+                var d=dev[0];var b=d.getBlockPos();
+                p.connection.teleport(b.getX()+.5,b.getY()-1,b.getZ()-2.5,0,0);
+                d.use(p,ItemStack.EMPTY,Direction.NORTH);
+            });
+            if(ready==550){
+                var screen=(ThermalScreen)mc.screen;
+                check(screen.getMenu().get(0)==5&&screen.getMenu().amount(14)>0&&screen.getMenu().get(16)>0,"V tower panel");
+                ModelSmoke.capture(mc,"pg25-v-panel");
+                screen.mouseClicked(screen.getGuiLeft()+285,screen.getGuiTop()+10,0);
+            }
+            if(ready==565){
+                check(((ThermalScreen)mc.screen).getMenu().get(1)==0,"V tower pause");
+                mc.player.closeContainer();System.out.println("PG25_V_CLIENT_PASS");
+                mc.level.disconnect();mc.stop();
+            }
+            return;
+        }
+
         if("1".equals(System.getenv("NEXUS_PG25_TEST"))){
             if(mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen)mc.setScreen(null);
             if(ready==80)server(mc,p->{

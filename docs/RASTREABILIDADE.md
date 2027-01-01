@@ -1,5 +1,25 @@
 # Nexus • Decisões e histórico até Dev.29
 
+## TER-24 - Conexões traseiras em 3D
+
+**Decisão do usuário:** entradas salientes e duas linhas muito próximas, como na referência de 01/01/2027. **Implementação:** flange com fixadores, cavidades coloridas, duto pareado contínuo com abraçadeiras e junções escuras; azul em cima, laranja embaixo. **Impacto:** somente modelos e teste de cliente; três tomadas físicas da torre e uma tomada térmica nativa por rack mantidas. **Evidência:** [TER-24](evidencias/pg25/ter24.txt). **Estado:** aprovado pelo usuário em 01/01/2027; integrar à develop e iniciar hardware/gabinetes. **Limites:** acabamento dos gabinetes pertence à prioridade 3; não testado ATM10.
+
+## TER-23 - Fidelidade das torres à referência 3D
+
+**Decisão do usuário:** rejeitar o modelo em cubos, reproduzir as três vistas conceituais com geometria contínua e tridimensional. **Implementação:** reutilizar diretamente a malha poligonal do conceito, exportar 273 seções OBJ e material comum, manter três tomadas físicas, corrigir leitura do logo frontal e faces coplanares dos conectores. **Impacto:** forma, montagem, saves e parâmetros térmicos inalterados. **Limite:** a renderização pode cobrir uma célula vizinha sem alterar a colisão lógica existente; não prometer hitbox exata. **Evidência:** 37 GameTests, cliente, 273 seções OBJ e 10 capturas inspecionadas. [TER-23](evidencias/pg25/ter23.txt). **Estado:** aprovação confirmada em TER-24. **Próxima ação:** integrar à develop.
+
+## TER-22 - Três torres em V e duto duplo
+
+**Decisão do usuário:** tamanhos fixos 3 × 2 × 2, 4 × 5 × 4 e 5 × 9 × 8; três tomadas físicas para quatro vias funcionais; 30 s de autonomia apenas elétrica (TER-21). **Motivo:** facilitar montagem, geometria reproduzível e evitar mistura de fases. **Implementação:** oito IDs próprios, posições fixas, mesma orientação/dono, espaços vazios obrigatórios, sem alteração de IDs antigos. Cada duto representa ida fria e retorno quente, não expõe tanque genérico; a reposição só aceita PG25. A capacidade e os custos são experimentais. **Evidência:** 37 GameTests, cliente e 289 modelos validados na segunda rodada; autonomia nominal, correções visuais e regressão. [Evidência](evidencias/pg25/ter22.txt). **Estado:** aprovação visual final registrada em TER-24. **Próximo passo:** integrar à develop por PR e iniciar prioridade 3.
+
+## TER-21 — Correção da autonomia energética
+
+**Decisão do usuário:** a autonomia refere-se exclusivamente à energia e deve cair de cerca de três minutos para aproximadamente 30 segundos. **Impacto:** retirar a proposta de uma reserva gigante de PG25; dimensionar FE por porte e consumo real, sem mexer nos tanques legados. **Referência experimental:** 756.000 FE em 30 s na carga de quatro clusters a 90%; 840.000 FE no regime nominal máximo, assumindo 1 FE/mB por estágio. **Evidência:** cálculo de vazão e custo de duas etapas, ainda sem ensaio de mundo. Testes históricos de 180 s verificam estabilidade e conservação; não representam autonomia elétrica. **Estado:** requisito confirmado; implementação pendente das decisões de montagem e conexões.
+
+## TER-20 — Decisões de formação e reserva da torre
+
+**Estado:** misturador integrado pelo PR #9; torre em V em projeto de implementação. **Motivo:** a geometria anterior ilustra três escalas, mas não define se todas as combinações intermediárias formam estruturas válidas. As quatro portas antes projetadas para fabricação não representam a topologia V8 de duto duplo. **Proposta:** três tamanhos de referência com três tomadas físicas e quatro vias. **Correção TER-21:** não há requisito de autonomia de PG25; a meta de autonomia refere-se somente ao FE e passou a 30 segundos. **Próxima ação:** confirmar formação e tomadas com o usuário e implementar com IDs novos, preservando mundos legados. Prévias de aprovação ficam na pasta temporária e não são publicadas.
+
 ## VIS-01 — Aprovação visual e limpeza de prévias
 
 **Decisão do usuário:** aprovar o misturador PG25 após o reforço e centralizar futuras prévias em docs/aprovacao-visual. Apagar capturas temporárias e substituídas depois da decisão, conservar logs e modelos. **Estado:** aprovado, prévias removidas da árvore ativa. **Próxima ação:** integrar a etapa e produzir a revisão da torre em V.
@@ -51,7 +71,7 @@ A [retomada](../RETOMADA.md) informa a versão executável. Os registros até De
 | ID | Motivo e decisão | Evidência e estado |
 |---|---|---|
 | TER-14 | Preservar mundos atuais durante a transição. Separar produção existente da leitura quente → morno → frio. Sem mistura térmica fictícia. | ThermalProcess, ThermalMenu, ThermalScreen. Dev.29. Dutos e migração pendentes |
-| TER-15 | Usuário pediu pausa, Auto e quatro limites. Implementação soma quartos de lote a cada segundo para evitar arredondar taxas pequenas a zero. Auto tem o mesmo teto de 100%. | NexusTests, [servidor](evidencias/29/final29.txt). A reserva máxima de três minutos ainda deve ser dimensionada para a V8 |
+| TER-15 | Usuário pediu pausa, Auto e quatro limites. Implementação soma quartos de lote a cada segundo para evitar arredondar taxas pequenas a zero. Auto tem o mesmo teto de 100%. | NexusTests, [servidor](evidencias/29/final29.txt). Autonomia elétrica atual de cerca de 30 segundos, conforme TER-21 |
 | LIV-29 | Interfaces antes do livro. Acrescentar instruções de operação aos exemplos das três máquinas. | GuideScreen e TerminalSmoke, [cliente](evidencias/29/final-client.txt). Testada navegação da torre. Demais peças precisam de revisão |
 | ESC-12 | Usuário pediu menos arquivos e continuidade sem chat. Incorporar prioridades na retomada, decisões e versões aqui, guias no manual e especificações em engenharia. Preservar pedido original e histórico 06. | Git local iniciado em cfc2d67. Revogadas orientações antigas de manter um arquivo por etapa |
 | ESC-13 | Usuário solicitou Git e Graphify. Manter código sob controle de versão local e separar indexação externa. | Estado da conexão na retomada. Conferir SHA antes de usar o grafo |
@@ -169,7 +189,7 @@ As mensagens disponíveis não têm data individual verificável. Cada entrada u
 | TER-04 | V1 a V4, 31/12, de 11:41 a 11:50 | V1 com três escalas. V2 reforçou pés trapezoidais e três painéis de três blocos por lateral. V3 ligou portas ao corpo com dutos inferiores. V4 afastou dutos dos pés e adicionou marca Nexus | Prévia externa. V2 · V3 · V4 |
 | TER-05 | V5 e V6, 31/12, de 11:53 a 11:59 | Quatro conexões de fabricação, em 2×2 na menor. Terminal a cerca de dois blocos nas maiores. Três variantes. V6 estendeu juntas e parafusos às chapas lisas | Modelo de produção anterior. Reaproveitar estética e trajetos, revisar portas da nova função. Traseiras |
 | TER-06 | Interface moderna com energia vertical, indicação de processo e temas | Controles exclusivos de teste ficaram no simulador. Usuário pediu liga/desliga e Automático, 25%, 50%, 75%, 100%. V7 ensaiou os controles | Decidido. [V7 e testes](ENGENHARIA.md#ref-rev7-leia-me) |
-| TER-07 | Autonomia de produção de cerca de 3 minutos no máximo | 32.000 FE durariam só 8 s na menor da proposta de mistura. A V5 testou 720.000 FE, equivalentes a 180 s na menor a plena carga, 60 s na intermediária e cerca de 26 s na maior | Meta de autonomia preservada. Recalcular energia após transferência de função. V5 |
+| TER-07 | Autonomia de produção de cerca de 3 minutos no máximo | 32.000 FE durariam só 8 s na menor da proposta de mistura. A V5 testou 720.000 FE, equivalentes a 180 s na menor a plena carga, 60 s na intermediária e cerca de 26 s na maior | Meta histórica de autonomia elétrica, substituída por cerca de 30 segundos em TER-21. Recalcular energia após transferência de função. V5 |
 | TER-08 | Usuário aceitou maior produzir 7× a menor e pediu quatro clusters no último tier consumindo 90% | Corrigida confusão entre quatro racks e quatro clusters. Quatro clusters completos são 16 racks. Proposta nominal de 7.000 mB/s fabricados e 6.300 mB/s repostos em carga máxima. Com perda de 40%, a vazão de referência deve ser 15.750 mB/s | Metas aprovadas, implementação pendente. Dimensionamento |
 | TER-09 | Duto simples em série, opção B, escolhido preliminarmente | Usuário leu depois a C e a aprovou. Um duto duplo prolongado entre gabinetes, ida e retorno independentes, ramais térmicos paralelos e sem retorno externo exclusivo do último rack | C vigente. [Circuito](visual/gabinete-c/circuito.png) |
 | TER-10 | Inicialmente a torre fabricava e outra central resfriava | Usuário pediu inversão compatível com o aspecto industrial da torre. Desde V8, misturador separado fabrica morno, torre em V recircula e resfria. A antiga cena torre + central serve como histórico da topologia e dos encaixes | Decidido, fora do jogo. [V8](ENGENHARIA.md#ref-rev8-leia-me) |
@@ -211,7 +231,7 @@ A soma no tanque morno junta volumes que já estão no mesmo estágio. O compres
 |---|---|---|
 | Linha de PG25 | Separar fabricação e resfriamento. Usar quente → morno → frio com reposição no morno | Validar modelo do misturador, posições dos bocais e o uso das variantes. Mapear IDs, tanques e inventários antigos para migração |
 | Recirculação | Duto duplo, retorno aquecido e ramais em paralelo, perda de 40% uma vez | Ensaiar retorno interrompido, carga parcial, circuito vazio, desligamento, chunk ausente, reposição limitada e persistência. Definir seções e capacidade térmica |
-| Potência da torre | Liga/desliga, modo automático e quatro percentuais. Autonomia desejada de até três minutos | Medir FE por estágio, vazão simultânea e reserva que respeite a autonomia. Validar retomada e histerese do automático |
+| Potência da torre | Liga/desliga, modo automático e quatro percentuais. Autonomia exclusivamente elétrica desejada de cerca de 30 segundos (TER-21) | Medir FE por estágio, vazão simultânea e reserva que respeite a autonomia. Validar retomada e histerese do automático |
 | Gabinete | NIC e duas fontes no fundo, bandejas frontais modulares, manter vidro e profundidade | Definir comportamento da segunda fonte, regra de montagem, layout compacto e migração de componentes físicos |
 | Memória de fabricação | Manter GB e exibir capacidade com medidas próprias para itens, fluidos e químicos | Aprovar taxas, decidir pico de ocupação versus reserva total, limite de tipos, lotes, armazenamento intermediário e evento de remoção de RAM |
 | Processamento | Servidor coordena, Fabricator executa. Aceleração deve ser estável | Resolver sobreposição GPU V/VI, 64 execuções finais e comparativo com ExtendedAE sob a mesma carga |

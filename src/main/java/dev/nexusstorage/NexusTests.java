@@ -809,6 +809,84 @@ public final class NexusTests {
         h.succeed();
     }
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void pg25VTower(GameTestHelper h){
+        var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(15);
+        var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        var fluid=net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK;
+        var energy=net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK;
+        var execute=net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+        var sim=net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
+        var mix=new net.neoforged.neoforge.fluids.FluidStack(ThermalFluids.MIX.source.get(),16000);
+        var raw=new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,1000);
+        for(var s:Pg25Tower.LAYOUTS){
+            var origin=p.above(s.offset()==0?0:s.offset()==12?8:20);
+            l.setBlockAndUpdate(origin,Nexus.DEVICES.get(s.id()).get().defaultBlockState().setValue(facing,Direction.NORTH));
+            var d=(Device)l.getBlockEntity(origin);
+            for(int y=0;y<s.h();y++)for(int z=0;z<s.depth();z++)for(int x=0;x<s.w();x++){
+                var id=s.expected(x,z,y);
+                if(id!=null&&!id.equals(s.id()))l.setBlockAndUpdate(Pg25Tower.at(d,s,x,z,y),Nexus.DEVICES.get(id).get().defaultBlockState().setValue(facing,Direction.NORTH));
+            }
+            h.assertTrue(Pg25Tower.formed(d),s.id()+" formed");
+            var makeup=Pg25Tower.at(d,s,0,s.depth()-1,0);
+            var fe=Pg25Tower.at(d,s,s.w()-1,s.depth()-1,0);
+            var dual=Pg25Tower.at(d,s,s.mid(),s.depth()-1,0);
+            var f=l.getCapability(fluid,makeup,Direction.SOUTH);
+            var e=l.getCapability(energy,fe,Direction.SOUTH);
+            h.assertTrue(f!=null&&e!=null&&e.getMaxEnergyStored()==s.rate()*48,s.id()+" ports and 30s buffer");
+            h.assertTrue(l.getCapability(fluid,dual,Direction.SOUTH)==null&&l.getCapability(fluid,origin,Direction.NORTH)==null
+                &&l.getCapability(energy,origin,Direction.SOUTH)==null&&l.getCapability(energy,fe,Direction.UP)==null,"no bypass");
+            h.assertTrue(f.fill(raw,execute)==0&&f.fill(mix,sim)==16000&&f.getFluidInTank(0).isEmpty(),"validated inputs");
+            h.assertTrue(f.fill(mix,execute)==16000&&e.receiveEnergy(s.energy()+1,false)==s.energy(),"input capacity");
+            h.assertTrue(f.drain(1,execute).isEmpty()&&e.extractEnergy(1,false)==0,"one-way ports");
+            d.thermal.tick();d.thermal.tick();
+            h.assertTrue(d.thermal.circulated==0&&d.thermal.circuit.state().cold()>0,"no flow without bank");
+            var wall=Pg25Tower.at(d,s,0,0,0);
+            var wallDevice=(Device)l.getBlockEntity(wall);
+            h.assertTrue(wallDevice.getBlockState().getValue(Chassis.VTowerCasing.SECTION)==s.section(0,0,0),"assembled section");
+            if(s.id().equals(Pg25Tower.SMALL)){
+                var pipe=dual.south();place(l,pipe,Pg25Tower.PIPE);
+                var rackPos=pipe.south();
+                l.setBlockAndUpdate(rackPos,Nexus.DEVICES.get("server_rack").get().defaultBlockState().setValue(facing,Direction.SOUTH));
+                var rack=(Device)l.getBlockEntity(rackPos);
+                completeRack(rack);populate(rack,6);
+                h.assertTrue(ThermalGrid.read(rack,false).v8Connected(),"native dual network");
+                var before=d.thermal.circuit.state();int f0=f.getFluidInTank(0).getAmount(),e0=e.getEnergyStored();
+                d.thermal.tick();
+                var after=d.thermal.circuit.state();int flow=d.thermal.circulated;
+                int lost=(flow*2+before.lossRemainder())/5;
+                h.assertTrue(flow>0&&ThermalGrid.read(rack,false).supply()>0,"actual cooling");
+                h.assertTrue(before.hot()+before.warm()+before.cold()+f0-after.hot()-after.warm()-after.cold()-f.getFluidInTank(0).getAmount()==lost,"exact mass balance");
+                h.assertTrue(e.getEnergyStored()<e0,"energy consumed");
+                var tag=d.saveWithoutMetadata(l.registryAccess());d.loadWithComponents(tag,l.registryAccess());
+                h.assertTrue(d.thermal.circuit.state().equals(after),"persistent loop");
+                l.removeBlock(pipe,false);d.thermal.tick();
+                h.assertTrue(d.thermal.circulated==0&&ThermalGrid.read(rack,false).supply()==0,"broken duct stops flow");
+            }
+            l.removeBlock(wall,false);d.thermal.tick();
+            h.assertTrue(!Pg25Tower.formed(d)&&f.fill(mix,execute)==0&&e.receiveEnergy(1,false)==0&&d.thermal.circulated==0,"incomplete rejects cached ports");
+            l.setBlockAndUpdate(wall,Nexus.DEVICES.get(Pg25Tower.CASING).get().defaultBlockState().setValue(facing,Direction.NORTH));
+            h.assertTrue(Pg25Tower.formed(d),"repair");
+            // Nominal steady state with uninterrupted makeup, no external FE.
+            var steady=new Pg25Controller(d);
+            var stateTag=new net.minecraft.nbt.CompoundTag();
+            var balances=new net.minecraft.nbt.CompoundTag();
+            balances.putInt("warm",s.rate());balances.putInt("cold",s.rate());
+            stateTag.put("pg25Circuit",balances);steady.load(stateTag);
+            var feed=new net.neoforged.neoforge.fluids.capability.templates.FluidTank(s.rate());
+            d.power.receiveEnergy(s.energy(),false);
+            var limits=new dev.nexusstorage.core.Pg25Loop.Limits(s.tank(),s.rate(),s.rate(),s.rate());
+            for(int sec=0;sec<30;sec++){
+                feed.setFluid(new net.neoforged.neoforge.fluids.FluidStack(ThermalFluids.MIX.source.get(),s.rate()*2/5));
+                h.assertTrue(steady.advance(limits,feed,true,true,1).circulated()==s.rate(),"nominal flow second "+sec);
+            }
+            h.assertTrue(d.power.getEnergyStored()==0,"30s nominal energy only "+s.id());
+
+        }
+        System.out.println("PG25_V_TOWER_PASS 3 layouts, ports, energy, mass, persistence, disconnection");
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void coolantProduction(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(9);
         var machine=place(l,p,"demineralizer");
@@ -1109,7 +1187,7 @@ public final class NexusTests {
     public static void drive(GameTestHelper h){
         var level=h.getLevel();
         var pages=new java.util.HashSet<>(Guide.keys());
-        h.assertTrue(pages.size()==137 && Guide.keys().size()==137 && pages.size()+1==Nexus.ITEMS.getEntries().size(),"manual catalog");
+        h.assertTrue(pages.size()==145 && Guide.keys().size()==145 && pages.size()+1==Nexus.ITEMS.getEntries().size(),"manual catalog");
         var results=new java.util.HashSet<String>();
         for(var recipe:level.getRecipeManager().getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING))
             results.add(Guide.key(recipe.value().getResultItem(level.registryAccess()).getItem()));

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"nexus:block/pg25_tower_small","y":0},"facing=east":{"model":"nexus:block/pg25_tower_small","y":90},"facing=south":{"model":"nexus:block/pg25_tower_small","y":180},"facing=west":{"model":"nexus:block/pg25_tower_small","y":270}}}

@@ -24,16 +24,16 @@ final class ThermalProcess implements IFluidHandler {
     private final boolean loop;
     String status="Aguardando";
     static boolean processor(String s){
-        return s.equals("demineralizer")||s.equals("pg_mixer")||s.equals("mixing_tower")||s.equals(Pg25Mixer.ID);
+        return s.equals("demineralizer")||s.equals("pg_mixer")||s.equals("mixing_tower")||s.equals(Pg25Mixer.ID)||Pg25Tower.isTower(s);
     }
     static ThermalProcess create(Device d){
         return processor(d.kind)||d.is("cooling_plant")||d.is("chiller")?new ThermalProcess(d):null;
     }
     private ThermalProcess(Device owner){
         d=owner;
-        circuit=d.is("mixing_tower")?new Pg25Controller(d):null;
+        circuit=(d.is("mixing_tower")||Pg25Tower.isTower(d.kind))?new Pg25Controller(d):null;
         loop=!processor(d.kind);
-        tanks=new FluidTank[loop?1:(d.is("mixing_tower")||d.is(Pg25Mixer.ID))?3:2];
+        tanks=new FluidTank[Pg25Tower.isTower(d.kind)?1:loop?1:(d.is("mixing_tower")||d.is(Pg25Mixer.ID))?3:2];
         for(int i=0;i<tanks.length;i++){
             final int index=i;
             tanks[i]=new FluidTank(d.is("chiller")?1000:16000,f->accepts(index,f.getFluid())){
@@ -46,6 +46,7 @@ final class ThermalProcess implements IFluidHandler {
         };
     }
     private boolean accepts(int i,Fluid f){
+        if(Pg25Tower.isTower(d.kind))return f==MIX.source.get();
         if(loop)return f==MIX.source.get()||f==PURE.source.get();
         if(d.is("demineralizer"))return f==(i==0?Fluids.WATER:PURE.source.get());
         if(d.is("pg_mixer"))return f==(i==0?PURE.source.get():PG.source.get());
@@ -96,16 +97,17 @@ final class ThermalProcess implements IFluidHandler {
         lastHeight=height;
     }
     boolean enabled=true;
-    int mode, production;
+    int mode, production,circulated;
     private int quarters;
     int progress(){return quarters;}
     void configure(int button){
-        if(button==0){enabled=!enabled;production=0;status="Aguardando ciclo";}
+        if(button==0){enabled=!enabled;production=0;circulated=0;status="Aguardando ciclo";}
         else if(button>=1 && button<=5){mode=button-1;quarters=0;}
         d.setChanged();
     }
     void tick(){
         production=0;
+        if(Pg25Tower.isTower(d.kind)){Pg25Tower.tick(d,this);return;}
         boolean pg25=d.is(Pg25Mixer.ID);
         if(pg25){
             boolean formed=Pg25Mixer.formed(d);

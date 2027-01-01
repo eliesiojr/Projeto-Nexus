@@ -142,5 +142,13 @@
   "block.nexus.pg25_water_port": "Entrada de água tratada",
   "block.nexus.pg25_concentrate_port": "Entrada de concentrado",
   "block.nexus.pg25_output_port": "Saída de PG25",
-  "block.nexus.pg25_energy_port": "Entrada de energia PG25"
+  "block.nexus.pg25_energy_port": "Entrada de energia PG25",
+  "block.nexus.pg25_tower_casing": "Carcaça da torre em V",
+  "block.nexus.pg25_tower_small": "Torre PG25 pequena",
+  "block.nexus.pg25_tower_medium": "Torre PG25 média",
+  "block.nexus.pg25_tower_large": "Torre PG25 grande",
+  "block.nexus.pg25_tower_makeup": "Reposição PG25",
+  "block.nexus.pg25_tower_energy": "Energia da torre PG25",
+  "block.nexus.pg25_tower_dual": "Tomada de duto duplo PG25",
+  "block.nexus.pg25_dual_pipe": "Duto duplo PG25"
 }

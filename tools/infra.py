@@ -565,6 +565,82 @@ for role in range(1,13):
  for i,f in enumerate(dirs):variants.setdefault(f'facing={f},section={role}',dict(model='nexus:block/pg25_casing',y=i*90))
 save(a/'blockstates/pg25_casing.json',dict(variants=variants))
 
+# V8 fixed V tower: the same cell indices as Pg25Tower.Layout.
+tower_ids=('pg25_tower_small','pg25_tower_medium','pg25_tower_large')
+tower_casing='pg25_tower_casing'
+register(tower_casing,'Carcaça da torre em V','V tower casing','case @iron_ingot heat_sink')
+for name,pt,en in zip(tower_ids,('Torre PG25 pequena','Torre PG25 média','Torre PG25 grande'),('Small PG25 tower','Medium PG25 tower','Large PG25 tower')):
+ register(name,pt,en,'pg25_tower_casing logic engineering pump')
+for name,pt,en,recipe in [
+ ('pg25_tower_makeup','Reposição PG25','PG25 makeup inlet','pg25_tower_casing @bucket @copper_ingot'),
+ ('pg25_tower_energy','Energia da torre PG25','PG25 tower power inlet','pg25_tower_casing @redstone @copper_ingot'),
+ ('pg25_tower_dual','Tomada de duto duplo PG25','PG25 dual duct socket','pg25_tower_casing coolant_pipe @copper_ingot'),
+ ('pg25_dual_pipe','Duto duplo PG25','PG25 dual duct','coolant_pipe @copper_ingot @glass')]:
+ register(name,pt,en,recipe)
+standalone=[box('shell',0,0,0,16,16,16),box('rim',0,1,0,16,1,.3),box('rim',0,14,0,16,1,.3)]
+model(tower_casing,standalone)
+# Raised flange shared by the tower and the rear of a processing rack.
+# The colored lanes are stacked vertically and align to the paired pipe.
+def thermal_socket(colors):
+ dual=len(colors)==2
+ w,h=(5.6,6.6) if dual else (9,9)
+ b=[box('tower_shell',8-w/2,8-h/2,15.1,w,h,1.15),
+    box('tower_dark',8-w/2+.35,8-h/2+.35,16.25,w-.7,h-.7,.55)]
+ for x in (8-w/2+.35,8+w/2-.85):
+  for y in (8-h/2+.35,8+h/2-.85):b.append(box('tower_light',x,y,16.25,.5,.5,.25))
+ for i,color in enumerate(colors):
+  cy=9 if dual and i==0 else 7 if dual else 8
+  rw,rh=(2.6,1.95) if dual else (6.3,6.3)
+  x,y=8-rw/2,cy-rh/2
+  t=.25 if dual else .75
+  b.append(box('tower_black',x,y,16.8,rw,rh,.08))
+  for dx in (0,rw-t):b.append(box(color,x+dx,y,16.88,t,rh,.32))
+  for dy in (0,rh-t):b.append(box(color,x+t,y+dy,16.88,rw-2*t,t,.32))
+ return b
+for name,colors in [('pg25_tower_makeup',['tower_mint']),('pg25_tower_energy',['tower_fe']),('pg25_tower_dual',['tower_blue','tower_hot'])]:
+ b=[box('tower_dark',0,0,0,16,3.7,16),box('tower_rim',0,3.7,10,16,.8,6),
+    box('tower_shell',.2,4.5,8.5,15.6,8.1,6.4),box('tower_panel',.45,3.2,14.9,15.1,9.25,.35)]
+ b+=thermal_socket(colors)
+ model(name,b)
+model('cab_thermal_socket',thermal_socket(['tower_blue','tower_hot']))
+from tower_mesh import generate as generate_v_towers
+generate_v_towers(a,save,model,dirs,tower_ids,tower_casing)
+# Native dual duct: closely paired square tubes, stacked on horizontal runs.
+# Vertical runs rotate the pair behind a dark transition at the elbows.
+name='pg25_dual_pipe'
+sides=['west','east','down','up','north','south']
+def duct_pair(ax,start,length):
+ parts=[]
+ cross=0 if ax==1 else 1
+ for j,mat in enumerate(('tower_blue','tower_hot')):
+  p=[7.25]*3;s=[1.5]*3;p[ax]=start;s[ax]=length
+  p[cross]=(8.25 if j==0 else 6.25) if ax!=1 else (6.25+j*2)
+  parts.append(box(mat,*p,*s))
+ return parts
+def duct_clamp(ax,start,length,mat):
+ p=[6.15]*3;s=[3.7]*3;p[ax]=start;s[ax]=length
+ return box(mat,*p,*s)
+state=[]
+for i,f in enumerate(sides):
+ ax=i//2;end=i%2
+ arm=duct_pair(ax,9.5 if end else 0,6.5)
+ arm.append(duct_clamp(ax,12.2 if end else 3.1,.7,'tower_rim'))
+ model(name+'_'+f,arm)
+ state.append(dict(when={f:'true'},apply=dict(model='nexus:block/'+name+'_'+f)))
+for ax in range(3):
+ # For a straight run the colored lanes remain continuous through the middle.
+ center=duct_pair(ax,6.5,3)
+ center.append(duct_clamp(ax,7.7,.6,'tower_dark'))
+ model(name+'_straight_'+str(ax),center)
+ state.append(dict(when={f:str(i//2==ax).lower() for i,f in enumerate(sides)},apply=dict(model='nexus:block/'+name+'_straight_'+str(ax))))
+# Other shapes use one compact, dark coupling to conceal the bend and lane transition.
+nonstraight=[{f:str(bool(mask&(1<<i))).lower() for i,f in enumerate(sides)} for mask in range(64) if mask not in (3,12,48)]
+model(name+'_socket',[box('tower_dark',6.15,6.15,6.15,3.7,3.7,3.7)])
+state.append(dict(when={'OR':nonstraight},apply=dict(model='nexus:block/'+name+'_socket')))
+model(name,duct_pair(0,0,16)+[duct_clamp(0,3.1,.7,'tower_rim'),duct_clamp(0,7.7,.6,'tower_dark'),duct_clamp(0,12.2,.7,'tower_rim')])
+save(a/f'blockstates/{name}.json',dict(multipart=state))
+
+
 for key,pt,en in [('demin_water','Água desmineralizada','Demineralized water'),('pg_concentrate','Concentrado de propilenoglicol','Propylene glycol concentrate'),('coolant','Fluido refrigerante PG25','PG25 coolant')]:
  for path,strings in lang.items():
   name=pt if path.stem=='pt_br' else en
@@ -736,6 +812,7 @@ for k in ['storage_rack','storage_shelf','compute_shelf','server_rack']:
  count=4 if k.endswith('_rack') else 16
  for i,f in enumerate(dirs):
   emit('cab_cpu' if k=='server_rack' else 'cab_body')
+  if k=='server_rack':emit('cab_thermal_socket')
   for suffix,join in [('',0),('_west',1),('_east',4)]:
    frames='|'.join(str(v) for v in range(count) if (1 if v&1 else v&4)==join)
    if not frames:continue

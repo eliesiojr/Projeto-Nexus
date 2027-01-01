@@ -1,6 +1,6 @@
 from pathlib import Path
 source=Path(__file__).with_name('torre_v6.py').read_text(encoding='utf8')
-exec(source[:source.index(' bottom=')].replace('def model(W,D,H,strong=False):','def mixer():')+"""
+exec(source[:source.index(' bottom=')].replace('def model(W,D,H,strong=False,native_ports=False):','def mixer():')+"""
  box(0,.13,0,2.96,.17,1.92,1)
  for s in [-1,1]:
   for z in [-.83,.83]:
@@ -44,7 +44,10 @@ exec(source[:source.index(' bottom=')].replace('def model(W,D,H,strong=False):',
  box(0,1.29,-.938,.46,.035,.019,9)
  for i in range(10):box(0,.215,-.72+i*.15,1.37,.025,.054,2)
  return faces
-"""+source[source.index('def render'):source.index('for rear in (False,True)')].replace("dest=dest/'rev6'","dest=dest/'rev8'"))
+"""+source[source.index('def render'):source.index("if __name__")])
+dest=dest/'rev8'
+dest.mkdir(exist_ok=True)
+(dest/'torre.mtl').write_text(''.join('newmtl m%d\nKd %.3f %.3f %.3f\n'%((i,)+tuple(v/255 for v in bytes.fromhex(c[1:]))) for i,c in enumerate(colors)))
 im=Image.new('RGB',(1540,740),'#e3eaec')
 d=ImageDraw.Draw(im)
 def label(x,y,s,n=21):d.text((x,y),s,font=bold_font(n),fill='#253949',anchor='mm')

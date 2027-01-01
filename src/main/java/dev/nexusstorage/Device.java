@@ -23,7 +23,7 @@ final class Device extends BlockEntity {
     @Override public void setLevel(net.minecraft.world.level.Level world){super.setLevel(world);topologyChanged();}
     @Override public void onLoad(){
         super.onLoad();topologyChanged();
-        if(level instanceof ServerLevel l && (getBlockState().getBlock() instanceof Chassis.CabinetPart||is("tower_casing")||is(Pg25Mixer.CASING)))
+        if(level instanceof ServerLevel l && (getBlockState().getBlock() instanceof Chassis.CabinetPart||is("tower_casing")||is(Pg25Mixer.CASING)||is(Pg25Tower.CASING)))
             l.scheduleTick(worldPosition,getBlockState().getBlock(),1);
     }
     @Override public void setRemoved(){topologyChanged();super.setRemoved();}
@@ -111,7 +111,8 @@ final class Device extends BlockEntity {
     int patternLimit(){return 9+18*cards("capacity_card");}
     int providerSpeed(){return 1+cards("acceleration_card");}
     long dispatchTick=-1,lastAutomation=Long.MIN_VALUE;
-    final EnergyStorage power=new EnergyStorage(3276800,3276800){
+    final EnergyStorage power;
+    private EnergyStorage power(int capacity){return new EnergyStorage(capacity,capacity){
         @Override public int receiveEnergy(int n,boolean sim){
             int got=super.receiveEnergy(n,sim);
             if(!sim && got>0)setChanged();
@@ -119,14 +120,14 @@ final class Device extends BlockEntity {
         }
         @Override public boolean canExtract(){return false;}
         @Override public int extractEnergy(int n,boolean sim){return 0;}
-    };
+    };}
     void spend(int n){
         power.deserializeNBT(server().registryAccess(),IntTag.valueOf(power.getEnergyStored()-n));
         setChanged();
     }
     Device(BlockPos p,BlockState s){
         super(Nexus.DEVICE.get(),p,s);
-        kind=((DeviceBlock)s.getBlock()).kind;thermal=ThermalProcess.create(this);
+        kind=((DeviceBlock)s.getBlock()).kind;power=power(Pg25Tower.energyCapacity(kind));thermal=ThermalProcess.create(this);
         filters=new ItemStack[ResourceBus.isBus(this)?81:0];kinds=new int[filters.length];
         upgrades=new ItemStack[ResourceBus.isBus(this)||is("external")||is("provider")?7:0];Arrays.fill(upgrades,ItemStack.EMPTY);
         Arrays.fill(bays,ItemStack.EMPTY);Arrays.fill(filters,ItemStack.EMPTY);
@@ -172,7 +173,7 @@ final class Device extends BlockEntity {
     int channels(){
         if(cable()>0)return 0;
         return switch(kind){
-            case "circuit_press","controller","generator","server_rack","data_switch","link_hub","heat_sink","pump","chiller","radiator","coolant_pipe","demineralizer","cooling_plant","mixing_tower","tower_casing","pg_mixer",Pg25Mixer.ID,Pg25Mixer.CASING,Pg25Mixer.WATER,Pg25Mixer.CONCENTRATE,Pg25Mixer.OUTPUT,Pg25Mixer.ENERGY -> 0;
+            case "circuit_press","controller","generator","server_rack","data_switch","link_hub","heat_sink","pump","chiller","radiator","coolant_pipe","demineralizer","cooling_plant","mixing_tower","tower_casing","pg_mixer",Pg25Mixer.ID,Pg25Mixer.CASING,Pg25Mixer.WATER,Pg25Mixer.CONCENTRATE,Pg25Mixer.OUTPUT,Pg25Mixer.ENERGY,Pg25Tower.SMALL,Pg25Tower.MEDIUM,Pg25Tower.LARGE,Pg25Tower.CASING,Pg25Tower.MAKEUP,Pg25Tower.ENERGY,Pg25Tower.DUAL,Pg25Tower.PIPE -> 0;
             case "compute_shelf" -> 2;
             case "mini_rack" -> module.isEmpty()?0:2;
             default -> 1;
@@ -205,6 +206,14 @@ final class Device extends BlockEntity {
             if(terminalUsers.remove(other.getUUID()))tell(player,"Acesso revogado · "+name);
             else{terminalUsers.add(other.getUUID());tell(player,"Acesso completo ao terminal · "+name);}
             setChanged();return;
+        }
+        if(Pg25Tower.part(kind)){
+            var handler=Pg25Tower.fluid(this,side);
+            if(handler!=null&&!held.isEmpty()&&net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player,net.minecraft.world.InteractionHand.MAIN_HAND,handler))return;
+            tell(player,"Torre PG25 · "+(Pg25Tower.controller(this)!=null?"Conectada":"Estrutura incompleta"));return;
+        }
+        if(Pg25Tower.isTower(kind)&&(!held.isEmpty()||side!=Pg25Mixer.front(this))){
+            tell(player,"Use o painel frontal e as conexões traseiras");return;
         }
         if(Pg25Mixer.part(kind)){
             var handler=Pg25Mixer.fluid(this,side);
@@ -484,7 +493,7 @@ final class Device extends BlockEntity {
         partReceived=Math.clamp(tag.getInt("partReceived"),0,Reservoir.LIMIT);
         collected=Math.clamp(tag.getInt("collected"),0,2);
         furnace=tag.contains("furnace")?BlockPos.of(tag.getLong("furnace")):null;
-        power.deserializeNBT(reg,IntTag.valueOf(tag.getInt("energy")));
+        power.deserializeNBT(reg,IntTag.valueOf(Math.clamp(tag.getInt("energy"),0,power.getMaxEnergyStored())));
         face=Direction.from3DDataValue(tag.getInt("face"));
         for(int i=0;i<8;i++)bays[i]=ItemStack.parseOptional(reg,tag.getCompound("bay"+i));
         if(cabinetDrive())visibleBays=bayMask();

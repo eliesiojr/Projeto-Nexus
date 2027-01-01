@@ -1,0 +1,8 @@
+TER-22 | 01/01/2027 | NeoForge 21.1.269, Minecraft 1.21.1, Java 21
+Comando: gradlew.bat --offline :core:verifyRules jar runGameTestServer runClient -PmodVersion=0.1.0-dev.30-preview
+Ambiente cliente: NEXUS_TERMINAL_TEST=1, NEXUS_PG25_TOWER_TEST=1; mundo descartável.
+Passaram 37 GameTests. PG25_V_TOWER_PASS: 3 portes; portas e capacidades; conservação de massa, NBT, reparo, corte de tubulação; 30 ciclos nominais de FE com reposição constante em cada porte, via controlador.
+PG25_V_CLIENT_PASS: montagem das três torres no mundo, painel com circulação real, pausa, sete capturas temporárias.
+verify_models: 12 peças do misturador + carcaça; 288 peças de cabos; 289 modelos do conjunto V8; 1.812 variantes de carcaça, referências válidas, geometria dentro das células.
+verify_handoff: PASS, duas releases anteriores preservadas; Dev.30-preview não publicada.
+Limites: 30 s medidos em ensaio do controlador com vazão nominal e reposição contínua, não benchmark de quatro clusters físicos; geometria em degraus/colisão de bloco inteiro; cena 3D do manual compilada, não inspecionada visualmente nesta rodada. Falta ATM10, testes longos do circuito físico completo e aprovação visual final.

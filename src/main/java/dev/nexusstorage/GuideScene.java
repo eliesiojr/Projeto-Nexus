@@ -65,6 +65,21 @@ final class GuideScene {
                 path=ids("demin_water pg_concentrate pg25_mixer coolant");
                 fault="Incompleta? Confira posição, orientação e dono das 12 peças.";
             }
+            case Pg25Tower.SMALL,Pg25Tower.MEDIUM,Pg25Tower.LARGE,Pg25Tower.CASING,Pg25Tower.MAKEUP,Pg25Tower.ENERGY,Pg25Tower.DUAL,Pg25Tower.PIPE -> {
+                var size=Pg25Tower.layout(id);
+                if(size==null)size=Pg25Tower.LAYOUTS[0];
+                scale=30/Math.max(1,size.h()/2);
+                for(int y=0;y<size.h();y++)for(int z=0;z<size.depth();z++)for(int x=0;x<size.w();x++){
+                    String piece=size.expected(x,z,y);
+                    if(piece!=null)add(piece,x-size.mid(),y,z-size.depth()/2,y==0?(Pg25Tower.part(piece)&&!piece.equals(Pg25Tower.CASING)?1:0):2);
+                }
+                steps=new String[]{"Monte a base nos pontos marcados. Mantenha livres os espaços vazios.",
+                    "Instale três tomadas traseiras: reposição verde, duto duplo azul/cobre, energia amarela.",
+                    "Suba as carcaças e o controlador conforme o desenho. Todas as peças têm o mesmo dono e orientação.",
+                    "Alimente com PG25 morno e FE; conecte o duto duplo a um gabinete completo."};
+                path=ids("pg25_mixer coolant pg25_dual_pipe server_rack");
+                fault="Sem circuito? Confira a montagem, as faces traseiras, o duto e o gabinete.";
+            }
             case "tower_casing","mixing_tower","coolant" -> {
                 scale=19;
                 for(int y=0;y<2;y++)for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){
@@ -156,6 +171,7 @@ final class GuideScene {
         float midX=0,midY=0;
         for(var p:parts){midY=Math.max(midY,p.y/2f);}
         if(parts.size()==4&&scale>=27)midX=.5f;
+        var towerSize=parts.stream().map(p->Pg25Tower.layout(p.id)).filter(java.util.Objects::nonNull).findFirst().orElse(null);
         for(var p:parts){
             if(p.stage>stage)continue;
             var item=stack(p.id).getItem();
@@ -171,6 +187,11 @@ final class GuideScene {
             if(p.id.equals(Pg25Mixer.ID)||Pg25Mixer.part(p.id)){
                 state=state.setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH);
                 if(p.id.equals(Pg25Mixer.CASING)&&stage>=2)state=state.setValue(Chassis.MixerCasing.SECTION,Pg25Mixer.section(p.x,p.z,1-p.y));
+            }
+            if(Pg25Tower.isTower(p.id)||Pg25Tower.part(p.id)){
+                state=state.setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH);
+                if(p.id.equals(Pg25Tower.CASING)&&stage>=2&&towerSize!=null)
+                    state=state.setValue(Chassis.VTowerCasing.SECTION,towerSize.section(p.x+towerSize.mid(),p.z+towerSize.depth()/2,p.y));
             }
             pose.pushPose();
             pose.translate(p.x-.5f-midX,p.y-.5f-midY+(p.stage==stage?.35f*Math.max(0,1-progress*6):0),p.z-.5f);

@@ -1,0 +1,10 @@
+TER-23 | 01/01/2027 | NeoForge 21.1.269 | Minecraft 1.21.1 | Java 21
+Geometria original do gerador torre_v6.py, em malha OBJ dividida por seção.
+Comando: gradlew.bat --offline :core:verifyRules jar runGameTestServer runClient -PmodVersion=0.1.0-dev.30-preview
+NEXUS_TERMINAL_TEST=1 e NEXUS_PG25_TOWER_TEST=1; mundo descartável.
+PASS: PG25_V_TOWER_PASS (três layouts, portas, FE, massa, persistência, desconexão).
+PASS: All 37 required tests passed.
+PASS: 289 modelos de torre/duto, 273 seções OBJ reais; vértices locais entre -1 e 2, faces, índices, material e referências no JAR; 288 peças de cabos e os modelos do misturador.
+PASS: PG25_V_CLIENT_PASS (montagem, 3 vistas por porte, painel com 686 mB/s e pausa), BUILD SUCCESSFUL.
+Inspeção: primeiro render fiel ao conceito revelou letreiro e barras espelhados e faces coplanares nos conectores; revisado e revalidado. Vistas finais conferidas: 4, 6, 8 ventoinhas; radiadores contínuos, pórticos, base e letreiro correto; tomadas com cavidades sem sobreposição. Dez capturas temporárias em docs/aprovacao-visual/torre-v, não versionadas.
+Limites: preservada a colisão por bloco inteiro e a formação anterior. Pode haver sobreposição visual em célula adjacente; quatro células lógicas grandes não têm faces próprias. Não medido desempenho ATM10 nem colisão exata; ventoinhas estáticas como referência. A aprovação final é decisão do usuário.
