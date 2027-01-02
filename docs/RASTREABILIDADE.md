@@ -1,5 +1,11 @@
 # Nexus • Decisões e histórico até Dev.29
 
+
+## DEV30-FB01 — Feedback do teste do usuário (02/01/2027)
+
+**Estado:** pendente de implementação; usuário confirmou falhas de formação 2×2/2×3 e encaixe lado a lado, porta aberta que não fecha, bandejas traseiras no módulo isolado, falta de GUI dedicada e necessidade de livro funcionalmente equivalente às referências SQ Nuclear. **Evidência:** [feedback com referências, diagnóstico e aceite](evidencias/interfaces/feedback-dev30-test1.md). **Ordem:** corrigir e validar antes de test.2/P5/P6; preservar test.1, identidade Nexus e hardware/portas aprovados.
+
+
 ## P4-02 — Compartimentos e sub-redes (02/01/2027)
 
 **Correção:** invalidar portas de SSD especializado quando Drive removido. **Validação:** 48/48 GameTests, duas baias água/lava independentes; guardas de sub-redes para dono, sinal, variante e offline; reconexão sem duplicação. **Evidência:** [subnet-reservoir](evidencias/p4/subnet-reservoir.md). **Pendente:** perfis de segurança, seleção de gestão, integração externa/FTB Teams. Não prometer túnel P2P remoto ou tanque genérico por índice. **Próxima etapa:** decidir gestão de perfis; depois P5 com [auditoria](evidencias/progressao/auditoria-p5.md).
