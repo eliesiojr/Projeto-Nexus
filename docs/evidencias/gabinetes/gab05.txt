@@ -1,0 +1,8 @@
+GAB-05 | 01/01/2027 | Minecraft 1.21.1 | NeoForge 21.1.269 | Java 21
+Decisão: substituir diretamente os gabinetes sem modo legado paralelo.
+Primeira rodada: gradlew.bat --offline :core:verifyRules jar runGameTestServer runClient -PmodVersion=0.1.0-dev.30-preview com NEXUS_TERMINAL_TEST=1 e NEXUS_PG25_TOWER_TEST=1.
+PASS: 38 GameTests, PG25_V_TOWER_PASS, PG25_V_CLIENT_PASS, BUILD SUCCESSFUL. Duas conexões reais por gabinete, dois gabinetes ligados, circulação e painel; capturas de cliente inspecionadas.
+Segunda rodada após explicitar estado inicial e limitar cache legado: :core:verifyRules jar runGameTestServer (mesma versão), 38 GameTests e BUILD SUCCESSFUL.
+Teste reforçado: quatro orientações, dimensões 2x2 e 2x3, ambas as tomadas só na segunda fileira, gabinete incompleto fecha tomadas, proximidade sem ramal não recebe PG25, abertura e corte de extensão, balanço de massa.
+PASS verify_models.py: 292 modelos V/duto, 273 seções OBJ preservadas, 64 máscaras, flange de três tipos de bandeja nas quatro orientações; ausente no controlador.
+Limites: design parcial, DATA/LINK/FE e refrigeração local ainda a reposicionar; modelos completos de hardware não implementados, não aprovado visualmente como design final. Cliente não repetido após a alteração de cache e teste adicional; sem teste ATM10.

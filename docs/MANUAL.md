@@ -1,8 +1,48 @@
-# Nexus • Manual do jogador • Dev.29 alfa
+# Nexus • Manual do jogador • Dev.30 teste
+
+## GAB-10 — Visual frontal (prévia)
+
+A frente volta ao padrão de bandejas finas e alinhadas. Cada módulo de CPU, RAM ou GPU ocupa uma posição completa; as linhas inferiores dessa peça são ventilação/serviço, não slots independentes. As posições de armazenamento continuam com até oito SSDs. NIC e fontes são acessadas atrás, como antes. Aprovado visualmente pelo usuário em 02/01/2027.
+
+## GAB-09 - Mapa das conexões (prévia em validação)
+
+No gabinete 2×2 ou 2×3, DATA (verde-água) está nas duas tomadas superiores e nas duas tomadas traseiras da primeira fileira. Na segunda fileira traseira, use os dutos duplos PG25, azul/cobre, ou acople um dissipador/chiller local a uma tomada disponível. LINK (roxo) e FE (amarelo) ficam abaixo do compacto, ou atrás da terceira fileira do alto. Reserve passagem no piso para o compacto. A NIC acessa-se atrás na parte superior do controlador e as fontes nos dois compartimentos inferiores traseiros. Clique com mão vazia atrás para ver o painel, Shift e mão vazia para retirar a peça compatível. A formação incompleta desativa portas externas. Cabos antigos em faces que não têm tomada precisam ser reposicionados. Se desmontar um gabinete, desconecte também as linhas LINK/FE; as bandejas CPU/RAM/GPU soltas mantêm o acesso pela frente para recuperação dos componentes.
+
+## GAB-08B - Quatro ou seis posições intercambiáveis
+
+Monte um gabinete 2×2 ou 2×3, com controlador no alto à esquerda. Abra o vidro com Shift e mão vazia na frente. Qualquer posição aceita oito SSDs ou uma CPU, RAM ou GPU de qualquer nível; CPU e RAM em duas posições são obrigatórias, GPU opcional. As fontes e a NIC ficam atrás. O controlador pode armazenar SSDs e executar sua fila simultaneamente. Use a mão vazia atrás para consultar o diagnóstico e recuperar peças da configuração antiga que não couberam na nova montagem. Conclua/cancele os pedidos antes de retirar hardware; insira componentes faltantes em posições vazias. Configurações repetidas somam recursos. O mapa físico DATA/LINK/FE está definido na seção GAB-09.
+
+## Histórico das revisões GAB-04 a GAB-08A
+
+Os registros abaixo são históricos, não instruções da versão de teste atual. Use GAB-08B, GAB-09 e GAB-10 para a montagem e acesso físico.
+
+### GAB-08A - Configuração de bandejas modulares (prévia)
+
+Em um gabinete de processamento completo, abra as portas com Shift e mão vazia. Em cada bandeja drive, storage_shelf ou compute_shelf, instale até oito SSDs, **ou** um componente CPU, RAM ou GPU de qualquer nível; retire os SSDs antes de instalar hardware. Para retirar o módulo, use Shift e mão vazia na frente, sem pedidos ativos. O controlador ainda mantém suas três posições antigas, além de NIC e duas fontes na traseira. Não é o design final. A fila adicional histórica de compute_shelf ainda existe, apenas quando não há SSDs na bandeja; será retirada na revisão seguinte.
+
+### GAB-08 - Aviso de desenvolvimento
+
+A configuração totalmente intercambiável das quatro/seis posições frontais ainda não está disponível. A tentativa de implementação foi interrompida e o código voltou ao estado GAB-07 abaixo. As capacidades futuras de 16/32 SSDs (CPU e RAM mínimos) ou 8/24 SSDs (com GPU adicional) são metas do próximo modelo, não instruções da versão atual. Não use o patch de retomada como atualização jogável.
+
+### GAB-07 - Instalação traseira de NIC e fontes (prévia)
+
+Clique na traseira do controlador do gabinete com uma NIC no terço superior, uma fonte no terço intermediário ou uma segunda fonte no terço inferior. Cada compartimento aceita a sua peça; use Shift e mão vazia no respectivo compartimento para retirar. Não é necessário abrir as portas frontais para instalar hardware traseiro. Conclua ou cancele pedidos antes de retirar componentes. É permitido instalar uma peça faltante em compartimento vazio para recuperar um rack com pedido ativo. Verifique consumo/energia no painel. Nesta etapa os slots CPU/RAM/GPU do controlador ainda não foram convertidos para a posição frontal intercambiável; conexões DATA/LINK/FE também continuam em revisão.
+
+### GAB-06 - Bandejas de expansão configuráveis (prévias)
+
+Abra as duas folhas do gabinete completo com Shift e clique com a mão vazia. Na frente de uma bandeja de processamento (compute_shelf), use uma CPU, RAM ou GPU de qualquer nível para instalar uma peça. Repita o tipo em outras bandejas se quiser; use Shift e mão vazia na bandeja para retirar. Conclua ou cancele os pedidos ativos antes de alterar a configuração. Os níveis são somados no servidor, mas a NIC, as fontes, a energia e a refrigeração limitam o funcionamento. Nesta prévia existem ainda os compartimentos fixos do controlador; as quatro ou seis posições totalmente intercambiáveis e o acesso traseiro são o objetivo da próxima revisão, não uma configuração já disponível.
+
+### GAB-05 - Posição das tomadas PG25
+
+Na prévia em desenvolvimento, conecte o duto duplo atrás da segunda fileira do gabinete completo, tanto 2×2 quanto 2×3. Cada uma das duas tomadas transmite ida e retorno: pode utilizar qualquer uma ou prolongar o ramal pela outra. A proximidade de dois gabinetes não substitui a ligação física. Se o gabinete for desmontado, suas tomadas deixam de aceitar PG25. As tomadas DATA, LINK e FE ainda serão reposicionadas na próxima revisão.
+
+### GAB-04 - Duas fontes (prévia de desenvolvimento)
+
+A capacidade interna das fontes instaladas soma-se. Uma fonte de 48 FE/t e outra de 48 FE/t suportam até 96 FE/t de carga interna; o gabinete ainda precisa receber FE externamente. O painel da prévia indica consumo/capacidade e as duas fontes. Se restar potência insuficiente, o rack desliga. A posição definitiva dos compartimentos traseiros e conexões ainda será implementada; os controles atuais são temporários.
 
 ## TER-24 - Conexões térmicas traseiras
 
-O duto duplo PG25 é uma única peça que transporta ida fria (azul) e retorno quente (laranja). Encaixe-o diretamente na tomada dupla em relevo atrás da torre e na tomada térmica traseira do controlador do gabinete. Não é necessário colocar dois tubos separados. Verde: reposição de PG25; amarelo: energia FE. As abraçadeiras e os cotovelos escuros fazem parte do modelo do duto; não exigem itens adicionais. O encaixe é visual, sem mudança nas regras de conexão.
+O duto duplo PG25 é uma única peça que transporta ida fria (azul) e retorno quente (laranja). Encaixe-o diretamente na tomada dupla em relevo atrás da torre e em uma das duas tomadas térmicas atrás da segunda fileira do gabinete completo. Não é necessário colocar dois tubos separados. Verde: reposição de PG25; amarelo: energia FE. As abraçadeiras e os cotovelos escuros fazem parte do modelo do duto; não exigem itens adicionais. O encaixe é visual, sem mudança nas regras de conexão.
 
 ## TER-22 - Torres PG25 em V (prévia)
 
@@ -172,11 +212,11 @@ Monte 3 blocos de largura por 2 de profundidade e 2 de altura, todos orientados 
 
 A frente tem cinco carcaças e o controlador. Conecte fluidos/FE às faces traseiras respectivas; abra o painel com mão vazia pela frente. 750 mB de água tratada + 250 mB concentrado + 4.000 FE produzem 1.000 mB de PG25. Se a máquina estiver incompleta, as portas e produção ficam bloqueadas; recomponha a estrutura sem quebrar o controlador para preservar os saldos. A pausa mantém o progresso e o estoque. O modo Auto tenta sete lotes/s (parâmetro experimental). A Dev.29 estável não contém essa máquina.
 
-Design e painel aprovados pelo jogador em 01/01/2027. Torre em V e circuito ainda pendentes.
+Design e painel aprovados pelo jogador em 01/01/2027. Torre em V e circuito integrados posteriormente (TER-22 a TER-24).
 
 ## LIV-30 • Livro visual e prévia V8
 
-Abra a etapa 13 e escolha **Projeto V8**. Selecione a máquina e use Frente e Traseira. Versão jogável retorna ao exemplo legado. As imagens da V8 são estudos. As imagens da torre em V ainda não representam uma montagem funcional; o misturador TER-18 possui montagem própria na prévia local.
+Abra a etapa 13 e escolha **Projeto V8**. Selecione a máquina e use Frente e Traseira. Versão jogável retorna ao exemplo legado. As imagens da V8 são estudos. As torres em V e o misturador PG25 agora têm montagem funcional na prévia atual; o modo conceitual é apenas uma visualização.
 
 | Etapa | Operação prevista |
 |---|---|
@@ -200,11 +240,11 @@ Com a mão vazia, clique no controlador da torre, no desmineralizador ou no mist
 
 1. Alimente o desmineralizador com 1.000 mB de água e 2.000 FE. Retire 1.000 mB tratados. Um balde corresponde a 1.000 mB. Divida a água com tubulação ou tanques que aceitem volumes menores.
 2. No misturador coloque 250 mB tratados, quatro açúcares, uma bola de slime e uma redstone. Com 1.000 FE saem 250 mB de concentrado. Para recuperar os sólidos restantes use Shift e mão vazia.
-3. Faça dois anéis 3×3 ocos empilhados. Na base, troque o bloco central da frente pelo controlador. Use os 750 mB tratados restantes e os 250 mB de concentrado. Com 4.000 FE a torre fornece 1.000 mB de PG25. Total da cadeia de um balde, 7.000 FE. Para transferir só com baldes inteiros, multiplique tudo por quatro.
-4. Clique com a mão vazia para abrir a máquina. Passe o mouse sobre FE ou sobre um tanque para conferir o valor. Pausar interrompe a produção. Ligar retoma o processamento. Os tubos externos continuam podendo mover fluidos.
-5. Auto tenta o máximo permitido pelos recursos. As porcentagens limitam lotes médios. Uma torre de dois andares produz até um balde por segundo. A 25% leva quatro segundos por balde. Com três andares leva dois. A saída precisa ter espaço para um lote inteiro.
+3. Monte o misturador PG25 V8 de 3×2×2 conforme o exemplo nativo do livro. Use as entradas físicas traseiras de água tratada e concentrado, a alimentação FE e a saída PG25. Para 1.000 mB de PG25, forneça 750 mB tratados, 250 mB de concentrado e 4.000 FE. Total da cadeia: 7.000 FE por balde. Para transferir só com baldes inteiros, multiplique tudo por quatro.
+4. Clique com a mão vazia para abrir a máquina. Confira FE, tanques e modos; pausar interrompe a produção, não a movimentação externa de fluidos.
+5. Escolha o tamanho fixo da torre de refrigeração de acordo com a carga: compacta 3×2×2, intermediária 4×5×4 ou máxima 5×9×8. O circuito usa duto duplo, ida fria e retorno quente. A reserva aproximada de 30 segundos refere-se apenas à energia em carga nominal.
 
-**Se parar**, confira o centro vazio, o controlador, os insumos, os FE e o espaço da saída. A tela Circuito apenas mostra os reservatórios do projeto futuro. A Dev.29 continua usando a central anterior. Consulte Central térmica → peça → Exemplo → Como operar no livro.
+**Se parar**, confira a montagem, insumos, FE e espaço da saída. Consulte Mistura de PG25 e Torres PG25 no livro. As capturas abaixo são históricas da Dev.29, não representam o layout final V8.
 
 [Ver painel](evidencias/29/thermal-production.png) · [Ver circuito](evidencias/29/thermal-loop.png) · [Ver livro](evidencias/29/thermal-guide.png)
 
@@ -218,7 +258,7 @@ Com a mão vazia, clique no controlador da torre, no desmineralizador ou no mist
 
 [Próxima arquitetura aprovada](ENGENHARIA.md#ref-docs-gabinete-modular) • NIC e fontes terão compartimentos traseiros. Os valores e instruções deste guia descrevem a Dev.28.
 
-Referência da Dev.28 alfa. Os valores abaixo seguem a implementação local. A torre em V e a perda ainda aguardam integração. No livro do jogo, abra **Comparar níveis** no canto superior esquerdo. Use Anterior e Próxima para percorrer sete páginas. Este documento traz as tabelas completas e exemplos adicionais.
+Referência atualizada para a Dev.30 de teste; valores de balanceamento são experimentais. No livro do jogo, abra **Comparar níveis** no canto superior esquerdo. Use Anterior e Próxima para percorrer sete páginas. Este documento traz as tabelas completas e exemplos adicionais.
 
 ## Primeiro pedido em cinco minutos
 
@@ -258,7 +298,7 @@ Gerador → Controlador compacto ── rede de dados ── Terminal
 | Mini Rack 6U | Com o servidor Basic instalado, ocupa dois canais e fornece uma fila de 256 etapas com uma via. É o começo mais simples. |
 | Servidor de cálculo Basic | Módulo que ativa o Mini Rack. Um Mini Rack vazio não recebe pedidos. |
 | Rack modular | Em gabinete completo, controla a rede e oferece sua própria fila. Instale CPU, RAM, NIC e fonte. A GPU é opcional. |
-| Bandeja de processamento | Acrescenta um executor independente de dois canais, 256 etapas e uma via. Adiciona oito unidades de calor. Não aumenta a memória da fila principal. |
+| Bandeja de processamento | Recebe módulos CPU/RAM/GPU e contribui para os recursos do gabinete formado. Uma fila nova pertence ao controlador; fila própria da bandeja é apenas legado. |
 | Controlador compacto | Fornece controle de rede inicial. A fila de cálculo vem do Mini Rack ou de outro executor. O rack completo substitui o controlador compacto. |
 | Cabos e switch DATA | Levam a rede aos dispositivos. O limite de um trecho pode impedir que o Fabricator entre na rede. Um switch distribui a capacidade recebida. |
 | Central LINK | Agrupa até quatro racks. Cada rack conserva sua fila e seus limites. A central não combina a memória de quatro racks em um pedido gigante. |
@@ -268,19 +308,21 @@ Gerador → Controlador compacto ── rede de dados ── Terminal
 
 Alinhe as frentes. Visto de frente, use o canto superior esquerdo para o rack. Complete duas colunas com duas ou três fileiras. Use Shift e mão vazia na frente para abrir o vidro. Instale as peças e confira o painel. Para fechar, mire na porta aberta ou na dobradiça.
 
+Exemplos no gabinete alto, com um único controlador e fila (cada posição de SSD admite oito discos):
+
 ```text
-Mais armazenamento       Mais pedidos simultâneos
+Mais armazenamento       Mais vias de bancada
 ┌────────┬────────┐      ┌────────┬────────┐
-│ Rack   │ Drive  │      │ Rack   │ Bandeja│
+│ CPU    │ RAM    │      │ CPU    │ RAM    │
 ├────────┼────────┤      ├────────┼────────┤
-│ Drive  │ Drive  │      │ Drive  │ Drive  │
+│ SSD    │ SSD    │      │ GPU    │ CPU    │
 ├────────┼────────┤      ├────────┼────────┤
-│ Drive  │ Drive  │      │ Drive  │ Drive  │
+│ SSD    │ SSD    │      │ SSD    │ SSD    │
 └────────┴────────┘      └────────┴────────┘
-40 SSDs e 1 fila          32 SSDs e 2 filas
+32 SSDs e 1 fila          16 SSDs e 1 fila
 ```
 
-São limites físicos desses gabinetes isolados. As filas disputam os mesmos Fabricators e materiais. Dois pedidos simultâneos podem ficar esperando a mesma máquina.
+O gabinete compacto 2×2 aceita 16 SSDs com CPU e RAM, ou 8 com GPU também. No alto 2×3 são 32 ou 24, respectivamente. Qualquer posição aceita uma bandeja, inclusive o controlador; as fontes e a NIC não ocupam essas posições. Para pedidos independentes, instale outro servidor. Repetir módulos somará seus recursos, não criará outra fila.
 
 ### Peças internas
 
@@ -317,7 +359,7 @@ Leia a coluna de GPU mantendo a CPU VI fixa. Por exemplo, a GPU Basic libera uma
 | V | 1 | 2 | 3 | 4 | 5 | 5 | 5 |
 | VI | 1 | 2 | 3 | 4 | 5 | 6 | 6 |
 
-O valor é o menor entre o nível da CPU e o nível da GPU mais um. Cada via exige um Fabricator livre e um provedor capaz de enviar a etapa. A 20 ticks/s, uma via permite até duas execuções de bancada por segundo. Seis vias permitem até doze. A produção em itens depende do rendimento da receita.
+Para um módulo de cada tipo, o valor é o menor entre o nível da CPU e o nível da GPU mais um. Se repetir módulos, use a soma dos níveis de CPU e a soma dos níveis de GPU mais um. A RAM soma 256 etapas por nível; os canais de CPU somam até 2.048 e continuam limitados às quatro portas da NIC única. Cada via exige um Fabricator livre e um provedor capaz de enviar a etapa. A 20 ticks/s, uma via permite até duas execuções de bancada por segundo. Seis vias permitem até doze. A produção em itens depende do rendimento da receita.
 
 ### A RAM guarda blocos?
 
@@ -803,7 +845,7 @@ Terminal de itens ──────── [ trecho de cabo ] ──────
 
 ## Primeiro autocraft no Mini Rack
 
-Para guardar itens ou usar a bancada manualmente, basta a rede compacta. Para encomendar receitas, adicione uma bandeja de cálculo. O Mini Rack de um bloco é o menor gabinete compatível. Um rack maior com 6U livres consecutivas também serve.
+Para guardar itens ou usar a bancada manualmente, basta a rede compacta. Para encomendar receitas, adicione uma bandeja de cálculo. O Mini Rack de um bloco é o menor gabinete compatível. Um gabinete modular completo com CPU, RAM, NIC, fonte, energia e refrigeração também executa pedidos.
 
 ```text
 Controlador compacto · 16 canais
@@ -1271,36 +1313,11 @@ Na primeira versão, procure o aviso no drive ou terminal. Mais adiante, o conso
 
 ## Gabinetes e servidores
 
-O rack recebe bandejas em unidades de altura (U). O jogador instala peças pela interface e vê o resultado na frente do gabinete. Um rack de 12U comporta rede de 2U, armazenamento de 4U e computação de 6U.
-
-**Mini rack · 6U**\
-Um bloco de altura. Acomoda uma bandeja de cálculo de 6U ou a dupla de rede de 2U e discos de 4U. Confira as U livres antes de inserir a bandeja.
-
-**Rack padrão · 12U**\
-Dois blocos. Reúne o conjunto básico de três servidores. Reserve posições vizinhas.
-
-**Rack empresarial · 24U**\
-Três blocos. Reserva espaço para GPUs e refrigeração interna. Preveja o retorno de líquido.
-
-**Rack industrial · 42U**\
-Quatro blocos. Concentra bandejas de vários setores e exige refrigeração dimensionada. Deixe as duas colunas livres.
-
-**Controlador compacto**\
-16 canais locais com CPU e portas integradas. O autocraft exige um servidor de cálculo separado. Para entrar em um cluster, migre para um servidor de rede. Conecte FE e use uma saída de dados.
-
-**Servidor de rede · 2U**\
-A CPU gerencia os canais que as placas NIC oferecem nas portas. Some os limites das NICs.
-
-**Servidor de discos · 4U**\
-Indexa os SSDs e usa RAM como cache. Os discos retêm seu conteúdo. Ejete o SSD antes da troca.
-
-**Servidor de cálculo · 6U**\
-A CPU fica na bandeja ventilada acima das GPUs. A RAM guarda os planos dos pedidos. Ligue-o ao domínio do Fabricator.
-
-**Controlador de cluster**\
-Reúne até quatro servidores de rede pelas portas LINK. Cada servidor participa de um único cluster. Use uma porta por servidor.
-
-<a id="g24"></a>
+- Mini Rack: executor inicial de um bloco, independente do gabinete modular.
+- Rack de processamento compacto 2×2: quatro posições frontais intercambiáveis.
+- Rack de processamento alto 2×3: seis posições frontais intercambiáveis.
+- Controle: bloco server_rack no alto à esquerda, demais posições drive/storage_shelf/compute_shelf alinhadas. O controlador pode conter SSDs ou CPU/RAM/GPU sem perder a lógica de rede e fila.
+- Uma NIC traseira e duas fontes aditivas. Use o mapa GAB-09 para as conexões. As designações antigas de 12U, 24U e 42U de conceito não correspondem a gabinetes jogáveis da prévia.
 
 ## Peças instaláveis
 

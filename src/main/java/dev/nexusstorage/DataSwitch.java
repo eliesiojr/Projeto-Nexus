@@ -19,9 +19,10 @@ final class DataSwitch extends Chassis {
     }
     private static boolean extendsTo(BlockState state, Direction side) {
         if (!(state.getBlock() instanceof DeviceBlock b)) return false;
+        if(state.hasProperty(Cabinet.NET_PORT)&&(state.getValue(Cabinet.NET_PORT)!=0||b instanceof ServerRack||state.getValue(Cabinet.THERMAL_PORT)))
+            return state.getValue(Cabinet.NET_PORT)==Cabinet.DATA&&side==Direction.DOWN;
         return switch(b.kind) {
             case "pg_mixer","tower_casing","mixing_tower","cooling_plant","demineralizer","link_hub","coolant_pipe","pump","heat_sink","radiator","chiller" -> false;
-            case "server_rack" -> side==Direction.DOWN;
             default -> true;
         };
     }

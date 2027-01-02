@@ -34,7 +34,7 @@ class DeviceBlock extends Block implements EntityBlock {
         if(item.isEmpty() || hand!=InteractionHand.MAIN_HAND || item.getItem() instanceof BlockItem && (!Automation.kind(kind)||player.isShiftKeyDown()) && (!kind.equals("importer") && !kind.equals("exporter") || player.isShiftKeyDown()))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if(!l.isClientSide && l.getBlockEntity(p) instanceof Device device && player instanceof ServerPlayer server)
-            device.use(server,item,hit.getDirection());
+            device.use(server,item,hit.getDirection(),hit.getLocation().y-p.getY());
         return ItemInteractionResult.SUCCESS;
     }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos p,Player player,BlockHitResult hit){
@@ -56,6 +56,8 @@ class DeviceBlock extends Block implements EntityBlock {
             if(Pg25Tower.isTower(d.kind))Pg25Tower.visuals(d,false);
             for(int i=0;i<d.bays.length;i++)if(!d.bays[i].isEmpty())
                 popResource(l,p,Storage.get(level).eject(d,i));
+            for(var part:d.rear)popResource(l,p,part);
+            for(var part:d.recovery)popResource(l,p,part);
             if(!d.is("importer") || !Storage.get(level).hold(d.owner,d.module,level))
                 popResource(l,p,d.module);
             if(d.thermal!=null && d.thermal.items!=null)for(int slot=0;slot<3;slot++)

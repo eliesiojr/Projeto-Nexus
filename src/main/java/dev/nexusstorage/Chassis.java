@@ -85,6 +85,7 @@ class Chassis extends DeviceBlock {
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){
             super.createBlockStateDefinition(b);
             b.add(OPEN,this instanceof Shelf?Cabinet.FRAME:Cabinet.CORNER);
+            if(this instanceof Shelf)b.add(Cabinet.THERMAL_PORT);
         }
         @Override protected void tick(BlockState state,net.minecraft.server.level.ServerLevel level,
                                       net.minecraft.core.BlockPos pos,net.minecraft.util.RandomSource rng){
@@ -92,7 +93,13 @@ class Chassis extends DeviceBlock {
         }
     }
     static final class Shelf extends CabinetPart {
-        Shelf(String id,Properties props){super(id,props);}
+        Shelf(String id,Properties props){
+            super(id,props);
+            registerDefaultState(defaultBlockState().setValue(Cabinet.THERMAL_PORT,false).setValue(ServerRack.HARDWARE,0).setValue(Cabinet.NET_PORT,0).setValue(Cabinet.PSU_INSTALLED,false));
+        }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){
+            super.createBlockStateDefinition(b);b.add(ServerRack.HARDWARE,Cabinet.NET_PORT,Cabinet.PSU_INSTALLED);
+        }
     }
     static final class Rack extends Chassis {
         Rack(String kind,Properties props){

@@ -305,7 +305,8 @@ final class TerminalMenu extends AbstractContainerMenu {
             state.set(4,stored&65535);state.set(5,stored>>>16);
             state.set(6,route==null?0:route.limit());
             state.set(7,host.energy.tick>=lastRefresh-1?host.energy.used:0);
-            state.set(8,g.controller==null?0:1);
+            state.set(8,route!=null || g.controller!=null?1:0);
+            state.set(9,route!=null && route.target().is("server_rack")?1:0);
             return;
         }
         boolean online=g.online(host);

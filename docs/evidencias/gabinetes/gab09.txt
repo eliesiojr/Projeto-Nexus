@@ -1,0 +1,27 @@
+GAB-09 — 01/01/2027 — tomadas físicas, NIC e fontes distribuídas
+Base GAB-08B validada. Branch feature/hardware-gabinetes.
+Subagentes gpt-6.3-astra medium (lógica), gpt-6.2-sol medium (modelos/testes). Ponytail full.
+Mapa do conceito C e decisão GAB-04 preservados. Lógica e recursos em integração. Teste de cliente NEXUS_GAB09_TEST preparado para vistas frente, traseira, topo, base, aberto.
+Validação pendente; nenhuma aprovação ou publicação.
+02/01/2027 - Checkpoint WIP (não aprovado)
+Primeira rodada: compilação e :core:verifyRules passaram. 42 GameTests executados, 39 passaram e 3 falharam:
+- dualpowersupplies: rear hit returns only second PSU
+- cluster: detached server
+- cabinetcluster: one incomplete cabinet offline
+BUILD FAILED. As duas fixtures de cluster receberam ajuste posterior para retirar o cabo FE adjacente antes da desformação; não foram reexecutadas. Não atribuir causa confirmada à falha PSU ainda.
+Próxima investigação: NexusTests.java dualpowersupplies, logo após rack.owner ser restaurado e rack.recipes.clear(); conferir fake.getMainHandItem(), isShiftKeyDown(), rear[2], PSU_INSTALLED, Cabinet.netPort(second), formação e owners. Revisar Device.use e ServerRack.sync/Cabinet.refresh conforme resultado. Não desabilitar assertivas de segurança.
+Comando na raiz Nexus (Windows, wrapper Java 21):
+.\gradlew.bat --offline :core:verifyRules jar runGameTestServer '-PmodVersion=0.1.0-dev.30-preview' --console=plain
+Em clone novo, permitir download inicial sem --offline. Depois de passar:
+python tools/verify_models.py 0.1.0-dev.30-preview
+python tools/verify_handoff.py
+ git diff --check
+Validação visual real: definir NEXUS_TERMINAL_TEST=1 e NEXUS_GAB09_TEST=1 e executar .\gradlew.bat --offline runClient '-PmodVersion=0.1.0-dev.30-preview' --console=plain. Confirmar GAB09_CLIENT_PASS e capturas gab09-frente, traseira, topo, base, aberto em run/screenshots; revisar antes de copiar para docs/aprovacao-visual/gabinetes/. Não há aprovação visual GAB-09 ainda.
+
+02/01/2027 - Segunda rodada integrada: 40/42 GameTests. cabinetcluster passou. dualpowersupplies falhou com mão contendo gpu_2, fonte traseira intacta, port=3, shift=true, formed=true. A mudança temporária de proprietário desformava a bandeja GPU do tipo drive, que perdia classificação de prateleira e permitia retirar o componente pela traseira. Correção central em Cabinet.shelf: drive com módulo CPU/RAM/GPU continua sendo bandeja mesmo sem controlador; Cable.accepts também não desenha conector DATA genérico nessa condição. Assertiva agora confirma a mão vazia e GPU preservada após tentativa não autorizada de remoção da fonte. Cluster ainda falhou ao remover controlador: fixture usava drive comum vazio na posição LINK; substituído por storage_shelf dedicada, que não assume função DATA independente após desformação. O teste de gabinete incompleto continua separado. Terceira rodada iniciada; resultados ainda pendentes.
+
+02/01/2027 - Terceira rodada PASS: 42/42 GameTests; :core:verifyRules e JAR passaram; BUILD SUCCESSFUL em 54s. DUAL_PSU_PASS (potência aditiva, fontes independentes, NBT e retirada), INFRA detached physical rack (6144 canais restantes, três drives). Verificadores estáticos de modelos e handoff também passaram na retomada. Cliente real GAB09 iniciado; resultado e inspeção visual pendentes. Não publicar.
+
+02/01/2027 - Primeira execução do cliente: GAB09_CLIENT_PASS, cinco capturas geradas e vistas internamente. A geometria e as tomadas estão visíveis, mas as vistas gerais ficaram pequenas; nova execução com enquadramento aproximado antes de entregar para avaliação. Mudança apenas no cenário de teste (FOV temporário restaurado na saída).
+
+02/01/2027 - Segunda execução cliente: GAB09_CLIENT_PASS, BUILD SUCCESSFUL em 1m36s; cinco capturas novas conferidas internamente. Vistas frente, traseira, topo, base, aberto em docs/aprovacao-visual/gabinetes. Prévia GAB-07 obsoleta removida. Design aguardando decisão do usuário; ATM10 não testado. Aprovada tecnicamente, sem publicação ou commit.

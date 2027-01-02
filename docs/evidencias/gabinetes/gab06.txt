@@ -1,0 +1,20 @@
+GAB-06 - 01/01/2027
+Branch feature/hardware-gabinetes; base f8f5c20.
+Gradle Wrapper Java 21, Minecraft 1.21.1 / NeoForge 21.1.269.
+Comando: gradlew.bat --offline :core:verifyRules jar runGameTestServer -PmodVersion=0.1.0-dev.30-preview
+Primeira rodada: 38 testes aprovados; o novo teste falhou na última asserção porque retirar a peça esquerda da terceira fileira deixou um 2x2 completo. Corrigida a cena para retirar uma peça obrigatória da segunda fileira; não alterada a formação.
+Segunda rodada:
+CONFIG_HARDWARE_PASS mixed tiers, repeated CPU, NIC limit, NBT, removal and formation
+All 39 required tests passed :)
+BUILD SUCCESSFUL
+Core verifyRules: PASS (PG25, LINK, DATA, rotas, discos, provedores, replay e concorrência).
+python tools/verify_models.py 0.1.0-dev.30-preview:
+PASS 12 PG25 mixer parts + standalone casing; all models confined to block cells
+PASS 288 cable parts, geometry, widths and texture references
+PASS 292 V tower and dual duct cell models
+PASS 273 native OBJ sections with real polygons and original material library
+PASS 64 paired duct masks and physical rear socket orientations for 3 shelf types
+PASS 256 configurable shelf front states (orientation, frame and hardware)
+python tools/verify_handoff.py: PASS 0.1.0-dev.29-alpha 10 Markdown files, local links, six priorities, 2 releases.
+Teste novo: CPU 2+3+6, RAM 2+4, GPU 2+2, NIC 2 => 128 canais, 1536 etapas, 5 vias e 436 FE/t nominais; NBT da expansão, bloqueio da porta, substituição ocupada, retirada durante pedido e perda da formação.
+Limites: não executado cliente real nesta subetapa, benchmark ou ATM10 completo. Modelo frontal e controlador ainda intermediários; sem aprovação visual nova, sem publicação de JAR.

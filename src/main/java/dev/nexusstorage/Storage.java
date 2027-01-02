@@ -244,7 +244,7 @@ final class Storage extends SavedData {
     }
 
     Disk insert(Device drive,int slot,ItemStack item){
-        if(locked || Nexus.tier(item)<0 || !drive.bays[slot].isEmpty())return null;
+        if(locked || !drive.drive() || Nexus.tier(item)<0 || !drive.bays[slot].isEmpty())return null;
         UUID key=id(item);
         if(key==null){
             if(item.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().contains(ID))return null;

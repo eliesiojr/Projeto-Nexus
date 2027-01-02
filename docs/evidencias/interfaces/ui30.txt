@@ -1,0 +1,13 @@
+Dev.30-test.1 — interfaces/manual — 02/01/2027
+Código: Guide, GuideScreen, GuideScene, Panel, TerminalMenu/Screen, ThermalMenu/Screen.
+- Manual: etapas PG25 e três tamanhos de torre; exemplo modular 2×2, vidro e portas físicos.
+- Painel: CPU/RAM/GPU, PSU, NIC e recuperação; operação SSD rejeita clique obsoleto após troca física (GameTest drive).
+- Gerador: rota FE independente de DATA; analisador Esc; capacidade externa de reposição PG25 separada da capacidade interna.
+- Visual: não houve redesign dos painéis; layouts existentes preservados.
+- Regressão: :core:verifyRules, jar, runGameTestServer -PmodVersion=0.1.0-dev.30-test.1 — BUILD SUCCESSFUL, 42/42.
+- verify_models.py 0.1.0-dev.30-test.1 — PASS; verify_handoff.py — PASS.
+- JAR: 1754 entradas, CRC íntegro, classes de teste excluídas.
+- Cliente: NEXUS_TERMINAL_TEST=1 + NEXUS_BOOK_TEST=1, GUIDE_3D_PASS, BUILD SUCCESSFUL. 14 exemplos com montagem/rotação, conceito V8 frente/traseira, volta e busca. Inspeção das capturas do rack, misturador, três torres e bandeja. As torres aparecem excessivamente brancas APENAS no render 3D do livro (material OBJ no contexto GUI); a geometria aparece corretamente, mas a fidelidade visual do livro deve ser corrigida. Não confundir com modelos reais já aprovados no mundo. Primeira execução iniciada sem NEXUS_TERMINAL_TEST, encerrada sem validar; segunda execução é a evidência.
+- ATM10 integral: não executado.
+
+Correção pós-prévia: GuideScene.java conserva RGB/alpha por vértice da MTL no contexto GUI. Cliente da revisão 0.1.0-dev.30-p4-wip GUIDE_3D_PASS; inspeção das três torres confirma cores originais. Não alterar a versão test.1 publicada.

@@ -14,6 +14,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 final class Panel extends ChestMenu {
     private final Device host;
     private final ServerPlayer user;
+    private final boolean front,storageView;
     private int first=-1,second=-1,page;
     private UUID dismantling;
     private Storage.Preview preview;
@@ -24,11 +25,15 @@ final class Panel extends ChestMenu {
     private ItemStack teaching=ItemStack.EMPTY;
     private boolean recovery;
     private int batch=1;
-    private final UUID[] ids=new UUID[8];
+    private final ItemStack[] displayedBays=new ItemStack[8];
 
     Panel(int id,Inventory inv,Device host,boolean patternView){
+        this(id,inv,host,patternView,true);
+    }
+    Panel(int id,Inventory inv,Device host,boolean patternView,boolean front){
         super(MenuType.GENERIC_9x6,id,inv,new SimpleContainer(54),6);
         this.host=host;this.patternView=patternView;
+        this.front=front;storageView=front&&host.drive();
         this.user=(ServerPlayer)inv.player;
         render();
     }
@@ -51,7 +56,7 @@ final class Panel extends ChestMenu {
         getContainer().clearContent();
         actions.clear();
         for(int i=0;i<54;i++)actions.add(()->{});
-        if(host.drive()) { drive();return; }
+        if(storageView) { drive();return; }
         if(!patternView){diagnostics();return;}
         var g=Grid.scan(host);
         if(!g.online(host)){say(g.reason(host));return;}
@@ -72,22 +77,25 @@ final class Panel extends ChestMenu {
         } else if(patternView)patterns(g);else stock(g);
     }
     private void drive(){
-        if(first>=0 && (!Objects.equals(ids[first],Storage.id(host.bays[first]))
-                || (second>=0 && !Objects.equals(ids[second],Storage.id(host.bays[second])))))clear();
+        if(first>=0 && (displayedBays[first]!=host.bays[first]
+                || (second>=0 && displayedBays[second]!=host.bays[second])))clear();
         for(int i=0;i<8;i++){
             var disk=data().mounted(host,i);
-            ids[i]=Storage.id(host.bays[i]);
+            displayedBays[i]=host.bays[i];
             String name="Baia "+(i+1);
             if(Reservoir.specialized(host.bays[i])){
                 var s=host.bays[i];
                 var port=new Reservoir.Port(host,i,s.is(Reservoir.ssd(true)),s);
-                show(i,icon(s.copy(),name+" · "+s.getHoverName().getString(),port.contents(),"Shift + clique para ejetar"));
+                show(i,icon(s,name+" · "+s.getHoverName().getString(),port.contents(),
+                    "Reservatório especializado · sem transferência de itens",
+                    "Shift + clique para ejetar"));
                 continue;
             }
             if(disk==null){
                 boolean empty=host.bays[i].isEmpty();
-                show(i,icon((empty?Items.GRAY_STAINED_GLASS_PANE:Items.BARRIER).getDefaultInstance(),name,
-                    empty?"Clique num SSD do inventário para instalar":"Bloqueado. Shift + clique para ejetar"));
+                show(i,icon((empty?Items.GRAY_STAINED_GLASS_PANE:Items.BARRIER).getDefaultInstance(),
+                    name+(empty?" · vazia":" · SSD indisponível"),
+                    empty?"Clique em um SSD no inventário":"Shift + clique para ejetar"));
                 continue;
             }
             String role=i==first?" · ORIGEM":i==second?" · DESTINO":"";
@@ -97,9 +105,13 @@ final class Panel extends ChestMenu {
                 disk.total()+" itens · "+disk.entries.size()+"/"+disk.policy.maxTypes()+" tipos",
                 disk.bytes()+" / "+disk.policy.capacity()+" B","Shift + clique para ejetar"));
         }
-        show(8,icon(Items.BOOK.getDefaultInstance(),"1. Origem   2. Destino   3. Confirmar",
-            "Clique nas baias acima. Os itens que não couberem ficam na origem.",
-            "Clique no SSD no inventário para instalar. Shift + clique na baia para ejetar."));
+        show(8,icon(Items.BOOK.getDefaultInstance(),"Baias de SSD",
+            "Transferir itens: selecione origem e destino nas baias 1 a 8.",
+            "Confira a prévia e confirme. O excedente fica na origem.",
+            "Instalar: clique em um SSD no inventário.",
+            "Ejetar: Shift + clique na baia."));
+        if(host.is("server_rack"))info(49,Items.COMPARATOR,"Diagnóstico do gabinete",
+            "Clique com a mão vazia na traseira do controlador ou de uma fonte.");
         if(preview!=null){
             show(22,icon(Items.PAPER.getDefaultInstance(),"Baia "+(first+1)+" → "+(second+1),
                 "Mover "+preview.moved()+" itens","Restam "+preview.left()+" na origem"));
@@ -116,7 +128,7 @@ final class Panel extends ChestMenu {
         if(first>=0 && second<0){
             var disk=data().mounted(host,first);
             button(30,Items.RED_DYE,"Cancelar",this::clear);
-            button(36,Items.HOPPER,"Prioridade "+host.priority+" · aumentar",()->{host.priority=host.priority==9?-9:host.priority+1;host.setChanged();Grid.invalidate();});
+            button(36,Items.HOPPER,"Prioridade da bandeja · "+host.priority+" · aumentar",()->{host.priority=host.priority==9?-9:host.priority+1;host.setChanged();Grid.invalidate();});
             if(disk!=null)button(38,Items.PAPER,disk.partition==null?"Restringir ao único tipo armazenado":"Remover partição",()->{
                 if(data().mounted(host,first)!=disk)return;
                 if(disk.partition!=null)disk.partition=null;
@@ -142,8 +154,9 @@ final class Panel extends ChestMenu {
     }
     private void bay(int i,boolean shift){
         dismantling=null;
-        if(!Objects.equals(ids[i],Storage.id(host.bays[i]))){clear();return;}
+        if(displayedBays[i]!=host.bays[i]){clear();return;}
         if(shift){
+            if(host.bays[i].isEmpty())return;
             if(user.getInventory().getFreeSlot()<0){say("Libere um espaço no inventário");return;}
             user.getInventory().add(data().eject(host,i));
             clear();return;
@@ -153,7 +166,7 @@ final class Panel extends ChestMenu {
         if(first<0 || second>=0){clear();first=i;return;}
         if(first==i){clear();return;}
         var a=data().mounted(host,first);
-        if(a==null || a==d || !a.id.equals(ids[first])){clear();return;}
+        if(a==null || a==d || displayedBays[first]!=host.bays[first]){clear();return;}
         second=i;
         preview=data().preview(a,d);
     }
@@ -247,9 +260,7 @@ final class Panel extends ChestMenu {
                 String next=d.recipes.getFirst();
                 button(50,Items.RED_DYE,"Cancelar pedido · "+d.recipes.size()+" etapas · "+next,()->{
                     if(Grid.scan(host).online(d) && !d.recipes.isEmpty() && next.equals(d.recipes.getFirst())){
-                        d.recipes.clear();
-                        say(d.furnace==null?"Pedido cancelado. Resultados prontos preservados.":"Confira o material já enviado à fornalha.");
-                        d.resetDispatch();
+                        say(Manufacturing.cancel(d));
                     }
                 });
                 break;
@@ -265,7 +276,7 @@ final class Panel extends ChestMenu {
         var slot=slots.get(index);
         var item=slot.getItem();
         if(item.isEmpty())return;
-        if(host.drive()){
+        if(storageView){
             if(Nexus.tier(item)<0 && !Reservoir.specialized(item))return;
             for(int i=0;i<8;i++)if(host.bays[i].isEmpty()){
                 if(!Reservoir.install(host,i,item) && data().insert(host,i,item)==null)say("Disco ocupado ou sem registro válido");
@@ -283,7 +294,7 @@ final class Panel extends ChestMenu {
             say(n>0?"Guardados "+n+" itens":"Sem espaço ou disco incompatível");
         }
     }
-    private boolean diagnostic(){return !host.drive()&&!patternView;}
+    private boolean diagnostic(){return !storageView&&!patternView;}
     private long nextRefresh;
     @Override public void broadcastChanges(){
         if(diagnostic() && stillValid(user) && host.server().getGameTime()>=nextRefresh){
@@ -299,23 +310,63 @@ final class Panel extends ChestMenu {
         if(host.is("server_rack")){
             var r=ThermalGrid.read(host,false);
             int cooling=ServerRack.cooling(host);
-            info(10,Items.REDSTONE,ServerRack.stateLabel(ServerRack.state(host)),ServerRack.draw(host)+" FE/t",host.power.getEnergyStored()+" FE");
+            boolean formed=Cabinet.formed(host);
+            info(10,Items.REDSTONE,ServerRack.stateLabel(ServerRack.state(host)),
+                "Carga dos componentes: "+ServerRack.draw(host)+" FE/t",
+                "Limite somado das fontes: "+ServerRack.supply(host)+" FE/t",
+                "Energia armazenada: "+host.power.getEnergyStored()+" FE",
+                "Alimente o gabinete pela tomada FE.");
             info(12,Items.BLAZE_POWDER,host.temperature+" °C",r.heat()+" de calor · +"+r.bonus()+"% por proximidade");
             info(14,Items.WATER_BUCKET,"Central · "+r.mb()+" mB","Chiller local · "+ServerRack.localVolume(host)+" mB",r.state(),r.racks()+" racks · demanda "+r.total()+" / "+r.capacity());
             info(16,Items.SNOWBALL,"Cobertura térmica · "+(r.heat()==0?"—":Math.min(100,100L*cooling/r.heat())+"%"),"Refrigeração disponível · "+cooling);
             info(22,Items.COMPARATOR,ServerRack.capacity(host)+" canais",ServerRack.steps(host)+" etapas máximas",ServerRack.lanes(host)+" vias · "+host.recipes.size()+" etapas restantes");
-            for(int i=0;i<5;i++){
-                int k=i;
-                if(host.bays[i].isEmpty())info(29+i,Items.GRAY_STAINED_GLASS_PANE,ServerRack.NAMES[i]+" · vazio");
+            int hardware=ServerRack.hardware(host);
+            if(hardware==0)info(30,Items.GRAY_STAINED_GLASS_PANE,"Bandeja frontal do controlador",
+                host.hasBays()?"SSDs instalados · acesse pela frente":"Instale uma CPU, RAM, GPU ou SSD pela frente");
+            else{
+                var stack=host.module;
+                int slot=28+hardware;
+                show(slot,icon(stack,"Bandeja frontal · "+stack.getHoverName().getString(),
+                    front?"Clique para retirar. Conclua ou cancele os pedidos antes.":"Retire pela frente com Shift e mão vazia."));
+                if(front)actions.set(slot,()->{
+                    if(host.module!=stack||ServerRack.hardwareBusy(host)){say("Bandeja indisponível ou pedido em andamento");return;}
+                    if(user.getInventory().getFreeSlot()<0){say("Libere um espaço no inventário");return;}
+                    host.module=ItemStack.EMPTY;
+                    ServerRack.sync(host);user.getInventory().placeItemBackInInventory(stack);
+                });
+            }
+            for(int i=ServerRack.REAR_START;i<ServerRack.NAMES.length;i++){
+                var stack=ServerRack.component(host,i);
+                String name=ServerRack.NAMES[i],location=switch(i){
+                    case 3->formed?"Traseira do controlador":"Traseira do controlador · terço superior";
+                    case 4->formed?"Traseira da última fileira · lado LINK":"Traseira do controlador · terço central";
+                    default->formed?"Traseira da última fileira · lado FE":"Traseira do controlador · terço inferior";
+                };
+                if(stack.isEmpty())info(29+i,Items.GRAY_STAINED_GLASS_PANE,name+" · vazio",location,"Clique no encaixe com a peça na mão.");
                 else{
-                    show(29+i,icon(host.bays[i],host.bays[i].getHoverName().getString(),"Clique para retirar"));
-                    actions.set(29+i,()->{
-                        if(host.bays[k].isEmpty()||!host.recipes.isEmpty()){say("Bandeja indisponível ou pedido em andamento");return;}
-                        var part=host.bays[k];host.bays[k]=ItemStack.EMPTY;
-                        ServerRack.sync(host);user.getInventory().placeItemBackInInventory(part);
-                    });
+                    int tier=ServerRack.tier(host,i);
+                    String rating=i==ServerRack.REAR_START?ServerRack.PORT[tier]+" canais por porta DATA":ServerRack.SUPPLY[tier]+" FE/t de capacidade";
+                    show(29+i,icon(stack,name+" · "+stack.getHoverName().getString(),rating,location,
+                        "Retire no encaixe com Shift e mão vazia."));
                 }
             }
+            if(front&&!host.recovery.isEmpty())info(40,Items.CHEST,"Peças antigas: "+host.recovery.size(),
+                "Recupere no painel traseiro do gabinete.");
+            else if(!host.recovery.isEmpty()){
+                var part=host.recovery.getFirst();
+                show(40,icon(part,"Recuperar "+part.getHoverName().getString(),"Clique para devolver ao inventário.",
+                    "Peças antigas: "+host.recovery.size()));
+                actions.set(40,()->{
+                    if(host.recovery.isEmpty()||host.recovery.getFirst()!=part)return;
+                    if(user.getInventory().getFreeSlot()<0){say("Libere um espaço no inventário");return;}
+                    host.recovery.removeFirst();host.setChanged();
+                    user.getInventory().placeItemBackInInventory(part);
+                });
+            }
+        }else if(host.modularShelf()&&ServerRack.hardware(host)>0){
+            show(30,icon(host.module,"Bandeja frontal · "+host.module.getHoverName().getString(),
+                "Retire pela frente com Shift e mão vazia.",
+                "Conclua ou cancele os pedidos antes de retirar."));
         }else if(host.thermal!=null){
             var t=host.thermal;
             info(10,Items.REDSTONE,host.power.getEnergyStored()+" FE",t.status);
@@ -378,7 +429,8 @@ final class Panel extends ChestMenu {
         info(49,Items.BOOK,"Como usar",lines.toArray(String[]::new));
     }
     @Override public boolean stillValid(Player p){
-        return !host.isRemoved() && Cabinet.accessible(host) && p==user && host.owner.equals(p.getUUID()) && !p.isSpectator()
+        return !host.isRemoved() && (front?Cabinet.accessible(host)&&storageView==host.drive():host.is("server_rack"))
+            && p==user && host.owner.equals(p.getUUID()) && !p.isSpectator()
             && p.level()==host.getLevel() && p.distanceToSqr(host.getBlockPos().getCenter())<=64;
     }
     @Override public ItemStack quickMoveStack(Player p,int index){return ItemStack.EMPTY;}
@@ -390,11 +442,11 @@ final class Panel extends ChestMenu {
             return;
         }
         // Bay operations only need the local drive, even when the network is offline.
-        var g=host.drive()?null:Grid.scan(host);
+        var g=storageView?null:Grid.scan(host);
         if(g!=null && !g.online(host)){say(g.reason(host));user.closeContainer();return;}
         if(slot>=54){if(!recovery)inventoryClick(slot,g,button);}
-        else if(host.drive() && slot<8)bay(slot,type==ClickType.QUICK_MOVE);
-        else if(!host.drive() && !patternView && !recovery && slot<45)take(g,page*45+slot,button);
+        else if(storageView && slot<8)bay(slot,type==ClickType.QUICK_MOVE);
+        else if(!storageView && !patternView && !recovery && slot<45)take(g,page*45+slot,button);
         else actions.get(slot).run();
         if(user.containerMenu==this){render();sendAllDataToRemote();}
     }

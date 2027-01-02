@@ -133,7 +133,7 @@ final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
         }
         if(loop){
             text(g,"Radiador",115,72,muted);text(g,"Compressor",213,72,muted);
-            text(g,"Circuito sem conexão",150,120,muted);
+            text(g,"Circuito legado desativado",150,120,muted);
         }else{
             frame(g,11,112,278,21,edge,well);
             for(int i=0;i<5;i++){
@@ -147,7 +147,10 @@ final class ThermalScreen extends AbstractContainerScreen<ThermalMenu> {
                 g.fill(12,109,12+69*menu.get(22),111,mint);
         }
         g.drawString(font,"Inventário",13,143,muted,false);
-        if(type==5)text(g,"Reposição "+menu.get(7)+" mB",126,143,muted);
+        if(type==5){
+            text(g,"Reposição "+menu.get(7)+" mB",126,143,muted);
+            if(x>=76&&x<177&&y>=143&&y<152)tip="Reposição PG25 • "+menu.get(7)+" / "+menu.get(23)+" mB";
+        }
         for(var slot:menu.slots)frame(g,slot.x-1,slot.y-1,18,18,edge,well);
         if(!loop){
             text(g,type==5?"Circulação":"Produção",236,143,muted);graph(g);

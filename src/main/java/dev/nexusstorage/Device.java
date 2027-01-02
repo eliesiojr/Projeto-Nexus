@@ -33,6 +33,8 @@ final class Device extends BlockEntity {
     UUID owner=new UUID(0,0);
     UUID identity=UUID.randomUUID();
     final ItemStack[] bays=new ItemStack[8];
+    final ItemStack[] rear;
+    final List<ItemStack> recovery;
     ItemStack module=ItemStack.EMPTY;
     final ItemStack[] filters;
     final ItemStack[] upgrades;
@@ -59,7 +61,7 @@ final class Device extends BlockEntity {
     int visibleBays;
     long thermalTick=Long.MIN_VALUE;
     ThermalGrid.Reading thermalReading;
-    private boolean cabinetDrive(){return "drive".equals(kind)||"storage_shelf".equals(kind)||"storage_rack".equals(kind);}
+    private boolean cabinetDrive(){return modularFront()||is("storage_rack");}
     private int bayMask(){
         int mask=0;
         for(int i=0;i<bays.length;i++)if(!bays[i].isEmpty())mask|=1<<i;
@@ -130,7 +132,9 @@ final class Device extends BlockEntity {
         kind=((DeviceBlock)s.getBlock()).kind;power=power(Pg25Tower.energyCapacity(kind));thermal=ThermalProcess.create(this);
         filters=new ItemStack[ResourceBus.isBus(this)?81:0];kinds=new int[filters.length];
         upgrades=new ItemStack[ResourceBus.isBus(this)||is("external")||is("provider")?7:0];Arrays.fill(upgrades,ItemStack.EMPTY);
-        Arrays.fill(bays,ItemStack.EMPTY);Arrays.fill(filters,ItemStack.EMPTY);
+        rear=new ItemStack[is("server_rack")?ServerRack.NAMES.length-ServerRack.REAR_START:0];
+        recovery=rear.length>0?new ArrayList<>():List.of();
+        Arrays.fill(bays,ItemStack.EMPTY);Arrays.fill(rear,ItemStack.EMPTY);Arrays.fill(filters,ItemStack.EMPTY);
     }
     int cards(String name){
         int n=0;
@@ -158,9 +162,13 @@ final class Device extends BlockEntity {
     ServerLevel server(){return (ServerLevel)Objects.requireNonNull(level);}
     int temperature=25;
     boolean running,tripped;
-    boolean drive(){return is("drive") || is("storage_rack") || is("storage_shelf");}
-    boolean compute(){return is("server_rack") || is("mini_rack") || is("compute_shelf");}
-    boolean readyForCraft(){return is("server_rack")?running:is("compute_shelf") || is("mini_rack") && !module.isEmpty();}
+    boolean modularShelf(){return is("drive")||is("storage_shelf")||is("compute_shelf");}
+    boolean modularFront(){return is("server_rack")||modularShelf();}
+    boolean hasBays(){return bayMask()!=0;}
+    boolean legacyOrder(){return is("compute_shelf")&&!recipes.isEmpty();}
+    boolean drive(){return cabinetDrive()&&ServerRack.hardware(this)==0&&!legacyOrder();}
+    boolean compute(){return is("server_rack") || is("mini_rack") || legacyOrder();}
+    boolean readyForCraft(){return is("server_rack")?running:legacyOrder()&&!hasBays()&&!Reservoir.installed(this) || is("mini_rack") && !module.isEmpty();}
     boolean faceProvider(){return is("provider")&&getBlockState().getBlock() instanceof ScreenPlate;}
     boolean portAllows(Direction side,Device next){
         if(!faceProvider())return true;
@@ -174,7 +182,6 @@ final class Device extends BlockEntity {
         if(cable()>0)return 0;
         return switch(kind){
             case "circuit_press","controller","generator","server_rack","data_switch","link_hub","heat_sink","pump","chiller","radiator","coolant_pipe","demineralizer","cooling_plant","mixing_tower","tower_casing","pg_mixer",Pg25Mixer.ID,Pg25Mixer.CASING,Pg25Mixer.WATER,Pg25Mixer.CONCENTRATE,Pg25Mixer.OUTPUT,Pg25Mixer.ENERGY,Pg25Tower.SMALL,Pg25Tower.MEDIUM,Pg25Tower.LARGE,Pg25Tower.CASING,Pg25Tower.MAKEUP,Pg25Tower.ENERGY,Pg25Tower.DUAL,Pg25Tower.PIPE -> 0;
-            case "compute_shelf" -> 2;
             case "mini_rack" -> module.isEmpty()?0:2;
             default -> 1;
         };
@@ -260,6 +267,19 @@ final class Device extends BlockEntity {
                 }
             }
         }
+        if(modularFront()&&side==getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getOpposite()){
+            var root=Cabinet.head(this);
+            int slot=Cabinet.psuSlot(Cabinet.netPort(this));
+            if(is("server_rack")||slot>0){
+                if(held.isEmpty()&&!player.isShiftKeyDown())
+                    player.openMenu(new SimpleMenuProvider((id,inv,p)->new Panel(id,inv,root,false,false),root.getBlockState().getBlock().getName()));
+                else{
+                    if(this==root&&!Cabinet.formed(root))slot=height>=2.0/3?0:height>=1.0/3?1:2;
+                    ServerRack.interactRear(root,player,held,slot);
+                }
+                return;
+            }
+        }
         if(Cabinet.root(this)||Cabinet.shelf(this)){
             if(side!=getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)){
                 tell(player,"Acesse pela frente do gabinete");return;
@@ -275,8 +295,9 @@ final class Device extends BlockEntity {
             player.openMenu(new SimpleMenuProvider((id,inv,p)->new Panel(id,inv,this,false),getBlockState().getBlock().getName()));
             return;
         }
-        if(is("compute_shelf"))return;
-        if(is("server_rack")){ServerRack.interact(this,player,held,height);return;}
+        if(modularFront() && (ServerRack.hardware(this)>0 || !held.isEmpty()&&ServerRack.index(Guide.key(held.getItem()))>=0)){
+            ServerRack.interactShelf(this,player,held);return;
+        }
         if(is("provider")){
             if(held.is(Guide.item("capacity_card"))||held.is(Guide.item("acceleration_card"))){
                 for(int i=0;i<4;i++)if(upgrades[i].isEmpty()){card(i,held,player);break;}
@@ -304,12 +325,12 @@ final class Device extends BlockEntity {
         }
         if(cable()>0 && EnergyRoute.rate(held)>0){
             if(!module.isEmpty()){tell(player,"Retire o cartão com Shift e mão vazia");return;}
-            module=held.split(1);setChanged();server().invalidateCapabilities(worldPosition);
+            module=held.split(1);setChanged();Grid.invalidate();server().invalidateCapabilities(worldPosition);
             tell(player,"Energia · "+EnergyRoute.rate(module)+" FE/t");return;
         }
         if(cable()>0 && held.isEmpty() && player.isShiftKeyDown() && !module.isEmpty()){
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,module);
-            module=ItemStack.EMPTY;setChanged();server().invalidateCapabilities(worldPosition);return;
+            module=ItemStack.EMPTY;setChanged();Grid.invalidate();server().invalidateCapabilities(worldPosition);return;
         }
         if(cable()>0 && held.getItem() instanceof DyeItem dye){
             int color=dye.getDyeColor().getTextureDiffuseColor() | 0xff000000;
@@ -462,7 +483,14 @@ final class Device extends BlockEntity {
         tag.putInt("energy",power.getEnergyStored());
         tag.putInt("face",face.get3DDataValue());
         for(int i=0;i<8;i++) if(!bays[i].isEmpty())tag.put("bay"+i,bays[i].save(reg));
+        if(rear.length>0)tag.putBoolean("rearHardware",true);
+        for(int i=0;i<rear.length;i++)if(!rear[i].isEmpty())tag.put("rear"+i,rear[i].save(reg));
         if(!module.isEmpty())tag.put("module",module.save(reg));
+        if(!recovery.isEmpty()){
+            var pending=new ListTag();
+            for(var stack:recovery)pending.add(stack.save(reg));
+            tag.put("hardwareRecovery",pending);
+        }
         for(int i=0;i<upgrades.length;i++)if(!upgrades[i].isEmpty())tag.put("upgrade"+i,upgrades[i].save(reg));
         for(int k=0;k<capacity();k++)if(!filters[k].isEmpty()){
             String suffix=k==0?"":""+k;
@@ -496,15 +524,43 @@ final class Device extends BlockEntity {
         power.deserializeNBT(reg,IntTag.valueOf(Math.clamp(tag.getInt("energy"),0,power.getMaxEnergyStored())));
         face=Direction.from3DDataValue(tag.getInt("face"));
         for(int i=0;i<8;i++)bays[i]=ItemStack.parseOptional(reg,tag.getCompound("bay"+i));
-        if(cabinetDrive())visibleBays=bayMask();
+        for(int i=0;i<rear.length;i++){
+            rear[i]=ItemStack.parseOptional(reg,tag.getCompound("rear"+i));
+            int legacy=i+ServerRack.REAR_START;
+            var stack=bays[legacy];
+            if(!tag.getBoolean("rearHardware")&&rear[i].isEmpty()&&!stack.isEmpty()
+                &&ServerRack.index(Guide.key(stack.getItem()))==ServerRack.componentType(legacy)){
+                rear[i]=bays[legacy];
+                bays[legacy]=ItemStack.EMPTY;
+            }
+        }
         module=ItemStack.parseOptional(reg,tag.getCompound("module"));
+        if(is("server_rack")){
+            recovery.clear();
+            for(var saved:tag.getList("hardwareRecovery",Tag.TAG_COMPOUND))
+                ItemStack.parse(reg,saved).ifPresent(recovery::add);
+            // Keep SSDs in their original slots. Only the former dedicated bays are migrated.
+            for(int i=0;i<ServerRack.REAR_START;i++){
+                var stack=bays[i];
+                if(stack.isEmpty()||ServerRack.index(Guide.key(stack.getItem()))!=i)continue;
+                recovery.add(stack);
+                bays[i]=ItemStack.EMPTY;
+            }
+            if(module.isEmpty()&&!hasBays()&&!recovery.isEmpty()&&!tag.contains("hardwareRecovery")){
+                module=recovery.getFirst().split(1);
+                if(recovery.getFirst().isEmpty())recovery.removeFirst();
+            }
+        }
+        if(cabinetDrive())visibleBays=bayMask();
         for(int i=0;i<upgrades.length;i++)upgrades[i]=ItemStack.parseOptional(reg,tag.getCompound("upgrade"+i));
         for(int k=0;k<capacity();k++){
             String suffix=k==0?"":""+k;
             filters[k]=ItemStack.parseOptional(reg,tag.getCompound("filter"+suffix));
             kinds[k]=Math.clamp(tag.getInt("filterKind"+suffix),0,2);
         }
-        totalSteps=Math.clamp(tag.getInt("totalSteps"),0,1536);blocking=tag.getBoolean("blocking");paused=tag.getBoolean("paused");notifyDone=tag.getBoolean("notifyDone");
+        // Shelves may not be loaded yet. Bound the saved total by six tier-6 RAM positions.
+        totalSteps=Math.clamp(tag.getInt("totalSteps"),0,is("server_rack")?6*6*256:256);
+        blocking=tag.getBoolean("blocking");paused=tag.getBoolean("paused");notifyDone=tag.getBoolean("notifyDone");
         recipes.clear();
         tag.getList("recipes",Tag.TAG_STRING).forEach(t->recipes.add(t.getAsString()));
     }

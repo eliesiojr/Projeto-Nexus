@@ -1,0 +1,9 @@
+GAB-04 | 01/01/2027 | Minecraft 1.21.1 | NeoForge 21.1.269 | Java 21
+Base: develop 5924595, PR #10, árvore 4ead158d (idêntica à revisão local aprovada).
+Comando: gradlew.bat --offline :core:verifyRules jar runGameTestServer -PmodVersion=0.1.0-dev.30-preview
+PASS: DUAL_PSU_PASS additive capacity, independent sources, NBT and removal.
+Caso: consumo 68 FE/t; uma fonte 48 FE/t insuficiente, duas somam 96 e ativam rack; as duas persistem no NBT; retirada pelo painel desliga; fonte 2 de 96 FE/t funciona sozinha.
+PASS: 38 GameTests obrigatórios e regras core; BUILD SUCCESSFUL.
+PASS: verify_models.py 0.1.0-dev.30-preview (292 modelos V/duto, 273 seções OBJ, 64 máscaras, 4 orientações, 288 peças de cabos).
+PASS: verify_handoff.py; sem alterações na main.
+Limites: subpasso funcional de potência; acesso/indicador frontal legado temporário, layout definitivo e modificação das portas não implementados. Cliente visual não executado nesta rodada, sem alterações nos modelos. Compatibilidade ATM10 ainda pendente.

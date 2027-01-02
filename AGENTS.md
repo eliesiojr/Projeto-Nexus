@@ -31,3 +31,9 @@ Não concorde automaticamente com propostas. Confira-as contra o código, os req
 ## Aprovação visual
 
 Use `docs/aprovacao-visual/` para capturas e prévias que aguardam aprovação, separadas por etapa. Após a decisão, registre a aprovação e os testes na documentação permanente e apague as prévias/revisões obsoletas. Mantenha apenas o README da pasta sob Git; não publique imagens temporárias. Não remova código, recursos do mod ou relatórios de validação ao limpar a pasta.
+
+## Limite de contexto e retomada segura
+
+Antes de se aproximar do limite de contexto/tokens ou de uma interrupção previsível, encerre a etapa em um ponto seguro. Não inicie uma nova alteração que não possa concluir ou registrar. Priorize concluir o teste em curso e, se possível, deixar a etapa validada. Quando isso não for possível, preserve o trabalho em andamento separado da última base validada, nunca publique nem integre à develop/main como concluído, e não reverta alterações do usuário.
+
+Atualize RETOMADA.md antes de encerrar com branch e SHA, última base validada, arquivos/módulos modificados, decisões confirmadas, testes executados com resultados reais, falhas/limitações, comandos reproduzíveis, próxima ação exata e aprovações pendentes. Atualize também o registro de rastreabilidade e os documentos afetados. Registre a situação do Git: quando permitido, faça commit local na feature somente da etapa validada; se o Git estiver bloqueado, preserve os arquivos no disco e informe que não houve commit/push. Se necessário, gere checkpoint local de código e documentação sem dependências, caches, mundos, credenciais ou artefatos temporários; verifique a integridade. A próxima IA deve conseguir retomar pelo diretório Nexus sem depender do histórico do chat. Não invente um saldo de tokens quando ele não estiver disponível: use sinais de limite de contexto, interrupção e tamanho restante do trabalho.

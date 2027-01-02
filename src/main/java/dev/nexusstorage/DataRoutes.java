@@ -33,7 +33,7 @@ final class DataRoutes {
             var next=ns.get(0)==prev?ns.get(1):ns.get(0);
             prev=cur;cur=next;
         }
-        if(!cur.is("server_rack") || ServerRack.neighbor(cur,Direction.UP)!=prev || !linked.add(cur))return false;
+        if(!cur.is("server_rack") || Cabinet.linkNeighbor(cur)!=prev || !linked.add(cur))return false;
         return registry.connect(new ClusterLinks.Endpoint(hub.identity,ClusterLinks.Socket.CENTRAL_LINK,dir.get2DDataValue()+1),
             new ClusterLinks.Endpoint(cur.identity,ClusterLinks.Socket.SERVER_LINK,1),path)==ClusterLinks.Result.CONNECTED;
     }
@@ -52,8 +52,8 @@ final class DataRoutes {
                 g.active.add(hub);g.active.addAll(backbone);
             }else if(servers.size()!=1){fail("Use uma central LINK");return;}
             for(var s:servers){
-                var top=ServerRack.neighbor(s,Direction.UP);
-                if(top!=null && g.links.get(s).contains(top) && !backbone.contains(top)){fail("LINK superior incompleto");return;}
+                var top=Cabinet.linkNeighbor(s);
+                if(top!=null && g.links.get(s).contains(top) && !backbone.contains(top)){fail("LINK incompleto");return;}
                 if(s.running && Cabinet.formed(s) && ServerRack.capacity(s)>0)budgets.put(s,ServerRack.capacity(s));
             }
             if(budgets.isEmpty()){fail("Servidor sem hardware, energia ou refrigeração");return;}
@@ -75,7 +75,10 @@ final class DataRoutes {
             boolean sw=d.is("data_switch");
             if(sw){
                 var input=d.getBlockState().getValue(HORIZONTAL_FACING).getOpposite();
-                if(step.switched || ServerRack.neighbor(d,input)!=(step.parent==null?step.line.server:step.parent.node))continue;
+                var upstream=ServerRack.neighbor(d,input);
+                if(upstream!=null&&step.parent==null&&step.line.server.is("server_rack"))
+                    upstream=Cabinet.networkHead(upstream,input.getOpposite());
+                if(step.switched || upstream!=(step.parent==null?step.line.server:step.parent.node))continue;
             }
             if(d.cable()>0 || sw){
                 if(!visited.add(d))continue;
