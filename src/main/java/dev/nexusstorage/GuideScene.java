@@ -8,7 +8,11 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.*;
 import dev.nexusstorage.core.DiskPolicy;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.util.RandomSource;
+import net.neoforged.neoforge.client.RenderTypeHelper;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.minecraft.core.Direction;
 
 /** Local, non-interactive models. No world edits or block entities. */
@@ -160,6 +164,23 @@ final class GuideScene {
         var vanilla=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id));
         return (vanilla==Items.AIR?Guide.item(id):vanilla).getDefaultInstance();
     }
+    private static final Direction[] MODEL_FACES=Arrays.copyOf(Direction.values(),Direction.values().length+1);
+    private static final float[] FULL_BRIGHTNESS={1,1,1,1};
+    private static final int[] FULL_LIGHT={LightTexture.FULL_BRIGHT,LightTexture.FULL_BRIGHT,LightTexture.FULL_BRIGHT,LightTexture.FULL_BRIGHT};
+
+    private static void drawTowerModel(Minecraft mc,GuiGraphics g,BlockState state){
+        // OBJ materials store their diffuse color in the baked vertices; renderSingleBlock discards it.
+        var model=mc.getBlockRenderer().getBlockModel(state);
+        var random=RandomSource.create(42);
+        for(var layer:model.getRenderTypes(state,random,ModelData.EMPTY)){
+            var buffer=g.bufferSource().getBuffer(RenderTypeHelper.getEntityRenderType(layer,false));
+            for(var face:MODEL_FACES){
+                random.setSeed(42);
+                for(var quad:model.getQuads(state,face,random,ModelData.EMPTY,layer))
+                    buffer.putBulkData(g.pose().last(),quad,FULL_BRIGHTNESS,1,1,1,1,FULL_LIGHT,OverlayTexture.NO_OVERLAY,true);
+            }
+        }
+    }
     void draw(GuiGraphics g,int cx,int cy,int stage,float angle,float progress){
         var mc=Minecraft.getInstance();
         var pose=g.pose();
@@ -205,7 +226,8 @@ final class GuideScene {
             }
             pose.pushPose();
             pose.translate(p.x-.5f-midX,p.y-.5f-midY+(p.stage==stage?.35f*Math.max(0,1-progress*6):0),p.z-.5f);
-            mc.getBlockRenderer().renderSingleBlock(state,pose,g.bufferSource(),LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+            if(Pg25Tower.isTower(p.id)||p.id.equals(Pg25Tower.CASING)&&stage>=2)drawTowerModel(mc,g,state);
+            else mc.getBlockRenderer().renderSingleBlock(state,pose,g.bufferSource(),LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
         g.flush();
