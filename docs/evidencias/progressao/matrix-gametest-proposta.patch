@@ -1,0 +1,69 @@
+--- a/src/main/java/dev/nexusstorage/NexusTests.java
++++ b/src/main/java/dev/nexusstorage/NexusTests.java
+@@ -467,6 +467,66 @@
+         for(int i=0;i<512;i++)matrix.randomTick(matrix.defaultBlockState(),l,pos,rng);
+         for(var side:Direction.values())h.assertTrue(l.getBlockState(pos.relative(side)).getBlock().asItem()==Guide.item("resonant_crystal"),"regrowth");
+         h.assertTrue(l.getBlockState(pos).getDestroySpeed(l,pos)<0,"matrix protected");
++        h.succeed();
++    }
++    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
++    public static void resonantMatrixGeneration(GameTestHelper h){
++        var l=h.getLevel();
++        var p=h.absolutePos(new BlockPos(3,2,3)).above(18);
++        var registry=l.registryAccess();
++        var id=net.minecraft.resources.ResourceLocation.parse("nexus:matrix");
++        var placed=registry.registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE).get(id);
++        var configured=registry.registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE).get(id);
++        h.assertTrue(placed!=null&&configured!=null&&placed.feature().value()==configured,"matrix feature registered");
++        var biomes=registry.registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
++        h.assertTrue(biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.END_HIGHLANDS).getGenerationSettings().hasFeature(placed)
++            &&biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.END_MIDLANDS).getGenerationSettings().hasFeature(placed)
++            &&!biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.THE_END).getGenerationSettings().hasFeature(placed)
++            &&!biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS).getGenerationSettings().hasFeature(placed),"matrix natural End biome injection");
++        var modifiers=placed.placement().stream().map(m->m.type()).toList();
++        h.assertTrue(modifiers.equals(java.util.List.of(net.minecraft.world.level.levelgen.placement.PlacementModifierType.RARITY_FILTER,
++            net.minecraft.world.level.levelgen.placement.PlacementModifierType.IN_SQUARE,
++            net.minecraft.world.level.levelgen.placement.PlacementModifierType.HEIGHT_RANGE,
++            net.minecraft.world.level.levelgen.placement.PlacementModifierType.BIOME_FILTER)),"matrix placement modifiers");
++        var matrix=(Progression.Matrix)net.minecraft.world.level.block.Block.byItem(Guide.item("resonant_matrix"));
++        var endStone=net.minecraft.world.level.block.Blocks.END_STONE.defaultBlockState();
++        h.assertTrue(configured.config() instanceof net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration,"matrix ore config");
++        var ore=(net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration)configured.config();
++        var rng=net.minecraft.util.RandomSource.create(12);
++        h.assertTrue(ore.size==3&&ore.targetStates.size()==1&&ore.targetStates.getFirst().state.is(matrix)
++            &&ore.targetStates.getFirst().target.test(endStone,rng)
++            &&!ore.targetStates.getFirst().target.test(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),rng),"matrix End stone target");
++        // Run the registered feature against a controlled, loaded patch of End stone.
++        for(var pos:BlockPos.betweenClosed(p.offset(-2,-4,-2),p.offset(2,1,2)))l.setBlockAndUpdate(pos,endStone);
++        boolean generated=false;
++        for(int seed=0;seed<64&&!generated;seed++)
++            generated=configured.place(l,l.getChunkSource().getGenerator(),net.minecraft.util.RandomSource.create(seed),p);
++        h.assertTrue(generated,"matrix ore generation on controlled End stone");
++        BlockPos found=null;
++        for(var pos:BlockPos.betweenClosed(p.offset(-2,-4,-2),p.offset(2,1,2)))
++            if(l.getBlockState(pos).is(matrix)){found=pos.immutable();break;}
++        h.assertTrue(found!=null,"registered feature actually placed matrix");
++        var player=new net.neoforged.neoforge.common.util.FakePlayer(l,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"MatrixTest"));
++        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
++        player.setPos(found.getX()+0.5,found.getY()+2,found.getZ()+0.5);
++        player.setItemInHand(InteractionHand.MAIN_HAND,Items.DIAMOND_PICKAXE.getDefaultInstance());
++        h.assertTrue(l.getBlockState(found).getDestroyProgress(player,l,found)==0,"matrix cannot be ordinarily mined");
++        var crystal=net.minecraft.world.level.block.Block.byItem(Guide.item("resonant_crystal"));
++        var crystalPos=found.above();
++        l.setBlockAndUpdate(crystalPos,crystal.defaultBlockState());
++        h.assertTrue(player.gameMode.destroyBlock(crystalPos)&&l.isEmptyBlock(crystalPos),"survival crystal mining");
++        var drops=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(crystalPos).inflate(1));
++        h.assertTrue(drops.stream().filter(e->e.getItem().is(Guide.item("resonant_shard"))).mapToInt(e->e.getItem().getCount()).sum()==1,"one shard from real crystal loot");
++        drops.forEach(e->e.discard());
++        var extractor=Guide.item("matrix_extractor").getDefaultInstance();
++        var hit=new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(found),Direction.UP,found,false);
++        player.setItemInHand(InteractionHand.MAIN_HAND,extractor);
++        player.getAbilities().mayBuild=false;
++        matrix.useItemOn(extractor,l.getBlockState(found),l,found,player,InteractionHand.MAIN_HAND,hit);
++        h.assertTrue(l.getBlockState(found).is(matrix)&&extractor.getDamageValue()==0,"matrix protected from forbidden extraction");
++        player.getAbilities().mayBuild=true;
++        matrix.useItemOn(extractor,l.getBlockState(found),l,found,player,InteractionHand.MAIN_HAND,hit);
++        h.assertTrue(l.isEmptyBlock(found)&&extractor.getDamageValue()==1&&player.getInventory().countItem(matrix.asItem())==1,"matrix extraction and durability");
+         h.succeed();
+     }
+     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")

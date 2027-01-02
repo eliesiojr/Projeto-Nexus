@@ -26,7 +26,7 @@ class DeviceBlock extends Block implements EntityBlock {
         }
     }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l,BlockState state,BlockEntityType<T> type){
-        if(l.isClientSide || (!kind.equals("controller") && !kind.equals("server_rack") && !ThermalProcess.processor(kind) && !kind.equals("generator"))) return null;
+        if(l.isClientSide || (!kind.equals("controller") && !kind.equals("server_rack") && !ThermalProcess.processor(kind) && !kind.equals("generator") && !kind.equals("level_emitter"))) return null;
         return (world,pos,s,be)->{ if(be instanceof Device d) d.tick(); };
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack item,BlockState s,Level l,BlockPos p,

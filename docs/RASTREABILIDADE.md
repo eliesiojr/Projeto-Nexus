@@ -1,5 +1,17 @@
 # Nexus • Decisões e histórico até Dev.29
 
+## P4-02 — Compartimentos e sub-redes (02/01/2027)
+
+**Correção:** invalidar portas de SSD especializado quando Drive removido. **Validação:** 48/48 GameTests, duas baias água/lava independentes; guardas de sub-redes para dono, sinal, variante e offline; reconexão sem duplicação. **Evidência:** [subnet-reservoir](evidencias/p4/subnet-reservoir.md). **Pendente:** perfis de segurança, seleção de gestão, integração externa/FTB Teams. Não prometer túnel P2P remoto ou tanque genérico por índice. **Próxima etapa:** decidir gestão de perfis; depois P5 com [auditoria](evidencias/progressao/auditoria-p5.md).
+
+## P4-01 — Prioridades e emissor (02/01/2027)
+
+**Falhas:** prioridade de Drive era preterida por entrada existente inferior; emissor ficava alto ao perder controlador. **Correções:** partição por componentes, prioridade transitória preservada em forks, empate por variante existente, ticker de fail-safe. **Teste:** 46/46 GameTests, incluindo persistência, simulação sem débito e emissor desligado após remoção. **Evidência:** [ssd-emissor](evidencias/p4/ssd-emissor.md). **Estado:** P4 parcial; revisão não publicada, continuar lacunas. Correção isolada de cor OBJ no livro comprovada por GUIDE_3D_PASS e três capturas, em ui30.txt.
+
+## BAL-01 — Medição autocraft (02/01/2027)
+
+**Motivo:** evitar balanceamento arbitrário antes dos limites reais. **Resultado:** 44/44 GameTests e core, RAM I 256/257, RAM II 257; GPU VI com CPU VI+I, até sete vias em dois provedores, energia e estoque conservados. **Decisão técnica:** manter os valores enquanto se avalia a economia P5/ATM10; não prometer paridade irrestrita. **Evidência:** [autocraft](evidencias/balanceamento/autocraft.md). **Próxima etapa:** P4.
+
 ## UI-30 — Interfaces e manual da prévia (02/01/2027)
 
 **Regra:** preservar layout aprovado dos gabinetes; atualizar informação funcional e manual para física real. **Implementação:** diagnóstico de hardware e SSD, rota FE independente de DATA, tanques PG25 e navegação do livro. **Teste:** 42/42 GameTests, core, modelos, handoff, JAR íntegro e GUIDE_3D_PASS. **Limitação:** exemplo da torre no livro renderiza material branco, sem alteração do modelo real; corrigir em próxima revisão. **Evidência:** [ui30.txt](evidencias/interfaces/ui30.txt). **Entrega:** prévia 0.1.0-dev.30-test.1, não substituir Dev.29; instruções em [TESTE_DEV30.md](TESTE_DEV30.md). **Próxima etapa:** balanceamento, medir limites antes de alterar parâmetros.

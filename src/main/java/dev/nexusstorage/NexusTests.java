@@ -289,6 +289,61 @@ public final class NexusTests {
         h.succeed();
     }
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void subnetGuards(GameTestHelper h){
+        var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(13);
+        var a=place(l,p,"controller");var b=place(l,p.north(3),"controller");
+        a.activeUntil=b.activeUntil=l.getGameTime()+100;
+        var send=place(l,p.north(),"stock_interface");var receive=place(l,p.north(2),"stock_interface",Direction.SOUTH);
+        var first=place(l,p.east(),"drive");var second=place(l,p.north(3).east(),"drive");
+        var src=Storage.get(l).insert(first,0,Nexus.DISKS.getFirst().get().getDefaultInstance());
+        var dst=Storage.get(l).insert(second,0,Nexus.DISKS.getFirst().get().getDefaultInstance());
+        send.sample=Items.EMERALD.getDefaultInstance();
+        send.sample.set(DataComponents.CUSTOM_NAME,Component.literal("Rede A"));
+        receive.sample=send.sample.copy();send.threshold=16;receive.threshold=4;
+        src.put(Storage.encode(send.sample.copyWithCount(20),l));
+        receive.owner=UUID.randomUUID();Grid.invalidate();
+        h.assertTrue(!Automation.bridge(Grid.scan(a),send,receive)&&src.total()==20&&dst.total()==0,"different owner blocks bridge");
+        receive.owner=send.owner;Grid.invalidate();
+        receive.sample.set(DataComponents.CUSTOM_NAME,Component.literal("Rede B"));
+        h.assertTrue(!Automation.bridge(Grid.scan(a),send,receive)&&src.total()==20&&dst.total()==0,"different components block bridge");
+        receive.sample=send.sample.copy();receive.requireSignal=true;
+        h.assertTrue(!l.hasNeighborSignal(receive.getBlockPos())&&!Automation.bridge(Grid.scan(a),send,receive)
+            &&src.total()==20&&dst.total()==0,"receiver redstone gate");
+        receive.requireSignal=false;send.requireSignal=true;
+        Grid.scan(a).automate();
+        h.assertTrue(!l.hasNeighborSignal(send.getBlockPos())&&src.total()==20&&dst.total()==0,"sender redstone gate");
+        send.requireSignal=false;b.activeUntil=l.getGameTime()-1;
+        h.assertTrue(!Automation.bridge(Grid.scan(a),send,receive)&&src.total()==20&&dst.total()==0,"offline receiver");
+        b.activeUntil=l.getGameTime()+100;
+        h.assertTrue(Automation.bridge(Grid.scan(a),send,receive)&&src.total()==4&&dst.total()==16
+            &&dst.find(send.sample).count==16,"reconnect conserves exact variant");
+        h.succeed();
+    }
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void reservoirCompartments(GameTestHelper h){
+        var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(13);
+        var c=place(l,p,"controller");c.activeUntil=l.getGameTime()+100;
+        var drive=place(l,p.east(),"drive");
+        h.assertTrue(Reservoir.install(drive,0,Reservoir.ssd(false).getDefaultInstance())
+            &&Reservoir.install(drive,1,Reservoir.ssd(false).getDefaultInstance()),"two fluid SSDs");
+        var g=Grid.scan(c);var ports=Reservoir.ports(g,"");
+        h.assertTrue(ports.size()==2&&ports.getFirst().index()==0&&ports.getLast().index()==1,"separate bay ports");
+        var empty=Reservoir.exchange(ports.getFirst(),Items.WATER_BUCKET.getDefaultInstance(),false);
+        h.assertTrue(empty.is(Items.BUCKET)&&ports.getLast().valid()
+            &&Reservoir.exchange(ports.getLast(),Items.LAVA_BUCKET.getDefaultInstance(),false).is(Items.BUCKET),"fill independently");
+        ports=Reservoir.ports(g,"");
+        h.assertTrue(Reservoir.exchange(ports.getFirst(),empty,true).is(Items.WATER_BUCKET)
+            &&Reservoir.fluid(drive.bays[0]).getFluidInTank(0).isEmpty()
+            &&Reservoir.fluid(drive.bays[1]).getFluidInTank(0).getFluid()==net.minecraft.world.level.material.Fluids.LAVA,
+            "withdraw selected bay only");
+        var stale=Reservoir.ports(g,"").getLast();
+        // Chunk unload invalidates a block entity without physically ejecting its bays.
+        drive.setRemoved();
+        h.assertTrue(!stale.valid()&&Reservoir.exchange(stale,Items.BUCKET.getDefaultInstance(),true).isEmpty()
+            &&Reservoir.fluid(stale.original()).getFluidInTank(0).getAmount()==1000,"removed drive cannot exchange");
+        h.succeed();
+    }
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void rearPort(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(11);
         var part=place(l,p,"provider_face");part.face=Direction.SOUTH;
@@ -333,6 +388,68 @@ public final class NexusTests {
         copy.loadWithComponents(terminal.saveWithoutMetadata(l.registryAccess()),l.registryAccess());
         h.assertTrue(copy.canOpen(guest)&&!copy.canOpen(UUID.randomUUID()),"permission persistence");
         h.succeed();
+    }
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void partitionPriority(GameTestHelper h){
+        var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(13);
+        var c=place(l,p,"controller");c.activeUntil=l.getGameTime()+100;
+        var high=place(l,p.east(),"drive");var low=place(l,p.west(),"drive");
+        high.priority=9;low.priority=-9;Grid.invalidate();
+        var data=Storage.get(l);
+        var a=data.insert(high,0,Nexus.DISKS.getFirst().get().getDefaultInstance());
+        var b=data.insert(low,0,Nexus.DISKS.getFirst().get().getDefaultInstance());
+        var first=Items.DIAMOND_SWORD.getDefaultInstance();
+        first.set(DataComponents.CUSTOM_NAME,Component.literal("Partição A"));
+        var second=first.copy();second.set(DataComponents.CUSTOM_NAME,Component.literal("Partição B"));
+        b.put(Storage.encode(first,l));
+        var grid=Grid.scan(c);
+        h.assertTrue(grid.disks().size()==2&&grid.disks().getFirst()==a,"priority order");
+        h.assertTrue(Grid.add(grid.disks(),first,l,true)==1&&a.total()==0&&b.total()==1,"simulation has no debit");
+        var forks=grid.disks().stream().map(Storage.Disk::fork).toList();
+        h.assertTrue(Grid.add(forks,first,l,false)==1&&forks.getFirst().total()==1&&forks.getLast().total()==1
+            &&a.total()==0&&b.total()==1,"forks preserve priority and originals");
+        h.assertTrue(grid.deposit(first)==1&&a.total()==1&&b.total()==1,"higher priority before existing");
+        high.priority=-9;low.priority=9;Grid.invalidate();grid=Grid.scan(c);
+        h.assertTrue(grid.deposit(first)==1&&a.total()==1&&b.total()==2,"priority swap");
+        high.priority=low.priority=0;Grid.invalidate();grid=Grid.scan(c);
+        var ordered=grid.disks();
+        var partitioned=ordered.getFirst();var unrestricted=ordered.getLast();
+        unrestricted.put(Storage.encode(second,l));
+        h.assertTrue(grid.deposit(second)==1&&partitioned.find(second)==null
+            &&unrestricted.find(second).count==2,"existing variant breaks a priority tie");
+        var partDrive=partitioned==a?high:low;var openDrive=partDrive==high?low:high;
+        partitioned.partition=Storage.encode(first,l).raw;
+        partDrive.priority=-9;openDrive.priority=9;Grid.invalidate();grid=Grid.scan(c);
+        long before=partitioned.total();
+        h.assertTrue(grid.deposit(first)==1&&partitioned.total()==before+1,"exact partition before unrestricted priority");
+        partDrive.priority=9;openDrive.priority=-9;Grid.invalidate();grid=Grid.scan(c);
+        h.assertTrue(Grid.add(java.util.List.of(partitioned),second,l,true)==0
+            &&Grid.add(java.util.List.of(partitioned),second,l,false)==0,"differing components blocked even in simulation");
+        h.assertTrue(grid.deposit(second)==1&&partitioned.total()==before+1
+            &&unrestricted.find(second).count==3,"other named variant routed without loss");
+        var saved=Storage.load(data.save(new CompoundTag(),l.registryAccess()),l.registryAccess());
+        var loaded=saved.disks.get(partitioned.id);
+        h.assertTrue(loaded.partition.equals(partitioned.partition)&&loaded.find(first).count==before+1
+            &&loaded.find(second)==null,"persist component partition");
+        h.succeed();
+    }
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void emitterDisconnect(GameTestHelper h){
+        var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(13);
+        var c=place(l,p,"controller");c.activeUntil=l.getGameTime()+100;
+        var drive=place(l,p.east(),"drive");
+        var emitter=place(l,p.west(),"level_emitter");
+        var disk=Storage.get(l).insert(drive,0,Nexus.DISKS.getFirst().get().getDefaultInstance());
+        emitter.sample=Items.DIAMOND.getDefaultInstance();emitter.threshold=1;
+        disk.put(Storage.encode(emitter.sample,l));
+        Grid.scan(c).automate();
+        var powered=net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
+        h.assertTrue(l.getBlockState(emitter.getBlockPos()).getValue(powered),"emitter begins high");
+        l.removeBlock(c.getBlockPos(),false);
+        h.runAfterDelay(12,()->{
+            h.assertTrue(!l.getBlockState(emitter.getBlockPos()).getValue(powered),"disconnected emitter fails safe");
+            h.succeed();
+        });
     }
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void materials27(GameTestHelper h){

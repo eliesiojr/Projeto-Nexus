@@ -30,7 +30,8 @@ final class Reservoir {
     }
     record Port(Device drive,int index,boolean chemical,ItemStack original){
         boolean valid(){
-            if(index==-2)return !drive.isRemoved() && drive.upgrades[chemical?5:4]==original && !original.isEmpty()
+            if(drive.isRemoved())return false;
+            if(index==-2)return drive.upgrades[chemical?5:4]==original && !original.isEmpty()
                 && (chemical?mek()&&ChemicalCell.external(drive)!=null:external(drive)!=null);
             return (index<0?drive.module:drive.bays[index])==original && original.is(index<0?cell():ssd(chemical));}
         String name(){return (index==-2?"Externo":index<0?"Legado":"Baia "+(index+1))+" · "+drive.getBlockPos().toShortString();}

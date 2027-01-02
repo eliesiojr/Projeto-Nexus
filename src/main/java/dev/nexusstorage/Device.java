@@ -441,6 +441,14 @@ final class Device extends BlockEntity {
             return;
         }
         if(server().getGameTime()%5!=0)return;
+        if(is("level_emitter")){
+            // A disconnected emitter is not visited by the controller's worker loop.
+            var state=getBlockState();
+            if(state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)
+                && (sample.isEmpty() || requireSignal && !server().hasNeighborSignal(worldPosition) || !Grid.scan(this).online(this)))
+                server().setBlockAndUpdate(worldPosition,state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED,false));
+            return;
+        }
         if(is("server_rack")){
             if(server().getGameTime()%10==0)ServerRack.service(this);
             if(!running)return;
