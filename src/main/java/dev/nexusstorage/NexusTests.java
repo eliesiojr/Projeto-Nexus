@@ -543,6 +543,109 @@ public final class NexusTests {
         h.succeed();
     }
 
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void autocraftMemoryBoundary(GameTestHelper h){
+        var level=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(2,3,2)).above(8);
+        var front=Direction.NORTH;
+        var rear=front.getOpposite();
+        var rack=place(level,pos,"server_rack",front);
+        completeRack(rack);
+        populateRear(rack,1);
+        installModule(rack,"cpu_1");
+        var ram=ServerRack.neighbor(rack,front.getCounterClockWise());
+        installModule(ram,"ram_1");
+        var tray=ServerRack.neighbor(rack,Direction.DOWN);
+        var disk=Storage.get(level).insert(tray,0,Nexus.DISKS.getFirst().get().getDefaultInstance());
+        place(level,tray.getBlockPos().relative(rear),"heat_sink");
+        var provider=place(level,pos.relative(rear),"provider");
+        String hopper="minecraft:hopper";
+        provider.recipes.addAll(java.util.List.of(hopper,"minecraft:chest","minecraft:oak_planks","minecraft:iron_ingot_from_nuggets"));
+        var iron=Items.IRON_INGOT.getDefaultInstance();
+        disk.put(Storage.encode(new ItemStack(Items.OAK_LOG,128),level));
+        disk.put(Storage.encode(iron.copyWithCount(320),level));
+        ServerRack.service(rack);
+        var grid=Grid.scan(rack);
+        h.assertTrue(grid.online(provider) && grid.disks().contains(disk),"online planner fixture");
+
+        h.assertTrue(Manufacturing.order(grid,hopper,64).startsWith("Pedido aceito") && rack.recipes.size()==256,
+            "RAM I accepts exactly 256 steps");
+        Manufacturing.cancel(rack);
+        h.assertTrue(disk.total()==448,"planning and cancellation leave the ingredients in storage");
+        disk.take(disk.find(iron),1);
+        disk.put(Storage.encode(new ItemStack(Items.IRON_NUGGET,9),level));
+        h.assertTrue(Manufacturing.order(grid,hopper,64).contains("servidor excedido") && rack.recipes.isEmpty(),
+            "RAM I rejects the 257th step");
+
+        installModule(ram,"ram_2");
+        h.assertTrue(Manufacturing.order(Grid.scan(rack),hopper,64).startsWith("Pedido aceito") && rack.recipes.size()==257,
+            "RAM II accepts the same 257-step plan");
+        h.assertTrue(disk.find(iron).count==319 && disk.total()==456,"neither plan withdrew ingredients");
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void autocraftGpuLanes(GameTestHelper h){
+        var level=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(2,3,2)).above(8);
+        var front=Direction.NORTH;
+        var rear=front.getOpposite();
+        var right=front.getCounterClockWise();
+        var rack=place(level,pos,"server_rack",front);
+        completeRack(rack);
+        var tray=place(level,pos.below(2),"storage_shelf",front);
+        place(level,tray.getBlockPos().relative(right),"storage_shelf",front);
+        populateRear(rack,6);
+        installModule(rack,"cpu_6");
+        var otherTop=ServerRack.neighbor(rack,right);
+        installModule(otherTop,"ram_1");
+        var gpu=ServerRack.neighbor(otherTop,Direction.DOWN);
+        installModule(gpu,"gpu_5");
+        h.assertTrue(ServerRack.lanes(rack)==6,"CPU VI and GPU V have six lanes");
+        installModule(gpu,"gpu_6");
+        h.assertTrue(ServerRack.lanes(rack)==6,"CPU VI still limits GPU VI to six lanes");
+
+        installModule(ServerRack.neighbor(rack,Direction.DOWN),"cpu_1");
+        h.assertTrue(ServerRack.lanes(rack)==7,"adding CPU I opens the seventh GPU VI lane");
+        installModule(gpu,"gpu_5");
+        int drawV=ServerRack.draw(rack);
+        h.assertTrue(ServerRack.lanes(rack)==6,"GPU V remains limited with two CPUs");
+        installModule(gpu,"gpu_6");
+        h.assertTrue(ServerRack.draw(rack)==drawV+128,"GPU VI adds 128 FE/t");
+
+        var sticks=place(level,pos.relative(rear),"provider");
+        var planks=place(level,otherTop.getBlockPos().relative(rear),"provider");
+        sticks.recipes.add("minecraft:stick");
+        planks.recipes.add("minecraft:oak_planks");
+        var fabs=new java.util.ArrayList<Device>();
+        for(var face:java.util.List.of(Direction.UP,Direction.DOWN,rear,right.getOpposite()))
+            fabs.add(place(level,sticks.getBlockPos().relative(face),"fabricator"));
+        for(var face:java.util.List.of(Direction.UP,rear,right))
+            fabs.add(place(level,planks.getBlockPos().relative(face),"fabricator"));
+        place(level,gpu.getBlockPos().relative(rear),"heat_sink");
+        var disk=Storage.get(level).insert(tray,0,Nexus.DISKS.getFirst().get().getDefaultInstance());
+        disk.put(Storage.encode(new ItemStack(Items.OAK_LOG,4),level));
+        ServerRack.service(rack);
+        int initialEnergy=rack.power.getEnergyStored();
+        var grid=Grid.scan(rack);
+        h.assertTrue(grid.online(sticks) && grid.online(planks) && grid.active.containsAll(fabs),"seven online Fabricators");
+        h.assertTrue(Manufacturing.order(grid,"minecraft:stick",7).startsWith("Pedido aceito") && rack.recipes.size()==11,
+            "seven stick crafts with four plank crafts");
+
+        long wait=10-level.getGameTime()%10;
+        h.runAfterDelay(wait+1,()->{
+            h.assertTrue(rack.recipes.size()==4 && sticks.dispatched==4 && planks.dispatched==3,
+                "seven stages in one ten-tick window across two providers");
+            h.assertTrue(initialEnergy-rack.power.getEnergyStored()==10*ServerRack.draw(rack),"one FE billing window");
+        });
+        h.runAfterDelay(wait+11,()->{
+            h.assertTrue(rack.recipes.isEmpty() && disk.find(Items.OAK_LOG.getDefaultInstance())==null
+                && disk.find(Items.OAK_PLANKS.getDefaultInstance()).count==2
+                && disk.find(Items.STICK.getDefaultInstance()).count==28,"four logs yield 28 sticks and two planks");
+            h.succeed();
+        });
+    }
+
     private static Device place(net.minecraft.server.level.ServerLevel l,BlockPos p,String kind){
         l.setBlockAndUpdate(p,Nexus.DEVICES.get(kind).get().defaultBlockState());
         return (Device)l.getBlockEntity(p);
