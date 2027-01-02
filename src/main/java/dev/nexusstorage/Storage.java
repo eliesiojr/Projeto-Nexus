@@ -111,6 +111,7 @@ final class Storage extends SavedData {
         final int tier;
         final DiskPolicy policy;
         CompoundTag partition;
+        int routingPriority; // Current mounting drive, not part of disk identity or saved data.
         String mount="";
         List<Entry> entries=new ArrayList<>();
         long revision;
@@ -135,7 +136,7 @@ final class Storage extends SavedData {
         private boolean shared;
         Disk fork(){
             var d=new Disk(id,owner,tier);
-            d.partition=partition;d.entries=entries;d.shared=true;
+            d.partition=partition;d.routingPriority=routingPriority;d.entries=entries;d.shared=true;
             d.units=total();d.counted=entries;d.countedSize=entries.size();
             return d;
         }
@@ -149,7 +150,7 @@ final class Storage extends SavedData {
         }
         long bytes(){ return policy.used(entries.size(),total()); }
         Disk copy(){
-            Disk d=new Disk(id,owner,tier);d.partition=partition;
+            Disk d=new Disk(id,owner,tier);d.partition=partition;d.routingPriority=routingPriority;
             for(var e:entries)d.entries.add(e.copy());
             return d;
         }

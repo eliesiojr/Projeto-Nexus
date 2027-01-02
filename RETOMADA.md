@@ -1,5 +1,19 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+## P4-02 — checkpoint técnico validado (02/01/2027)
+
+48/48 GameTests, core e JAR 0.1.0-dev.30-p4-02-wip. Proteção de Port removido; SSDs fluido distintos; guardas de sub-redes (donos, componentes, energia e sinal). [Evidência](docs/evidencias/p4/subnet-reservoir.md). Próxima lacuna de P4: perfis de segurança e configuração de membros (visitante/operador/técnico/administrador conforme ENG, atualmente convite integral por terminal). Definir apresentação de gestão, não criar design final sem aprovação; FTB Teams/escopo por setor e P2P remoto não implementados. P5 auditada com patch proposto separado e não aplicado: [auditoria e próxima ação](docs/evidencias/progressao/auditoria-p5.md); P6 deve testar handlers externos que divergem simulação/execução.
+GitHub: PR 11 (interface/manual, inclusive cor OBJ) integrado em develop ac79d2f699597fa64ee5552cfbc3b755d7cabc84; PR 12 (balanceamento) integrado em develop 00f5717939641e39854aade857cad56870135fa4. Main intacta. Git local protegido; próxima branch remota feature/p4-automacao a partir de develop. JAR test.1 não alterado.
+
+## Etapa 6 — P4 em curso (02/01/2027)
+
+Corrigido roteamento de SSD: partições compatíveis por componentes primeiro, prioridades de bandeja e preferência por entrada existente só no empate; simulação e forks preservam ordem. Emissor de nível desliga quando desconectado por ticker próprio, sem manter redstone fantasma. 46/46 GameTests e regras core aprovados (dois novos testes). Correção de material OBJ no livro validada por GUIDE_3D_PASS e inspeção das três vistas (cores restauradas). A versão teste anterior conserva a limitação; revisão local a corrige. [Evidência](docs/evidencias/p4/ssd-emissor.md). A prévia Dev.30-test.1 permanece congelada. P4 ainda parcial; prosseguir conforme auditoria de segurança, sub-redes e reservatórios.
+
+## Etapa 5 — balanceamento inicial validado (02/01/2027)
+
+Prévia congelada no checkpoint Nexus-checkpoint-DEV30-test1-validado-2027-01-02.zip (1728 entradas, CRC OK). JAR autônomo na pasta releases/previas e entregue pela Library; SHA-256 em docs/TESTE_DEV30.md. GitHub: commit b62a5e396d1236c59c50f20ef3cd419743f42d24, branch feature/hardware-gabinetes, [PR 11 draft para develop](https://github.com/eliesiojr/Projeto-Nexus/pull/11). Main permanece intacta. Git local protegido, não há commit local. A árvore local segue adiante a partir da prévia; não sobrescrever o JAR.
+Dois GameTests de limites de RAM/GPU passaram, 44/44 total e regras core. Limites confirmados; parâmetros experimentais preservados até avaliar custo real no ATM10/P5. Próxima fase: P4 equivalência delimitada, auditar e implementar a próxima lacuna com regressão. [Levantamento](docs/evidencias/balanceamento/autocraft.md). Parâmetros preservados após ensaio; revisar economia P5. P4/P5/P6 e validação ATM10 integral seguem pendentes.
+
 ## Interface/manual — prévia Dev.30-test.1 (02/01/2027)
 
 Implementação concluída; 42/42 GameTests, regras core, modelos, handoff e CRC do JAR aprovados. Cliente de manual GUIDE_3D_PASS; o render de OBJ das três torres no livro aparece branco e requer correção isolada de material GUI (não alterar as torres aprovadas no mundo). O arquivo experimental existe em releases/previas/nexus-0.1.0-dev.30-test.1.jar; não substituir a Dev.29 e ainda não homologado no ATM10. Consulte [instruções de teste](docs/TESTE_DEV30.md) e [evidência](docs/evidencias/interfaces/ui30.txt). Git local protegido; Fonte da prévia preparada para branch/PR remota, sem integração em produção. Próxima etapa após congelamento: medir planejamento RAM no limite 256/257 etapas e GPU VI com CPU VI ou VI+I; sem escolher novos valores arbitrariamente.

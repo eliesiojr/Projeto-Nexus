@@ -165,19 +165,29 @@ final class Grid {
         for(var d:drives)if(online(d))
             for(int i=0;i<8;i++){
                 var disk=store.mounted(d,i);
-                if(disk!=null)disks.add(disk);
+                if(disk!=null){disk.routingPriority=d.priority;disks.add(disk);}
             }
         return disks;
     }
     static int add(List<Storage.Disk> disks,ItemStack item,ServerLevel level,boolean simulate){
         if(item.isEmpty() || Nexus.tier(item)>=0)return 0;
         Storage.Entry entry=Storage.encode(item,level);
-        for(boolean existing:new boolean[]{true,false})for(var d:disks){
-            if(d.partition!=null&&!d.partition.equals(entry.raw))continue;
-            if((d.find(item)!=null)!=existing)continue;
-            long n=simulate?d.fit(item,entry.count):d.put(entry);
-            entry.count-=n;
-            if(entry.count==0)return item.getCount();
+        // All callers use disks() or order-preserving forks: equal drive priorities are contiguous.
+        // Prefer matching partitions, then higher priority, then existing variants within a tie.
+        for(boolean partitioned:new boolean[]{true,false}){
+            for(int from=0;from<disks.size();){
+                int to=from+1;
+                while(to<disks.size()&&disks.get(to).routingPriority==disks.get(from).routingPriority)to++;
+                for(boolean existing:new boolean[]{true,false})for(int i=from;i<to;i++){
+                    var d=disks.get(i);
+                    if(partitioned?d.partition==null||!d.partition.equals(entry.raw):d.partition!=null)continue;
+                    if((d.find(item)!=null)!=existing)continue;
+                    long n=simulate?d.fit(item,entry.count):d.put(entry);
+                    entry.count-=n;
+                    if(entry.count==0)return item.getCount();
+                }
+                from=to;
+            }
         }
         return item.getCount()-(int)entry.count;
     }
