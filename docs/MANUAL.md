@@ -1,5 +1,12 @@
 # Nexus • Manual do jogador • Dev.30 teste
 
+
+## Aviso da prévia Dev.30-test.1 (02/01/2027)
+
+Relatos conhecidos: racks modulares não se formam ou não se unem visualmente, porta de vidro não fecha, bandejas traseiras em módulo isolado, falta de interface dedicada. No estado atual, a formação requer um controlador server_rack/storage_rack no alto à esquerda visto de frente e 3/5 módulos compatíveis drive/storage_shelf/compute_shelf, mesma direção e dono; compute_shelf não forma storage. Esta é a regra implementada atual, **não** a solução final esperada pelo usuário. Não utilizar em mundos importantes. Livro e GUIs serão revisados, conforme [feedback e referências](evidencias/interfaces/feedback-dev30-test1.md).
+
+
+
 ## GAB-10 — Visual frontal (prévia)
 
 A frente volta ao padrão de bandejas finas e alinhadas. Cada módulo de CPU, RAM ou GPU ocupa uma posição completa; as linhas inferiores dessa peça são ventilação/serviço, não slots independentes. As posições de armazenamento continuam com até oito SSDs. NIC e fontes são acessadas atrás, como antes. Aprovado visualmente pelo usuário em 02/01/2027.
