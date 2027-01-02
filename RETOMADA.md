@@ -1,5 +1,15 @@
 # Nexus • Retomada em 31/12/2026 • Dev.29 alfa
 
+
+## Retomada prioritária — feedback Dev.30-test.1 e checkpoint de segurança (02/01/2027)
+
+**Leia primeiro:** [feedback completo, causas preliminares, critérios e referências do livro](docs/evidencias/interfaces/feedback-dev30-test1.md). Usuário relatou que módulos de rack iguais não formam/juntam gabinetes 2×2/2×3 e que gabinetes adjacentes não se unem visualmente (confirmou ambos); porta de vidro não fecha após abrir; bandejas aparecem atrás do rack isolado; interface própria dos racks ausente; livro deve oferecer recursos das três imagens SQ Nuclear (referências Library no documento). Corrigir antes de P5/P6 e test.2. Não copiar visual/interface exata do SQ Nuclear; criar design funcional equivalente, identidade Nexus. Preservar hardware livre, CPUs repetidas, fontes/NIC na traseira, mapa de conexões, estética GAB-10 e aprovação visual final. Nenhuma dessas reclamações foi corrigida neste checkpoint.
+
+**P4-03 WIP:** 50/50 GameTests, regras core, compilação e JAR aprovados; cliente falhou em "add member via client", apesar de Gradle BUILD SUCCESSFUL. Não publicar/mesclar; corrigir o smoke em TerminalSmoke/TerminalScreen/TerminalMenu, obter SECURITY_CLIENT_PASS e revisar capturas. [Evidência](docs/evidencias/p4/seguranca.md). Última base plenamente validada continua P4-02, ZIP anterior preservado. Novo checkpoint separado Nexus-checkpoint-P4-03-WIP-feedback-2027-01-02.zip. Branch remota feature/p4-automacao, PR 13 draft, base de código remota a45fcaa12281b366cbf11e9cd11c9e343738d493; documentação posterior nesta branch (somente docs), fonte WIP no checkpoint local; Git local protegido. Não sobrescrever Dev.30-test.1. Após os ajustes validados e aprovação visual, preparar test.2; depois retomar P4/P5/P6 e ATM10.
+
+
+
+
 ## P4-02 — checkpoint técnico validado (02/01/2027)
 
 48/48 GameTests, core e JAR 0.1.0-dev.30-p4-02-wip. Proteção de Port removido; SSDs fluido distintos; guardas de sub-redes (donos, componentes, energia e sinal). [Evidência](docs/evidencias/p4/subnet-reservoir.md). Próxima lacuna de P4: perfis de segurança e configuração de membros (visitante/operador/técnico/administrador conforme ENG, atualmente convite integral por terminal). Definir apresentação de gestão (consulta ao usuário: aba Segurança no terminal existente, máquina física separada ou etiquetas). Pausar a decisão de interface, não criar design final sem aprovação; FTB Teams/escopo por setor e P2P remoto não implementados. P5 auditada com patch proposto separado e não aplicado: [auditoria e próxima ação](docs/evidencias/progressao/auditoria-p5.md); P6 deve testar handlers externos que divergem simulação/execução. Checkpoint seguro Nexus-checkpoint-P4-02-validado-2027-01-02.zip, sem caches/mundos/release binaries. Próximos comandos: gradlew.bat --offline :core:verifyRules jar runGameTestServer -PmodVersion=0.1.0-dev.30-p4-02-wip; python tools/verify_models.py 0.1.0-dev.30-p4-02-wip; python tools/verify_handoff.py.
