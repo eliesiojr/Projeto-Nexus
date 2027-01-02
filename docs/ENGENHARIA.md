@@ -1,5 +1,12 @@
 # Nexus • Engenharia • Dev.29 alfa
 
+
+## Regressões prioritárias da prévia Dev.30-test.1
+
+Ver [diagnóstico, critérios e referências](evidencias/interfaces/feedback-dev30-test1.md). A formação atual exige controlador e módulos compatíveis alinhados; a expectativa do usuário é formação intuitiva com racks modulares e união visual de vizinhos. Não confundir vizinhança visual com união lógica da rede. Corrigir interação da porta aberta e projeção traseira indevida das bandejas; preservar geometria 3D, fontes/NIC traseiras e portas aprovadas. GUI dedicada e livro com catálogo navegável, fichas, receitas, cadeia de produção e progresso real são requisitos pendentes de implementação/aprovação. Segurança P4-03 tem 50 testes do servidor, mas falha de cliente ainda aberta ([evidência](evidencias/p4/seguranca.md)).
+
+
+
 ## GAB-10 — Padrão visual frontal
 
 Os painéis de CPU/RAM/GPU devem reproduzir a escala estreita, repetição horizontal e densidade do gabinete original. Em uma posição configurada como módulo existe uma única peça funcional; a linha superior contém o componente, e as três demais são a carcaça de ventilação/serviço da mesma peça, não baias de SSD nem novos slots. Somente a alternativa SSD possui oito posições de disco visíveis e tags de presença. NIC e duas fontes permanecem na traseira; não modificar mapa de conexões, hitboxes, persistência ou capacidade por causa dessa revisão visual. Aprovação do usuário em 02/01/2027.
