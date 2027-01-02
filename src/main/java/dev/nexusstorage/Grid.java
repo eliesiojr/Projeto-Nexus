@@ -2,6 +2,7 @@ package dev.nexusstorage;
 
 import java.util.*;
 import net.minecraft.core.*;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -18,7 +19,7 @@ final class Grid {
     Grid(Device start){level=start.server();store=Storage.get(level);}
 
     // Only accessed on the server thread. No static references to levels or block entities.
-    private static long generation;
+    static long generation;
     static void invalidate(){generation++;}
     private final long version=generation;
     private long expires;
@@ -89,23 +90,40 @@ final class Grid {
             if(head!=null)found.add(head);
             return found;
         }
+        Cabinet.attach(d,found);
+        if(d.is("server_rack")){
+            if(!Cabinet.formed(d))return found;
+            for(var part:List.copyOf(found))external(d,part,found);
+        }
+        external(d,d,found);
+        return found;
+    }
+    private void external(Device d,Device part,List<Device> found){
+        boolean server=d.is("server_rack");
+        int port=server?Cabinet.netPort(part):0;
+        if(server&&port!=Cabinet.DATA&&Cabinet.psuSlot(port)!=1)return;
         for(Direction dir:Direction.values()){
-            BlockPos p=d.getBlockPos().relative(dir);
+            if(server&&!Cabinet.socket(port,part.getBlockState().getValue(HORIZONTAL_FACING),dir))continue;
+            BlockPos p=part.getBlockPos().relative(dir);
             if(!level.hasChunkAt(p) || !(level.getBlockEntity(p) instanceof Device n)
                     || n.isRemoved())continue;
             if(!d.owner.equals(n.owner)){boundary=true;continue;}
-            if(Cabinet.shelf(n)||!d.portAllows(dir,n)||!n.portAllows(dir.getOpposite(),d))continue;
+            if(Cabinet.shelf(n)||n.is("server_rack")){
+                if(server)continue;
+                var root=Cabinet.networkHead(n,dir.getOpposite());
+                if(root==null||Cabinet.netPort(n)!=Cabinet.DATA&&d.cable()==0)continue;
+                n=root;
+            }
+            if(server&&port!=Cabinet.DATA&&n.cable()==0)continue;
+            if(!d.portAllows(dir,n)||!n.portAllows(dir.getOpposite(),d)||Cabinet.separate(d,n))continue;
             if((d.is("fabricator")&&n.faceProvider()&&!n.serves(d.getBlockPos())) ||
                (n.is("fabricator")&&d.faceProvider()&&!d.serves(n.getBlockPos())))continue;
             if(ServerRack.coolingPart(d) || ServerRack.coolingPart(n))continue;
-            if(d.is("server_rack") && dir==Direction.DOWN || n.is("server_rack") && dir==Direction.UP)continue;
             if((d.is("link_hub") || n.is("link_hub")) && dir.getAxis().isVertical())continue;
             if(WirelessTerminal.attached(d,n)||WirelessTerminal.attached(n,d)||d.cable()>0 || n.cable()>0 || d.source() || n.source() || d.is("data_switch") || n.is("data_switch") ||
                 (d.is("provider")&&n.is("fabricator")) || (n.is("provider")&&d.is("fabricator")))
                 found.add(n);
         }
-        Cabinet.attach(d,found);
-        return found;
     }
 
     private void assign(Device device){

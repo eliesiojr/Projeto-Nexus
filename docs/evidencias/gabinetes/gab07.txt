@@ -1,0 +1,29 @@
+GAB-07 | 01/01/2027 | Branch feature/hardware-gabinetes | Base 7078626
+Modelos efetivamente acionados em subagentes:
+gpt-6.2-sol medium: inventário traseiro, interação, migração, testes.
+gpt-6.2-sol medium: gerador, recursos 3D e validação de modelos.
+gpt-6.3-astra medium: análise de DATA/LINK/FE, migração frontal e impacto nos testes.
+Sem high; Ponytail full. Integrador central revisou alterações e executou build.
+Graphify em c2dccc4 (main), não usado como evidência da branch.
+
+gradlew.bat --offline :core:verifyRules jar runGameTestServer -PmodVersion=0.1.0-dev.30-preview
+All 40 required tests passed :)
+BUILD SUCCESSFUL in 1m 25s
+DUAL_PSU_PASS additive capacity, independent sources, NBT and removal
+Teste rearHardwareMigration: NBT antigo bay3-5 migra para rear0-2, formato persistido mesmo vazio, não migra peças incompatíveis nem repete dados em reload. Ensaio físico com altura do hit, rejeição de face/encaixe errado, remoção pelo dono, pedidos ativos e inserção de componente ausente para recuperação.
+Core: PASS PG25, LINK, DATA, rotas, discos, provedores, concorrência e replay.
+
+python tools/verify_models.py 0.1.0-dev.30-preview
+PASS 12 PG25 mixer parts + standalone casing; all models confined to block cells
+PASS 288 cable parts, geometry, widths and texture references
+PASS 292 V tower and dual duct cell models
+PASS 273 native OBJ sections with real polygons and original material library
+PASS 64 paired duct masks and physical rear socket orientations for 3 shelf types
+PASS 256 configurable shelf front states (orientation, frame and hardware)
+PASS 32 rear occupancy and 512 CPU/RAM/GPU rack front states, plus recessed rear geometry
+274 arquivos das torres restaurados após constatar diferença exclusiva de CRLF; sem alteração de malhas da torre.
+Cliente: NEXUS_TERMINAL_TEST=1 e NEXUS_PG25_TOWER_TEST=1, gradlew.bat --offline runClient -PmodVersion=0.1.0-dev.30-preview
+PG25_V_CLIENT_PASS
+BUILD SUCCESSFUL in 1m 54s
+Dois gabinetes com máscaras 7 (NIC + 2 fontes) e 3 (NIC + 1 fonte), duto PG25 conectado, fluxo e painel ativos. Capturas reais de cliente verificadas pelo integrador e subagente gpt-6.1-terra medium (inspeção visual): três compartimentos traseiros empilhados, duto contínuo, sem falhas evidentes no detalhe. Compartimento inferior do segundo gabinete vazio intencionalmente. Novas prévias substituem GAB-05 na pasta temporária.
+Limites: controlador frontal ainda fixo, DATA/LINK/FE ainda não redistribuídos, acesso com cabos ligados a confirmar, design não submetido a aprovação final. Sem ATM10 completo e sem nova publicação.

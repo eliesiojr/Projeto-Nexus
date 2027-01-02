@@ -1,0 +1,12 @@
+GAB-10 — 02/01/2027 — revisão frontal após rejeição GAB-09
+Referência: duas imagens anexadas pelo usuário em conversa (image(5).webp e image(6).webp); três gabinetes contínuos, bandejas estreitas e densas, portas de vidro, trilhos. NIC e fontes confirmadas atrás.
+Causa do desvio: rack_tray expandido verticalmente 3x em cab_expansion, criando bandas vazias e placas grandes. Recuperado o desenho fino em uma das quatro linhas; as outras três fazem parte da carcaça de serviço do módulo. Mantidos SSDs com oito tags reais, portas e geometria traseira, sem mudar Java de gameplay. Gerador regenerou 274 arquivos de partes térmicas alheios à etapa; restaurados byte a byte a partir do checkpoint GAB09 validado; apenas nove modelos cab_expansion regenerados. Verificação de quatro linhas e seleção de modelo em verify_models.py. Ponytail full.
+Cliente NEXUS_TERMINAL_TEST=1, NEXUS_GAB10_TEST=1, cenário com três gabinetes juntos. Rodada core/JAR/GameTests iniciada; resultados pendentes.
+
+42/42 GameTests, core, JAR, verify_models (incluindo quatro linhas), verify_handoff e diff-check PASS. Cliente real em execução. Referências originais permanecem na Biblioteca como image(5).webp (libfile_bf655531569c8191b5161c2c56c28e02) e image(6).webp (libfile_b94a9c45475481918e84d888a1fe0cfe); tentativa de materialização no Windows indisponível, sem cópia local; imagens visíveis na conversa.
+
+Primeiro cliente emitiu GAB10_CLIENT_PASS, mas as capturas não mostraram os gabinetes: câmera posicionada ligeiramente dentro do piso da plataforma. Resultado visual descartado. Corrigido voo, altura da câmera e assertiva de altura antes de cada captura; nova execução necessária.
+
+Segunda execução do cliente PASS (GAB10_CLIENT_PASS, BUILD SUCCESSFUL em 1m31s), verificação visual real das duas capturas da sala. Frente contínua de três gabinetes, fileiras de suporte alinhadas com SSDs e CPU/RAM/GPU na escala fina. Duas vistas atuais copiadas para docs/aprovacao-visual/gabinetes; descartadas duas vistas frontais rejeitadas GAB09; três vistas da traseira/topo/base preservadas porque os recursos não mudaram. Aguardando aprovação estética. Sem commit/push (Git protegido), sem publicação.
+
+02/01/2027 - usuário confirmou o design final (agora sim), confirmou modularidade e múltiplas CPUs, autorizou prosseguir. Capturas temporárias eliminadas conforme regra. Etapa 4 iniciada; prévia de teste solicitada antes de continuar pendências, sem pausa após entrega.

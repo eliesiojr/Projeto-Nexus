@@ -1,0 +1,193 @@
+diff --git a/src/main/java/dev/nexusstorage/CableModel.java b/src/main/java/dev/nexusstorage/CableModel.java
+index e6d42ad..405ddc7 100644
+--- a/src/main/java/dev/nexusstorage/CableModel.java
++++ b/src/main/java/dev/nexusstorage/CableModel.java
+@@ -69,7 +69,7 @@ public final class CableModel extends BakedModelWrapper<BakedModel> {
+         for(String id:List.of("provider","provider_face","controller"))
+             for(var s:Nexus.DEVICES.get(id).get().getStateDefinition().getPossibleStates())
+                 map.computeIfPresent(BlockModelShaper.stateToModelLocation(s),(key,m)->new ProviderMount(m,mounts));
+-        for(String id:List.of("storage_rack","storage_shelf","drive"))
++        for(String id:List.of("storage_rack","storage_shelf","drive","server_rack","compute_shelf"))
+             for(var state:Nexus.DEVICES.get(id).get().getStateDefinition().getPossibleStates())
+                 map.computeIfPresent(BlockModelShaper.stateToModelLocation(state),(key,model)->new BayModel(model));
+         map.computeIfPresent(new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(Nexus.ID,"encoded_pattern"),"inventory"),
+diff --git a/src/main/java/dev/nexusstorage/Chassis.java b/src/main/java/dev/nexusstorage/Chassis.java
+index 6085124..83d1bf9 100644
+--- a/src/main/java/dev/nexusstorage/Chassis.java
++++ b/src/main/java/dev/nexusstorage/Chassis.java
+@@ -92,11 +92,11 @@ class Chassis extends DeviceBlock {
+             Cabinet.refresh(level,pos);
+         }
+     }
+-    static class Shelf extends CabinetPart {
+-        Shelf(String id,Properties props){super(id,props);registerDefaultState(defaultBlockState().setValue(Cabinet.THERMAL_PORT,false));}
+-    }
+-    static final class ComputeShelf extends Shelf {
+-        ComputeShelf(String id,Properties props){super(id,props);registerDefaultState(defaultBlockState().setValue(ServerRack.HARDWARE,0));}
++    static final class Shelf extends CabinetPart {
++        Shelf(String id,Properties props){
++            super(id,props);
++            registerDefaultState(defaultBlockState().setValue(Cabinet.THERMAL_PORT,false).setValue(ServerRack.HARDWARE,0));
++        }
+         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){
+             super.createBlockStateDefinition(b);b.add(ServerRack.HARDWARE);
+         }
+diff --git a/src/main/java/dev/nexusstorage/DeviceBlock.java b/src/main/java/dev/nexusstorage/DeviceBlock.java
+index f0e8f57..abc1844 100644
+--- a/src/main/java/dev/nexusstorage/DeviceBlock.java
++++ b/src/main/java/dev/nexusstorage/DeviceBlock.java
+@@ -57,6 +57,7 @@ class DeviceBlock extends Block implements EntityBlock {
+             for(int i=0;i<d.bays.length;i++)if(!d.bays[i].isEmpty())
+                 popResource(l,p,Storage.get(level).eject(d,i));
+             for(var part:d.rear)popResource(l,p,part);
++            for(var part:d.recoveredHardware)popResource(l,p,part);
+             if(!d.is("importer") || !Storage.get(level).hold(d.owner,d.module,level))
+                 popResource(l,p,d.module);
+             if(d.thermal!=null && d.thermal.items!=null)for(int slot=0;slot<3;slot++)
+diff --git a/src/main/java/dev/nexusstorage/Nexus.java b/src/main/java/dev/nexusstorage/Nexus.java
+index 5e5a29f..5156199 100644
+--- a/src/main/java/dev/nexusstorage/Nexus.java
++++ b/src/main/java/dev/nexusstorage/Nexus.java
+@@ -42,7 +42,6 @@ public final class Nexus {
+             var block = BLOCKS.<DeviceBlock>registerBlock(name,p->name.startsWith("cable_")?new Cable(name,p):
+                 name.endsWith("_face")?new ScreenPlate(name.substring(0,name.length()-5),p):
+                 Set.of("importer","exporter","external").contains(name)?new ScreenPlate(name,p):
+-                name.equals("compute_shelf")?new Chassis.ComputeShelf(name,p):
+                 name.endsWith("_shelf")||name.equals("drive")?new Chassis.Shelf(name,p):
+                 name.equals("storage_rack")?new Chassis.CabinetPart(name,p):
+                 name.equals(Pg25Tower.CASING)?new Chassis.VTowerCasing(name,p):name.equals(Pg25Mixer.CASING)?new Chassis.MixerCasing(name,p):name.equals("tower_casing")?new Chassis.TowerWall(name,p):name.equals("controller")?new Chassis.Adaptive(name,p):
+diff --git a/src/main/java/dev/nexusstorage/ServerRack.java b/src/main/java/dev/nexusstorage/ServerRack.java
+index 76ea0e7..533e655 100644
+--- a/src/main/java/dev/nexusstorage/ServerRack.java
++++ b/src/main/java/dev/nexusstorage/ServerRack.java
+@@ -12,7 +12,6 @@ import dev.nexusstorage.core.Network;
+ 
+ /** Horizontal faces are DATA. Top is LINK. External cooling fits the back, free top or cabinet base. */
+ final class ServerRack extends Chassis.CabinetPart {
+-    static final IntegerProperty MASK=IntegerProperty.create("installed",0,31);
+     static final IntegerProperty REAR_MASK=IntegerProperty.create("rear_installed",0,7);
+     static final List<String> TYPES=List.of("cpu","ram","gpu","nic","psu");
+     static final int[] CPU={0,16,64,128,256,1024,2048};
+@@ -24,10 +23,10 @@ final class ServerRack extends Chassis.CabinetPart {
+     static final int REAR_START=3;
+     ServerRack(String id,Properties props){
+         super(id,props);
+-        registerDefaultState(defaultBlockState().setValue(OPEN,false).setValue(MASK,0).setValue(REAR_MASK,0));
++        registerDefaultState(defaultBlockState().setValue(OPEN,false).setValue(HARDWARE,0).setValue(REAR_MASK,0));
+     }
+     @Override protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block,net.minecraft.world.level.block.state.BlockState> b){
+-        super.createBlockStateDefinition(b);b.add(MASK,REAR_MASK);
++        super.createBlockStateDefinition(b);b.add(HARDWARE,REAR_MASK);
+     }
+     static int index(String id){
+         int n=id.length();
+@@ -35,7 +34,7 @@ final class ServerRack extends Chassis.CabinetPart {
+             ?TYPES.indexOf(id.substring(0,n-2)):-1;
+     }
+     static ItemStack component(Device d,int slot){
+-        return slot<REAR_START?d.bays[slot]:d.rear[slot-REAR_START];
++        return slot<REAR_START?d.module:d.rear[slot-REAR_START];
+     }
+     static int componentType(int slot){
+         return Math.min(slot,TYPES.size()-1);
+@@ -60,9 +59,8 @@ final class ServerRack extends Chassis.CabinetPart {
+     }
+     private static int resource(Device d,int type,int[] values){
+         int sum=values==null?tier(d,type):values[tier(d,type)];
+-        for(var part:shelves(d))if(part.is("compute_shelf")&&hardware(part)==type+1){
+-            String id=Guide.key(part.module.getItem());
+-            int t=id.charAt(id.length()-1)-'0';
++        for(var part:shelves(d)){
++            int t=tier(part,type);
+             sum+=values==null?t:values[t];
+         }
+         return sum;
+@@ -197,10 +195,9 @@ final class ServerRack extends Chassis.CabinetPart {
+         return text+" · "+r.heat()+"/"+Math.max(local(d),r.supply())+" calor (+"+r.bonus()+"%) · "+d.temperature+" °C · "+draw(d)+" FE/t · "+capacity(d)+" canais · "+steps(d)+" etapas · "+lanes(d)+" vias";
+     }
+     static BlockState hardwareState(Device d,BlockState state){
+-        int mask=0,rearMask=0;
+-        for(int i=0;i<REAR_START;i++)if(tier(d,i)>0)mask|=1<<i;
++        int rearMask=0;
+         for(int i=0;i<d.rear.length;i++)if(tier(d,i+REAR_START)>0)rearMask|=1<<i;
+-        return state.setValue(MASK,mask).setValue(REAR_MASK,rearMask);
++        return state.setValue(HARDWARE,hardware(d)).setValue(REAR_MASK,rearMask);
+     }
+     static void sync(Device d){
+         d.thermalTick=Long.MIN_VALUE;
+@@ -216,7 +213,7 @@ final class ServerRack extends Chassis.CabinetPart {
+         if(root==null||!root.is("server_rack")||!Cabinet.formed(root)){
+             Device.tell(p,"Complete o gabinete antes de instalar hardware");return;
+         }
+-        if(hardwareBusy(root)){
++        if(held.isEmpty()&&hardwareBusy(root)){
+             Device.tell(p,"Conclua ou cancele os pedidos antes de alterar hardware");return;
+         }
+         if(held.isEmpty()){
+@@ -227,10 +224,13 @@ final class ServerRack extends Chassis.CabinetPart {
+             int type=index(Guide.key(held.getItem()));
+             if(type<0||type>2){Device.tell(p,"Use CPU, RAM ou GPU");return;}
+             if(!d.module.isEmpty()){Device.tell(p,"Retire o componente antes de instalar outro");return;}
++            for(var bay:d.bays)if(!bay.isEmpty()){Device.tell(p,"Retire os SSDs antes de instalar hardware");return;}
+             d.module=held.split(1);
+         }
+-        d.setChanged();
+-        d.server().setBlockAndUpdate(d.getBlockPos(),d.getBlockState().setValue(HARDWARE,hardware(d)));
++        if(d!=root){
++            d.setChanged();
++            d.server().setBlockAndUpdate(d.getBlockPos(),d.getBlockState().setValue(HARDWARE,hardware(d)));
++        }
+         sync(root);
+         Device.tell(p,status(root));
+     }
+@@ -253,24 +253,4 @@ final class ServerRack extends Chassis.CabinetPart {
+         }
+         sync(d);Device.tell(p,name+" · "+status(d));
+     }
+-    static void interact(Device d,ServerPlayer p,ItemStack held,double height){
+-        boolean open=d.getBlockState().getValue(OPEN);
+-        if(held.isEmpty() && !p.isShiftKeyDown())return;
+-        if(!open){Device.tell(p,"Abra a porta com a mão vazia");return;}
+-        int slot=index(Guide.key(held.getItem()));
+-        if(held.isEmpty()){
+-            slot=Math.clamp((int)((16-height*16)/3.2),0,4);
+-            if(slot>=REAR_START)return;
+-            if(d.bays[slot].isEmpty()){Device.tell(p,NAMES[slot]+" · vazio");return;}
+-            if(!d.recipes.isEmpty()){Device.tell(p,"Pause e cancele ou conclua o pedido antes de remover hardware");return;}
+-            p.setItemInHand(InteractionHand.MAIN_HAND,d.bays[slot]);
+-            d.bays[slot]=ItemStack.EMPTY;
+-        }else{
+-            if(slot>=REAR_START){Device.tell(p,"Instale NIC e fontes na traseira");return;}
+-            if(slot<0){Device.tell(p,"Use CPU, RAM ou GPU");return;}
+-            if(!d.bays[slot].isEmpty()){Device.tell(p,"Shift e mão vazia na bandeja para retirar");return;}
+-            d.bays[slot]=held.split(1);
+-        }
+-        sync(d);Device.tell(p,NAMES[slot]+" · "+status(d));
+-    }
+ }
+diff --git a/src/main/java/dev/nexusstorage/Storage.java b/src/main/java/dev/nexusstorage/Storage.java
+index b516f85..b39b556 100644
+--- a/src/main/java/dev/nexusstorage/Storage.java
++++ b/src/main/java/dev/nexusstorage/Storage.java
+@@ -244,7 +244,7 @@ final class Storage extends SavedData {
+     }
+ 
+     Disk insert(Device drive,int slot,ItemStack item){
+-        if(locked || Nexus.tier(item)<0 || !drive.bays[slot].isEmpty())return null;
++        if(locked || !drive.drive() || Nexus.tier(item)<0 || !drive.bays[slot].isEmpty())return null;
+         UUID key=id(item);
+         if(key==null){
+             if(item.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().contains(ID))return null;
+diff --git a/src/main/java/dev/nexusstorage/ThermalGrid.java b/src/main/java/dev/nexusstorage/ThermalGrid.java
+index 2558fb7..630dd3f 100644
+--- a/src/main/java/dev/nexusstorage/ThermalGrid.java
++++ b/src/main/java/dev/nexusstorage/ThermalGrid.java
+@@ -36,7 +36,7 @@ final class ThermalGrid {
+         int heat=ServerRack.draw(d);
+         var adjacent=new HashSet<Device>();
+         for(var part:parts){
+-            if(part.is("compute_shelf"))heat+=8;
++            if(part.legacyOrder())heat+=8;
+             if(part.drive())heat+=(Integer.bitCount(part.visibleBays)+3)/4;
+             for(var side:List.of(facing.getClockWise(),facing.getCounterClockWise())){
+                 var n=neighbor(part,side);

@@ -104,6 +104,6 @@ public final class Nexus {
         e.registerBlockEntity(Capabilities.FluidHandler.BLOCK,DEVICE.get(),(device,side)->Pg25Tower.part(device.kind)?Pg25Tower.fluid(device,side):Pg25Tower.isTower(device.kind)?null:Pg25Mixer.part(device.kind)?Pg25Mixer.fluid(device,side):device.is(Pg25Mixer.ID)?null:device.thermal);
         e.registerBlockEntity(Capabilities.ItemHandler.BLOCK,DEVICE.get(),(device,side)->device.thermal==null?null:device.thermal.items);
         e.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, DEVICE.get(),
-            (device,side)->Pg25Tower.part(device.kind)?Pg25Tower.energy(device,side):Pg25Tower.isTower(device.kind)?null:Pg25Mixer.part(device.kind)?Pg25Mixer.energy(device,side):device.is(Pg25Mixer.ID)?null:(device.source() || device.is("circuit_press") || ThermalProcess.processor(device.kind)) ? device.power : device.cable()>0 && EnergyRoute.rate(device.module)>0 ? device.energy : null);
+            (device,side)->Pg25Tower.part(device.kind)?Pg25Tower.energy(device,side):Pg25Tower.isTower(device.kind)?null:Pg25Mixer.part(device.kind)?Pg25Mixer.energy(device,side):device.is(Pg25Mixer.ID)?null:device.modularFront()?Cabinet.energy(device,side):(device.is("controller") || device.is("circuit_press") || ThermalProcess.processor(device.kind)) ? device.power : device.cable()>0 && EnergyRoute.rate(device.module)>0 ? device.energy : null);
     }
 }

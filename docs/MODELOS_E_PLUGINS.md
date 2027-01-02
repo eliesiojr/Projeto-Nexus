@@ -29,8 +29,16 @@ Ponytail é uma diretriz de implementação, não um modelo nem um nível de rac
 
 Use a ferramenta especializada quando ela atende diretamente à tarefa. Não force plugins sem relação com o trabalho. Se uma ferramenta não estiver disponível, use o fluxo local apropriado e informe a limitação apenas quando afetar o resultado.
 
+## Trabalho paralelo com subagentes
+
+Quando o usuário autorizar a delegação, distribuir as tarefas independentes conforme a matriz de modelos acima. Manter um agente integrador: delimitar os arquivos de cada tarefa, evitar edições concorrentes no mesmo arquivo, compartilhar o contrato de interfaces antes de implementar e preservar a ordem das prioridades. Não criar subagentes para tarefas triviais nem para aumentar artificialmente o consumo de tokens. Nunca selecionar high sem autorização explícita. O integrador confere o diff, executa os testes em conjunto e atualiza documentação e Git; os subagentes não publicam nem integram branches isoladamente. Se um modelo não estiver disponível, comunicar a limitação em vez de fingir sua utilização.
+
 ## Revisão crítica e resolução de ambiguidades
 
 Não valide uma ideia só porque veio do usuário ou de uma etapa anterior. Compare-a com os requisitos, o comportamento existente, a compatibilidade com Minecraft/NeoForge, os dados salvos, o desempenho e as evidências disponíveis. Aponte riscos concretos e apresente uma alternativa prática quando a proposta puder criar regressão, duplicação ou complexidade desnecessária.
 
 Quando duas interpretações produzirem comportamentos diferentes, explicite a diferença e pergunte qual deve prevalecer. Aguarde resposta antes da implementação dependente. Se a evidência e os requisitos já determinarem a solução, explique brevemente a conclusão e prossiga. Mantenha registradas as decisões confirmadas pelo usuário separadas das recomendações e hipóteses técnicas.
+
+## Orçamento de tokens e troca de IA
+
+Planeje entregas pequenas, testáveis e documentadas. Não espere esgotar a janela de contexto para preparar a troca: siga a regra de retomada segura do AGENTS.md, registrando inclusive testes falhos ou não executados. Use somente low/medium conforme a matriz, evite novas delegações quando o orçamento estiver curto e não dependa de memória do chat. Um novo agente deve ler RETOMADA.md e o estado real do Git antes de continuar. Não confunda checkpoint de trabalho em andamento com versão validada.

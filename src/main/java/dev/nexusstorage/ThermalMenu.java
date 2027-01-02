@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 final class ThermalMenu extends AbstractContainerMenu {
     private final Device host;
     private final Player user;
-    private final SimpleContainerData data=new SimpleContainerData(23);
+    private final SimpleContainerData data=new SimpleContainerData(24);
     ThermalMenu(int id, Inventory inv){this(id,inv,null);}
     ThermalMenu(int id, Inventory inv, Device d){
         super(Nexus.THERMAL.get(),id);
@@ -46,6 +46,7 @@ final class ThermalMenu extends AbstractContainerMenu {
         if(t.items!=null)for(int i=0;i<3;i++)data.set(18+i,t.items.getStackInSlot(i).getCount());
         data.set(21,Pg25Tower.isTower(host.kind)?Pg25Tower.layout(host.kind).tank():t.getTankCapacity(0));
         data.set(22,t.progress());
+        data.set(23,t.getTankCapacity(0));
     }
     @Override public void broadcastChanges(){sync();super.broadcastChanges();}
     @Override public boolean stillValid(Player p){

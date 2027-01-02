@@ -219,7 +219,7 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         }
         if(key==256){
             if(order>=0 || confirming){order=-1;confirming=false;setFocused(null);}
-            else if(menu.val(11)!=0)send("back",0);
+            else if(menu.val(TAB)==PATTERNS && menu.val(11)!=0)send("back",0);
             else onClose();
             return true;
         }
@@ -587,7 +587,7 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         label(41,28,status,flow>0?mint:sub);
         label(41,42,flow+" / "+limit+" FE/t",txt);
         meter(63,"Reserva",fuel,1000000,0xffeda956);
-        meter(90,"Controlador",stored,3276800,mint);
+        meter(90,menu.val(9)==1?"Gabinete":"Controlador",stored,3276800,mint);
         label(7,126,"Inventário",sub);
         for(int k=0;k<36;k++)box(7+k%9*18,137+k/9*18+(k>=27?2:0),18,18,base,true);
     }

@@ -27,11 +27,12 @@ final class GuideScreen extends Screen {
     int sx(int x){return left+Math.round(x*zoom);}
     int sy(int y){return top+Math.round(y*zoom);}
     private static boolean supported(String id){
-        if(Pg25Mixer.part(id)||id.equals(Pg25Mixer.ID)||ServerRack.index(id)>=0||id.startsWith("ssd_")||id.startsWith("core_"))return true;
+        if(ThermalProcess.processor(id)||Pg25Mixer.part(id)||Pg25Tower.part(id)||id.equals(Pg25Tower.PIPE)
+            ||ServerRack.index(id)>=0||id.startsWith("ssd_")||id.startsWith("core_"))return true;
         return switch(id){
-            case "controller","generator","drive","ssd_1k","terminal","manual","tower_casing","mixing_tower","coolant",
-                "server_rack","storage_shelf","storage_rack","provider","provider_face","fabricator","patterns",
-                "blank_pattern","encoded_pattern","mini_rack","compute_basic","demineralizer","demin_water","pg_mixer",
+            case "controller","generator","drive","terminal","manual","tower_casing","coolant",
+                "server_rack","storage_shelf","storage_rack","compute_shelf","provider","provider_face","fabricator","patterns",
+                "blank_pattern","encoded_pattern","mini_rack","compute_basic","demin_water",
                 "pg_concentrate","importer","exporter","external" -> true;
             default -> false;
         };
@@ -121,8 +122,8 @@ final class GuideScreen extends Screen {
         label(g,"ATALHOS",320,150,MUTED);
         label(g,"Ctrl+F  Buscar",320,164,INK);
         label(g,"Direito  Voltar",320,177,INK);
-        if(page.chapter==12){
-            button(g,320,192,88,"Projeto V8",()->go(new Page(12,"mixing_tower",-101)),false);
+        if(thermalChapter()){
+            button(g,320,192,88,"Conceito V8",()->go(new Page(page.chapter,page.item,-101)),false);
         }else if(page.item.isEmpty()){
             String target=id;
             button(g,320,192,88,"Abrir peça",()->visit(target),false);
@@ -164,8 +165,6 @@ final class GuideScreen extends Screen {
     private void visit(String id){int i=Guide.chapterOf(id);if(i>=0)go(new Page(i,id,0));}
     private static String example(String id){
         return switch(id){
-            case "drive"->"Exemplo: quatro Drives alinhados guardam 32 SSDs. Ligue o cabo no alto à esquerda e conecte a rede a um controlador compacto.";
-            case "server_rack"->"Complete um quadrado com o rack no alto à esquerda e três Drives. São 24 baias. Abra com Shift e mão vazia pela frente. Dispensa controlador compacto.";
             case "energy_card_1","energy_card_2","energy_card_3","energy_card_4"->"Bateria → Importador → cabo → Provedor → fornalha elétrica. Instale um cartão em cada ponta. A rede só retira o que a máquina aceita.";
             case "controller"->"Encoste o gerador, o Drive e o terminal em três faces. Coloque carvão no gerador e um SSD no Drive. Guarde pedra no terminal.";
             case "demineralizer"->"Forneça 2.000 FE. Use um balde de água na máquina. Espere um segundo e retire a água tratada com um balde vazio.";
@@ -175,19 +174,18 @@ final class GuideScreen extends Screen {
             case "external"->"Fixe no baú de minério. Ao retirar ferro do terminal, confira o saldo no baú. O ferro fica no baú até a retirada.";
             case "importer"->"Fixe na saída da fornalha. Escolha ferro no filtro. As barras produzidas passam da fornalha para o Drive.";
             case "exporter"->"Fixe no topo de uma fornalha abastecida. Filtre areia e confira se o vidro começa a ser produzido.";
-            case "cooling_plant"->"Para quatro radiadores, encoste uma bomba e abasteça com 4.000 mB de PG25. Ligue o tubo à traseira do rack.";
+            case "cooling_plant"->"Para quatro radiadores, encoste uma bomba e abasteça com 4.000 mB de PG25. Ligue o tubo à tomada térmica da segunda fileira.";
             case "generator"->"Coloque um gerador junto ao controlador e use um carvão. Confira no painel se a reserva de 10.000 FE diminui com o uso.";
             case "terminal","terminal_face"->"Instale um Drive e um SSD. Guarde 16 pedras e retire metade com o botão direito. Para liberar o terminal a um colega, use uma etiqueta com o nome dele. Repita para revogar.";
             case "patterns","patterns_face"->"Deixe um padrão em branco na rede. Abra Padrões, selecione a receita de gravetos pelo JEI ou EMI e grave no provedor.";
             case "mini_rack","compute_basic"->"Instale o servidor Basic no Mini Rack. Adicione um provedor e um Fabricador à rede. Grave tábuas e peça uma fabricação.";
             case "fabricator"->"Coloque o Fabricador ao lado do provedor. Com um tronco no SSD, grave a receita de tábuas e peça quatro unidades.";
-            case "compute_shelf"->"No gabinete 2×2, troque um Drive por esta bandeja. Sobram 16 baias e há uma fila de cálculo a mais.";
-            case "heat_sink"->"Encaixe atrás do rack com hardware básico. Abra o painel e confira se a cobertura alcança 100%. Se faltar capacidade, passe ao chiller.";
-            case "chiller"->"Encoste atrás do rack. Adicione um balde de PG25. Para ampliar, feche um circuito que passe pela bomba e pelo radiador.";
+            case "heat_sink"->"Encaixe na tomada térmica da segunda fileira de um rack básico. Abra o painel e confira se a cobertura alcança 100%. Se faltar capacidade, passe ao chiller.";
+            case "chiller"->"Encaixe na tomada térmica traseira. Adicione um balde de PG25. Para ampliar, feche um circuito que passe pela bomba e pelo radiador.";
             case "pump"->"Encoste uma bomba na central para operar até quatro radiadores. O quinto precisa da segunda bomba e de mais fluido.";
             case "radiator"->"Acrescente um radiador à central com bomba e abasteça com mais 1.000 mB. Veja a capacidade no painel.";
-            case "coolant_pipe"->"Ligue a central à parte traseira do rack por uma linha contínua. Confira no painel se o rack detectou a central.";
-            case "link_hub"->"Ligue duas fibras separadas nas laterais da central. Leve cada fibra ao topo de um rack diferente. Não faça ramificações.";
+            case "coolant_pipe"->"Ligue a central à tomada térmica da segunda fileira por uma linha contínua. Confira no painel se o rack detectou a central.";
+            case "link_hub"->"Ligue duas fibras separadas nas laterais da central. Leve cada fibra à tomada LINK roxa de um rack diferente, sem ramificações.";
             case "data_switch"->"Conecte DATA atrás e distribua o sinal pelas outras faces. A soma divide até 512 canais. Não encadeie switches.";
             case "wireless_terminal"->"Clique no terminal fixo com o portátil. Afaste-se 20 blocos e use-o no ar para abrir o estoque.";
             case "range_booster"->"Encoste um amplificador no terminal vinculado. Teste o portátil a 40 blocos. Com um amplificador, o alcance sobe para 64.";
@@ -210,11 +208,11 @@ final class GuideScreen extends Screen {
     private static final String[] NOTES={
         "Basic permite 1 via. Singularity permite 6. Cada via executa uma etapa de bancada em 10 ticks com GPU e Fabricators suficientes. Sem GPU, só uma via.",
         "64 gravetos exigem 16 etapas com tábuas prontas. Partindo de 8 troncos, some 8 etapas de tábuas. São 24 etapas para os mesmos 64 itens. O SSD guarda os itens.",
-        "CPU IV e GPU II liberam 3 vias. Com 2 Fabricators livres, só 2 trabalham. CPU VI com GPU V já atinge 6 vias. A GPU VI mantém esse teto.",
+        "Uma CPU IV e uma GPU II liberam 3 vias. Com 2 Fabricators livres, só 2 trabalham. Repetir módulos aumenta a soma de níveis.",
         "Cada NIC tem 4 portas. Com CPU VI e NIC II, o teto é 4 × 32 = 128 canais. Um cabo mais fraco ainda limita seu trecho.",
-        "A fonte recebe FE. Some 4 FE/t às quatro peças. No nível VI são 4 + 4 × 256 = 1.028 FE/t internos. Reserve energia extra para resfriar.",
+        "Some 4 FE/t ao consumo de todos os módulos e da NIC. Duas fontes somam potência. Reserve energia adicional para resfriar.",
         "Quatro vagas divididas entre capacidade e aceleração. Com 2 de cada, guarde 45 padrões e envie até 6 etapas de bancada por janela, se houver vias e máquinas.",
-        "Cada executor livre recebe um pedido. Um rack com uma bandeja aceita dois pedidos. A bandeja tem sua própria fila de 256 etapas e uma via. As memórias ficam separadas."
+        "Cada gabinete de processamento tem uma fila. A RAM somada limita etapas; CPU/GPU somadas limitam vias. Use outro gabinete ou Mini Rack para outra fila."
     };
     private void compare(int topic){go(new Page(page.chapter,"",-2-topic));}
     boolean comparing(int topic){return page.recipe==-2-topic;}
@@ -231,7 +229,7 @@ final class GuideScreen extends Screen {
             default -> new String[]{"Executor","Etapas","Vias"};
         };
         String[] levels={"I","II","III","IV","V","VI"};
-        for(int row=-1;row<(topic==5?5:topic==6?3:6);row++){
+        for(int row=-1;row<(topic==5?5:topic==6?2:6);row++){
             int t=row+1,y=29+t*12;
             if(row%2==0)g.fill(135,y-2,305,y+10,0xff273e4d);
             String[] cells=row<0?cols:switch(topic){
@@ -241,7 +239,7 @@ final class GuideScreen extends Screen {
                 case 3 -> new String[]{levels[row],""+ServerRack.PORT[t],""+(ServerRack.PORT[t]*4)};
                 case 4 -> new String[]{levels[row],""+ServerRack.SUPPLY[t],""+ServerRack.WATTS[t]};
                 case 5 -> new String[]{row+" / "+(4-row),""+(9+18*row),""+(8-row)};
-                default -> new String[][]{{"Mini Rack","256","1"},{"Bandeja","256","1"},{"Rack VI","1.536","6"}}[row];
+                default -> new String[][]{{"Mini Rack","256","1"},{"Gabinete","Soma RAM","CPU/GPU"}}[row];
             };
             for(int j=0;j<3;j++)label(g,cells[j],new int[]{137,196,253}[j],y,row<0?TEAL:INK);
         }
@@ -252,11 +250,12 @@ final class GuideScreen extends Screen {
     }
     boolean rear;
     boolean preview(){return page.recipe==-101||page.recipe==-102;}
+    private boolean thermalChapter(){return page.chapter==Guide.chapterOf(Pg25Mixer.ID)||page.chapter==Guide.chapterOf(Pg25Tower.SMALL);}
     private void previewPg(GuiGraphics g){
         boolean mixer=page.recipe==-101;
-        label(g,"PROJETO V8   /   PRÉVIA",137,12,0xffffc37c);
-        button(g,137,29,130,"Misturador de PG25",()->go(new Page(12,"mixing_tower",-101)),mixer);
-        button(g,270,29,144,"Torre de refrigeração",()->go(new Page(12,"mixing_tower",-102)),!mixer);
+        label(g,"ILUSTRAÇÕES DO CONCEITO V8",137,12,0xffffc37c);
+        button(g,137,29,130,"Misturador de PG25",()->go(new Page(page.chapter,page.item,-101)),mixer);
+        button(g,270,29,144,"Torre de refrigeração",()->go(new Page(page.chapter,page.item,-102)),!mixer);
         var texture=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Nexus.ID,
             "textures/gui/pg25_"+(mixer?"mixer":"cooler")+(rear?1:0)+".png");
         g.blit(texture,137,51,144,108,0f,0f,512,384,512,384);
@@ -264,12 +263,12 @@ final class GuideScreen extends Screen {
         button(g,211,164,70,"Traseira",()->rear=true,rear);
         label(g,mixer?"Mistura":"Resfriamento",289,53,TEAL);
         String lesson=mixer?(rear?"Azul recebe água tratada. Roxo recebe concentrado. Amarelo recebe FE. Verde envia PG25 morno à torre.":
-            "O agitador combina 750 mB de água tratada e 250 mB de concentrado. A saída prevista é 1.000 mB de PG25 morno."):
-            (rear?"O duto duplo distribui frio e traz o retorno quente. A reposição entra no estágio morno. A perda prevista é 40% por circulação.":
+            "O agitador combina 750 mB de água tratada e 250 mB de concentrado para produzir 1.000 mB de PG25 morno."):
+            (rear?"O duto duplo envia PG25 frio e traz o retorno quente. A reposição entra no estágio morno. Cada circulação consome 40% do volume.":
             "O radiador resfria o retorno quente até morno. O compressor resfria o morno até frio. Só então o PG25 volta aos racks.");
         g.drawWordWrap(font,Component.literal(lesson),289,69,122,INK);
-        label(g,"Ainda sem montagem no mundo.",137,191,MUTED);
-        button(g,306,187,108,"Versão jogável",()->go(new Page(12,"mixing_tower",-1)),false);
+        String target=mixer?Pg25Mixer.ID:Pg25Tower.SMALL;
+        button(g,306,187,108,"Montagem 3D",()->go(new Page(Guide.chapterOf(target),target,-1)),false);
     }
     private void operation(GuiGraphics g){
         label(g,"Operação térmica",137,16,TEAL);
@@ -277,11 +276,15 @@ final class GuideScreen extends Screen {
             case "pg25_mixer"->"Complete a estrutura de 3×2×2. Coloque o controlador no centro superior frontal. Ligue cada fluido na porta traseira da sua cor e FE na amarela. Abra o painel pela frente.";
             case "pg_mixer"->"Clique com 4 açúcares, depois com 1 bola de slime e 1 redstone. Forneça 250 mB de água tratada e 1.000 FE para obter 250 mB de concentrado. Shift e mão vazia retiram sobras.";
             case "demineralizer"->"Use um balde de água e forneça 2.000 FE. Retire 1.000 mB com o balde vazio. A 25%, com abastecimento contínuo, sai um balde a cada quatro segundos.";
-            default->"Com dois andares, 750 mB de água tratada, 250 mB de concentrado e 4.000 FE rendem 1.000 mB de PG25. Circuito só mostra os estágios. Os dutos de retorno ainda estão em desenvolvimento.";
+            case Pg25Tower.SMALL,Pg25Tower.MEDIUM,Pg25Tower.LARGE->"Ligue PG25 morno, FE e duto duplo atrás. Abra o painel pela frente. A reserva elétrica dura cerca de 30 s em regime nominal. Mantenha a reposição de PG25.";
+            default->"Na torre de produção antiga, 750 mB de água tratada, 250 mB de concentrado e 4.000 FE rendem 1.000 mB de PG25. Retire o fluido pela saída do controlador.";
         };
         g.drawWordWrap(font,Component.literal(instruction),137,34,166,INK);
         label(g,"Painel",137,113,TEAL);
-        g.drawWordWrap(font,Component.literal("Clique com a mão vazia. Passe o mouse sobre FE e tanques. Auto usa os recursos disponíveis. Pausar conserva os insumos. Saída cheia? Retire o produto."),137,127,166,INK);
+        String panel=Pg25Tower.isTower(page.item)?
+            "Passe o mouse sobre FE e tanques. Veja o fluxo no painel. Se estiver zerado, confira o duto, o gabinete e a reposição." :
+            "Clique com a mão vazia. Passe o mouse sobre FE e tanques. Auto usa os recursos disponíveis. Pausar conserva os insumos. Saída cheia? Retire o produto.";
+        g.drawWordWrap(font,Component.literal(panel),137,127,166,INK);
         button(g,137,195,158,"< Exemplo",()->go(new Page(page.chapter,page.item,-1)),false);
     }
     private void back(){typing=false;query="";resetScene();if(!history.isEmpty())page=history.pop();else page=new Page(0,"",0);}
@@ -354,7 +357,7 @@ final class GuideScreen extends Screen {
             button(g,137,37,79,"Função",()->go(new Page(page.chapter,page.item,0)),!demo);
             button(g,220,37,82,"Exemplo",()->go(new Page(page.chapter,page.item,-1)),demo);
             if(demo&&supported(page.item)){
-                if(page.chapter==12)button(g,312,37,102,"Projeto V8",()->go(new Page(12,"mixing_tower",-101)),false);
+                if(thermalChapter())button(g,312,37,102,"Conceito V8",()->go(new Page(page.chapter,page.item,-101)),false);
                 else label(g,"MONTAGEM 3D",319,41,TEAL);
                 build(g);
             }else{
@@ -396,8 +399,8 @@ final class GuideScreen extends Screen {
                 icon(g,245,140,Guide.item("demin_water").getDefaultInstance());
             }else if(page.item.equals("coolant")||page.item.equals("pg_concentrate")){
                 boolean pg=page.item.equals("coolant");
-                label(g,pg?"Torre PG25":"Misturador químico",137,118,TEAL);
-                icon(g,137,139,Guide.item(pg?"mixing_tower":"pg_mixer").getDefaultInstance());
+                label(g,pg?"Misturador PG25":"Misturador químico",137,118,TEAL);
+                icon(g,137,139,Guide.item(pg?Pg25Mixer.ID:"pg_mixer").getDefaultInstance());
                 label(g,pg?"1.000 mB":"250 mB",162,144,INK);
                 icon(g,245,139,Guide.item(page.item).getDefaultInstance());
             }else if(Guide.beyondBench(page.item)){

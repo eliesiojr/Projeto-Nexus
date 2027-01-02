@@ -48,20 +48,47 @@ final class Cable extends DeviceBlock {
     }
     static boolean accepts(BlockState target,Direction direction){
         if(!(target.getBlock() instanceof DeviceBlock block))return false;
+        if(target.hasProperty(Cabinet.NET_PORT)){
+            int port=target.getValue(Cabinet.NET_PORT);
+            if(port!=0||block instanceof ServerRack||target.getValue(Cabinet.THERMAL_PORT)||!block.kind.equals("drive")||target.getValue(ServerRack.HARDWARE)>0)
+                return Cabinet.socket(port,target.getValue(BlockStateProperties.HORIZONTAL_FACING),direction.getOpposite());
+        }
         return !(block instanceof ScreenPlate && block.kind.equals("provider")) ||
             target.getValue(BlockStateProperties.FACING)==direction.getOpposite();
+    }
+    private static boolean separate(BlockGetter world,BlockPos p,Direction side){
+        if(side.getAxis().isVertical())return false;
+        for(var dir:Direction.values()){
+            if(dir==Direction.DOWN)continue;
+            var a=world.getBlockState(p.relative(dir));
+            if(!a.hasProperty(Cabinet.NET_PORT))continue;
+            int port=a.getValue(Cabinet.NET_PORT);
+            if(Cabinet.psuSlot(port)==0||!Cabinet.socket(port,a.getValue(BlockStateProperties.HORIZONTAL_FACING),dir.getOpposite()))continue;
+            var right=a.getValue(BlockStateProperties.HORIZONTAL_FACING).getCounterClockWise();
+            if(side!=(Cabinet.psuSlot(port)==1?right:right.getOpposite()))continue;
+            var b=world.getBlockState(p.relative(dir).relative(side));
+            if(b.hasProperty(Cabinet.NET_PORT)&&b.getValue(Cabinet.NET_PORT)==(port^1)
+                &&a.getValue(BlockStateProperties.HORIZONTAL_FACING)==b.getValue(BlockStateProperties.HORIZONTAL_FACING))return true;
+        }
+        return false;
+    }
+    private static BlockState connections(BlockState state,BlockGetter world,BlockPos p){
+        for(var d:Direction.values()){
+            var n=world.getBlockState(p.relative(d));
+            state=state.setValue(ENDS.get(d),accepts(n,d)&&(!(n.getBlock() instanceof Cable)||!separate(world,p,d)));
+        }
+        return state;
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext ctx){
         BlockPos p=ctx.getClickedPos();
         var world=ctx.getLevel();
         var s=defaultBlockState().setValue(MOUNT,choose(world,p,ctx.getClickedFace().getOpposite()));
-        for(var d:Direction.values())s=s.setValue(ENDS.get(d),accepts(world.getBlockState(p.relative(d)),d));
-        return s;
+        return connections(s,world,p);
     }
     @Override protected BlockState updateShape(BlockState state,Direction dir,BlockState adjacent,
             LevelAccessor world,BlockPos here,BlockPos there){
         var side=state.getValue(MOUNT).side;
-        var s=state.setValue(ENDS.get(dir),accepts(adjacent,dir));
+        var s=connections(state,world,here);
         return side==dir || side==null?s.setValue(MOUNT,choose(world,here,side)):s;
     }
 
@@ -79,7 +106,7 @@ final class Cable extends DeviceBlock {
             int bit=1<<d.ordinal();
             lines|=bit;
             if(!next.is(state.getBlock()))sockets|=bit;
-            if((next.hasProperty(MOUNT) && next.getValue(MOUNT)!=mount) || next.getBlock() instanceof ScreenPlate || next.getBlock() instanceof DeviceBlock device && (device.kind.equals("link_hub")||device.kind.equals("controller")||device.kind.equals("data_switch")))centered|=bit;
+            if(next.hasProperty(Cabinet.NET_PORT) || (next.hasProperty(MOUNT) && next.getValue(MOUNT)!=mount) || next.getBlock() instanceof ScreenPlate || next.getBlock() instanceof DeviceBlock device && (device.kind.equals("link_hub")||device.kind.equals("controller")||device.kind.equals("data_switch")))centered|=bit;
         }
         return new Layout(mount,lines,sockets,centered);
     }

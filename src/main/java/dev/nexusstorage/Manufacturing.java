@@ -95,10 +95,12 @@ final class Manufacturing {
             worker.recipes.subList(1,worker.recipes.size()).clear();worker.totalSteps=1;
             worker.setChanged();return "Última etapa em andamento. Aguardando retorno";
         }
+        if(worker.legacyOrder())Grid.invalidate();
         worker.recipes.clear();worker.resetDispatch();return "Pedido cancelado";
     }
     private static void finishStep(Grid g,Device rack){
         var id=rack.recipes.removeFirst();
+        if(rack.is("compute_shelf")&&rack.recipes.isEmpty())Grid.invalidate();
         if(rack.recipes.isEmpty() && rack.notifyDone){
             rack.notifyDone=false;
             var player=g.level.getServer().getPlayerList().getPlayer(rack.owner);

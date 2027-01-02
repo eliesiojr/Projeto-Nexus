@@ -28,22 +28,24 @@ final class Guide {
             "energy_card_1 energy_card_2 energy_card_3 energy_card_4"),
         chapter("Troca de SSD","Abra o Drive. Selecione a origem laranja e depois o destino verde. Confira o papel e confirme no botão verde. O excedente fica na origem. Para ejetar, use Shift e clique na baia.",
             "ssd_4k ssd_16k ssd_64k ssd_256k ssd_1m ssd_4m ssd_16m ssd_64m ssd_256m"),
-        chapter("Servidores","No rack de processamento, instale CPU, RAM, NIC e fonte. GPU opcional. Ligue FE e refrigere o gabinete. Shift e mão vazia retiram a peça apontada.",
-            "server_rack heat_sink chiller pump radiator coolant_pipe data_switch link_hub"),
-        chapter("CPU e RAM","A CPU limita os canais do rack. A RAM é obrigatória. Cada nível de RAM libera 256 etapas. A GPU permite usar mais fabricadores no mesmo ciclo, até o limite da CPU.",
+        chapter("Servidores","Instale CPU e RAM em posições frontais distintas. A GPU é opcional. Atrás, instale uma NIC no controlador e até duas fontes na fileira inferior. Ligue FE e refrigere.",
+            "server_rack heat_sink chiller pump radiator coolant_pipe data_switch link_hub cooling_plant"),
+        chapter("CPU e RAM","CPUs somam canais e vias, RAMs somam 256 etapas por nível, GPUs somam vias até o limite da CPU. Uma fila por gabinete. NIC, fontes e calor limitam os recursos.",
             "cpu_1 cpu_2 cpu_3 cpu_4 cpu_5 cpu_6 ram_1 ram_2 ram_3 ram_4 ram_5 ram_6"),
-        chapter("GPU e NIC","Ligue DATA nas quatro laterais. Cada porta respeita a NIC e o cabo. No topo, conecte uma fibra exclusiva à central LINK.",
+        chapter("GPU e NIC","DATA: duas tomadas no topo e duas atrás na primeira fileira. LINK: à esquerda, sob o 2×2 ou atrás da fileira inferior do 2×3. Use fibra exclusiva.",
             "gpu_1 gpu_2 gpu_3 gpu_4 gpu_5 gpu_6 nic_1 nic_2 nic_3 nic_4 nic_5 nic_6"),
-        chapter("Gabinetes","Alinhe duas colunas de Drives com 2 ou 3 andares. Para processar, substitua o Drive superior esquerdo pelo rack. Ele assume o controle. Abra pela frente com Shift e mão vazia.",
+        chapter("Gabinetes","Monte 2×2 ou 2×3 com o rack no alto à esquerda. Abra a frente com Shift e mão vazia. Cada posição aceita até oito SSDs ou um módulo CPU, RAM ou GPU. Tipos podem se repetir.",
             "compute_shelf storage_rack storage_shelf"),
-        chapter("Central térmica","O misturador 3×2×2 fabrica PG25. As torres em V resfriam gabinetes por duto duplo; a central e a torre antigas permanecem compatíveis.",
-            "cooling_plant demineralizer demin_water pg_mixer pg_concentrate tower_casing mixing_tower pg25_mixer pg25_casing pg25_water_port pg25_concentrate_port pg25_output_port pg25_energy_port pg25_tower_small pg25_tower_medium pg25_tower_large pg25_tower_casing pg25_tower_makeup pg25_tower_energy pg25_tower_dual pg25_dual_pipe coolant"),
+        chapter("Mistura de PG25","Use água tratada e concentrado no misturador 3×2×2 para obter PG25 morno. Leve a saída à tomada verde de reposição da torre em V.",
+            "demineralizer demin_water pg_mixer pg_concentrate tower_casing mixing_tower pg25_mixer pg25_casing pg25_water_port pg25_concentrate_port pg25_output_port pg25_energy_port"),
         chapter("Acesso sem fio","Clique no terminal da rede com o portátil para vincular. Use no ar para abrir. A rede e o terminal precisam estar carregados.",
             "wireless_terminal range_booster dimensional_relay"),
-        chapter("Fontes","O rack recebe FE pela fonte. Para mais refrigeração, feche um anel com bomba e radiador.",
+        chapter("Fontes","As fontes somam o teto interno. Ligue FE externo à tomada amarela à direita, sob o 2×2 ou atrás da fileira inferior do 2×3. Esquerda e direita são vistas da frente.",
             "psu_1 psu_2 psu_3 psu_4 psu_5 psu_6"),
         chapter("Automação","Ligue o cabo por trás. Clique na máquina com a amostra e abra o painel com mão vazia. A seta aponta para a frente de trabalho.","formation_plane annihilation_plane stock_interface level_emitter"),
-        chapter("Ressonância","Procure matrizes nas ilhas externas do End. Libere espaço ao redor para cultivar cristais. Use fragmentos na prensa para o último nível.","circuit_press etched_board resonant_shard resonant_crystal resonant_matrix matrix_extractor resonant_chip")
+        chapter("Ressonância","Procure matrizes nas ilhas externas do End. Libere espaço ao redor para cultivar cristais. Use fragmentos na prensa para o último nível.","circuit_press etched_board resonant_shard resonant_crystal resonant_matrix matrix_extractor resonant_chip"),
+        chapter("Torres PG25","Ligue o duto duplo da torre a uma das duas tomadas traseiras na segunda fileira do gabinete. A torre tem cerca de 30 s de reserva elétrica em regime nominal, com reposição de PG25.",
+            "pg25_tower_small pg25_tower_medium pg25_tower_large pg25_tower_casing pg25_tower_makeup pg25_tower_energy pg25_tower_dual pg25_dual_pipe coolant")
     );
     static List<String> keys(){return chapters.stream().flatMap(c->c.keys.stream()).toList();}
     static Item item(String key){return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Nexus.ID,key));}
@@ -90,8 +92,7 @@ final class Guide {
             case "resonant_shard"->"Minere os cristais ao redor da matriz. Processe um fragmento por vez na prensa.";
             case "matrix_extractor"->"Clique com o botão direito na matriz para movê-la. Durabilidade de 16 extrações.";
             case "storage_rack"->"Modelo antigo. Use o Drive modular para novos gabinetes.";
-            case "storage_shelf"->"Expansão antiga. Agora use um Drive modular.";
-            case "compute_shelf"->"Uma fila adicional de até 256 etapas. Instale no servidor de processamento. Consome dois canais.";
+            case "storage_shelf","compute_shelf"->"Até oito SSDs ou um módulo CPU, RAM ou GPU. As linhas abaixo do módulo integram sua carcaça. Módulos repetidos somam recursos no controlador.";
             case "manual"->"Use o livro para abrir o guia. Escolha um capítulo e clique em um ícone. Na receita, clique nos ingredientes Nexus para ver como produzi-los. Voltar retorna à página anterior.";
             case "logic"->"Primeiro circuito da rede. Faça cinco para o controlador, o Drive, o terminal e o núcleo de 1K. Comece juntando quartzo, ouro e redstone.";
             case "analyzer"->"Clique em um aparelho ou cabo para medir os canais locais e os canais da rede. Também mostra a carga do controlador.";
@@ -99,7 +100,7 @@ final class Guide {
             case "controller"->"Distribui 16 canais e recebe energia FE. Use um por rede. Se dois controladores se tocarem pelo cabo, separe as redes.";
             case "energy_card_1","energy_card_2","energy_card_3","energy_card_4"->"Instale na face. Limite compartilhado de "+EnergyRoute.rate(item(id).getDefaultInstance())+" FE/t. O armazenamento externo permite inverter o fluxo. Cartões no cabo ainda alimentam o controlador.";
             case "generator"->"Abra com a mão vazia. Encoste no controlador ou use cabos com cartões. Clique com carvão ou carvão vegetal para adicionar 10.000 FE por unidade. Reabasteça quando os terminais desligarem.";
-            case "drive"->"Oito SSDs por módulo. Alinhe quatro ou seis Drives em duas colunas. Conecte DATA no alto à esquerda. Sozinho, clique com um SSD para instalar.";
+            case "drive"->"Instale até oito SSDs. Num gabinete com rack, a posição também pode receber um módulo CPU, RAM ou GPU no lugar dos SSDs. Para agrupar só Drives, alinhe duas colunas e ligue dados no alto à esquerda.";
             case "terminal","terminal_face"->"Na Rede, clique para retirar e clique de novo para guardar. O botão direito pega metade. Shift + clique guarda a pilha do inventário. Use o botão do meio para pedir."+(id.endsWith("face")?" Versão fina de face.":"");
             case "case"->"Invólucro reutilizável. No Drive, escolha um SSD vazio e confirme duas vezes na picareta. Deixe dois espaços no inventário para a carcaça e o núcleo.";
             case "external"->"Os dois contatos permitem consultar e retirar itens do baú sem ocupar bytes no SSD. Se o baú for removido, seu conteúdo deixa de aparecer na rede.";
@@ -129,16 +130,19 @@ final class Guide {
             case "ceramic"->"Placas isolantes para a fibra avançada e o núcleo quântico. Prepare gelo compactado e fragmentos de prismarinho.";
             case "quantum"->"Componente para a fibra quântica e o núcleo de 64M. Reserve quatro unidades para a matriz singular.";
             case "singular"->"Última etapa dos materiais. Combine a matriz com três núcleos de 64M para montar o núcleo de 256M. Depois encaixe em uma carcaça.";
-            case "server_rack"->"Monte 2×2 ou 2×3. Instale CPU, RAM, NIC e fonte. GPU opcional. Forneça FE e refrigeração. Clique no centro para ver o painel e na dobradiça para fechar.";
-            case "link_hub"->"Até quatro racks. Ligue uma fibra sem ramificações de cada lateral ao topo do respectivo rack.";
+            case "server_rack"->"Controlador no alto à esquerda do 2×2 ou 2×3. Sua bandeja também aceita até oito SSDs ou um módulo CPU, RAM ou GPU. Atrás: NIC no controlador e até duas fontes na fileira inferior.";
+            case "link_hub"->"Até quatro racks. Ligue uma fibra sem ramificações de cada lateral da central à tomada LINK roxa de cada gabinete.";
             case "data_switch"->"Entrada na traseira. Divide até 512 canais entre as outras faces. Use um switch por caminho.";
-            case "heat_sink"->"Encaixe na traseira do controlador, no topo livre ou sob a coluna principal. Dissipa 96. Use um por servidor.";
-            case "chiller"->"Use água desmineralizada ou refrigerante. Com refrigerante dissipa 384 ou 1200 em anel. Drene com um balde.";
-            case "pump","radiator","coolant_pipe"->"Na central, encoste os módulos e use o tubo até o rack. No chiller local, feche um anel com bomba e radiador.";
+            case "heat_sink"->"Encaixe diretamente em uma tomada térmica traseira da segunda fileira. Dissipa 96. Use um por servidor.";
+            case "chiller"->"Encaixe em uma tomada térmica traseira da segunda fileira. Com refrigerante dissipa 384 ou 1200 em anel. Drene com um balde.";
+            case "pump","radiator","coolant_pipe"->"Na central, encoste os módulos e ligue o tubo a uma tomada térmica traseira. No chiller local, feche um anel com bomba e radiador.";
             case "cooling_plant"->"Ligue o tubo térmico ao rack. Abasteça com 1.000 mB por radiador. Até 16 radiadores e quatro por bomba.";
             case "demineralizer"->"Conecte água e energia. Produz 1.000 mB de água tratada por segundo por 2.000 FE.";
-            case "demin_water"->"Água do desmineralizador. Dissipa 720 por radiador ou alimenta o misturador e a torre.";
-            case Pg25Tower.SMALL,Pg25Tower.MEDIUM,Pg25Tower.LARGE->"Torre em V de tamanho fixo. Complete a estrutura vazada e ligue PG25 morno, FE e duto duplo traseiro.";
+            case "demin_water"->"Água do desmineralizador. Alimente o misturador químico e o misturador PG25. Na central antiga, dissipa 720 por radiador.";
+            case Pg25Tower.SMALL,Pg25Tower.MEDIUM,Pg25Tower.LARGE->{
+                var size=Pg25Tower.layout(id);
+                yield "Torre em V: "+size.w()+" × "+size.depth()+" × "+size.h()+" (L × P × A). Complete a estrutura vazada e conecte PG25 morno, FE e duto duplo pelas tomadas traseiras.";
+            }
             case Pg25Tower.CASING->"Carcaça da torre em V; revela o trecho do modelo ao formar.";
             case Pg25Tower.MAKEUP->"Entrada traseira de reposição PG25.";
             case Pg25Tower.ENERGY->"Entrada traseira de FE.";
@@ -151,10 +155,10 @@ final class Guide {
             case "pg25_output_port"->"Saída de PG25: centro inferior traseiro.";
             case "pg25_energy_port"->"Entrada FE: centro superior traseiro.";
             case "pg_mixer"->"4 açúcares, 1 slime, 1 redstone e 250 mB de água tratada geram 250 mB de concentrado por 1.000 FE.";
-            case "pg_concentrate"->"Produza no misturador químico. Bombeie para o controlador da torre.";
+            case "pg_concentrate"->"Produza no misturador químico. Leve à porta roxa do misturador PG25. A torre de produção antiga recebe no controlador.";
             case "tower_casing"->"Faça anéis 3×3 com centro vazio. Substitua o meio de uma lateral da base pelo controlador voltado para fora.";
-            case "mixing_tower"->"Monte 2 a 6 andares. Cada andar acima da base libera 1.000 mB/s. Ligue FE e os dois fluidos no controlador.";
-            case "coolant"->"PG25 da torre. 750 mB de água tratada e 250 mB de concentrado rendem 1.000 mB por 4.000 FE.";
+            case "mixing_tower"->"Torre de produção antiga. Monte 2 a 6 andares. Cada andar acima da base libera 1.000 mB/s. Ligue FE e os dois fluidos no controlador.";
+            case "coolant"->"Produza 1.000 mB de PG25 de reposição com 750 mB de água tratada, 250 mB de concentrado e 4.000 FE no misturador PG25.";
             default->throw new IllegalArgumentException(id);
         };
     }

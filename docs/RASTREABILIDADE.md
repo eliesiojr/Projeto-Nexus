@@ -1,5 +1,53 @@
 # Nexus • Decisões e histórico até Dev.29
 
+## UI-30 — Interfaces e manual da prévia (02/01/2027)
+
+**Regra:** preservar layout aprovado dos gabinetes; atualizar informação funcional e manual para física real. **Implementação:** diagnóstico de hardware e SSD, rota FE independente de DATA, tanques PG25 e navegação do livro. **Teste:** 42/42 GameTests, core, modelos, handoff, JAR íntegro e GUIDE_3D_PASS. **Limitação:** exemplo da torre no livro renderiza material branco, sem alteração do modelo real; corrigir em próxima revisão. **Evidência:** [ui30.txt](evidencias/interfaces/ui30.txt). **Entrega:** prévia 0.1.0-dev.30-test.1, não substituir Dev.29; instruções em [TESTE_DEV30.md](TESTE_DEV30.md). **Próxima etapa:** balanceamento, medir limites antes de alterar parâmetros.
+
+## FLUXO-RETOMADA — 02/01/2027
+
+**Decisão do usuário:** aproximando-se do limite de tokens, parar em ponto seguro e atualizar os documentos de continuidade para outra IA. **Regra:** checkpoint da etapa, última base validada separada do WIP, branch/SHA, testes reais e próxima ação; sem integração/publicação prematura. **Evidência:** `AGENTS.md`, `docs/MODELOS_E_PLUGINS.md` e `RETOMADA.md`. GAB-09 permanece WIP com três falhas na primeira rodada de GameTests; não houve commit/push. **Próxima ação:** seguir o checkpoint de GAB-09 e validar a nova rodada.
+
+## ENTREGA-TESTE-01 — 02/01/2027
+
+**Decisão do usuário:** disponibilizar versão jogável de teste após finalizar interfaces e manual (etapa 4), antes do balanceamento e demais prioridades. **Regra:** prévia separada da produção, testada e com limitações documentadas; não promover main. **Estado:** planejada; não publicada. **Próxima ação:** aprovar GAB-09, finalizar interfaces/manual e preparar a prévia; depois prosseguir com as demais pendências, incorporando feedback do teste.
+
+## GAB-10 — Revisão do painel frontal
+
+**Decisão do usuário:** desenho GAB-09 frontal rejeitado; restaurar referência original de bandejas horizontais. NIC e duas fontes permanecem na traseira. **Implementação:** recuperar escala e densidade visual dos componentes sem alterar quantidade ou acesso ao inventário; linhas de serviço integram o único módulo, não acrescentam entradas. **Estado:** 42/42 GameTests, core, JAR, modelos, handoff e GAB10_CLIENT_PASS confirmados; capturas frente/aberto verificadas. Usuário aprovou em 02/01/2027. **Evidência:** [GAB-10](evidencias/gabinetes/gab10.txt). **Próxima ação:** concluir interfaces/manual e fornecer a prévia de teste.
+
+## GAB-09 - Endereçamento físico e encaixes
+
+**Decisões anteriores:** quatro DATA, duas térmicas duplas, LINK/FE abaixo no compacto e na última fileira traseira no alto. **Implementação em progresso:** projeção dos vizinhos físicos para o controlador, FE revalidada ao desformar, isolamento entre cabos LINK/FE adjacentes, acesso NIC superior e duas fontes inferiores na traseira, conectores em relevo. Dissipadores e chillers locais compartilham alternativamente as tomadas térmicas sem criar portas falsas. **Evidência:** [GAB-09](evidencias/gabinetes/gab09.txt). **Estado:** 42/42 GameTests, core, JAR e verificações estáticas aprovados em 02/01/2027. Corrigida recuperação traseira indevida de bandeja computacional desformada; fixtures de ruptura de cluster alinhadas às conexões físicas. Dois clientes GAB09_CLIENT_PASS e cinco vistas reais inspecionadas, aprovação visual pendente. **Próxima ação:** solicitar aprovação; depois interfaces e manual.
+
+## GAB-08B - Controlador frontal modular
+
+**Decisão:** cumprir a configuração livre de GAB-06 e preservar o inventário já existente. **Implementação:** uma única modalidade por posição frontal, controlador independente da função da sua bandeja, recuperação local de peças antigas, fila nova por controlador, custo uniforme das bandejas. As filas antigas podem terminar/cancelar, não recebem novos pedidos. **Evidência:** [GAB-08B](evidencias/gabinetes/gab08b.txt). **Estado:** 42 GameTests, regras core, JAR, modelos e handoff aprovados; cliente real CABINET_PASS, inspeção interna das vistas abertas e fechadas aprovada; portas distribuídas e design final pendentes. **Próxima ação:** GAB-09 e validação visual completa.
+
+## GAB-08A - Bandejas não controladoras intercambiáveis
+
+**Decisão:** concretizar a liberdade de configuração confirmada em GAB-06 em uma subetapa coerente. **Implementação:** drive, storage_shelf e compute_shelf podem assumir o mesmo modo SSD ou um módulo CPU/RAM/GPU; bloqueio de coexistência, persistência do inventário, recursos do servidor somados e estado visual unificado. **Limites:** controlador frontal anterior, custos/filas legadas e portas DATA/LINK/FE ainda serão corrigidos. **Evidência:** [GAB-08A](evidencias/gabinetes/gab08a.txt). **Estado:** 41 GameTests e regras core aprovados, verificador de modelos e handoff aprovados; cliente real CABINET_PASS e inspeção interna de duas capturas aprovados; sem design final ou publicação. **Próxima ação:** GAB-08B — controlador e migração, seguido do mapeamento de portas e revisão visual.
+
+## GAB-08 - Modularização frontal (não concluída)
+
+**Decisão anterior do usuário:** liberdade de composição e repetição de módulos em quatro/seis posições (GAB-06), fontes aditivas e LINK/FE na base do compacto (GAB-04). **Tentativa:** três frentes paralelas para lógica, modelos e testes; execução interrompida antes da integração, incluindo limite de uso reportado por um subagente. **Evidência:** [GAB-08](evidencias/gabinetes/gab08.txt), [diff parcial](evidencias/gabinetes/gab08-interrompido.patch). **Estado:** alterações incompletas preservadas como patch, não aplicadas à árvore produtiva; código restaurado para 8ff7eb2. **Próxima ação:** concluir e testar a menor unidade coerente de modularidade, validar todos os casos de migração e portas físicas; pedir aprovação visual apenas com modelos reais do cliente. Sem PR ou publicação.
+
+## GAB-07 - Traseira funcional e trabalho paralelo
+
+**Decisão:** implementar os três compartimentos traseiros já aprovados e seguir a solicitação de usar subagentes para tarefas independentes, conforme [modelos e plugins](MODELOS_E_PLUGINS.md). **Implementação:** separar NIC/fontes do inventário frontal e das baias de SSD; migrar as peças existentes, manter fontes independentes e aplicar acesso físico traseiro com indicadores 3D por posição. **Limites:** a distribuição DATA/LINK/FE e as posições frontais inteiramente intercambiáveis são etapas subsequentes; o design final ainda exige aprovação. **Validação:** 40 GameTests, verificação dos recursos e cliente real PG25 com as duas fontes e com uma fonte. **Evidência:** [GAB-07](evidencias/gabinetes/gab07.txt).
+
+## GAB-06 - Configuração livre e recursos aditivos
+
+**Decisão do usuário (01/01/2027):** permitir a repetição de bandejas CPU, RAM e GPU e combinar tipos de hardware conforme a necessidade. Manter quatro ou seis posições físicas, armazenamento intercambiável e NIC/fontes atrás conforme o projeto aprovado. **Motivo:** especializar gabinetes para rede, processamento ou armazenamento sem combinação fixa. **Regra técnica experimental:** capacidade CPU somada limitada a 2.048 e às quatro DATA da NIC; etapas = 256 por nível de RAM somado; vias = mínimo entre níveis CPU somados e níveis GPU somados + 1, mínimo 1; consumo de todos os componentes e potência limite das fontes. **Estado:** subetapa de implementação com compute_shelf configurável, ainda com controlador frontal anterior e fila genérica histórica. **Evidência:** [GAB-06](evidencias/gabinetes/gab06.txt). **Próxima ação:** uniformizar as quatro/seis posições, migrar hardware preservando os itens, implementar portas e modelos finais, validar e solicitar aprovação visual. Sem publicação nem conclusão da prioridade 3.
+
+## GAB-05 - Conexão física e atualização única dos gabinetes
+
+**Decisão do usuário:** atualizar diretamente os gabinetes, sem modo paralelo para saves de teste. **Implementação parcial:** as duas tomadas PG25 são funcionais na segunda fileira; só gabinete completo, mesma propriedade e face traseira. V8 não usa adjacência como atalho, e o duto pode ligar as duas tomadas sem duplicar demanda. **Evidência:** [GAB-05](evidencias/gabinetes/gab05.txt), 38 GameTests e cliente real. **Limite:** as rotas DATA/LINK/FE e acessórios de refrigeração não PG25 ainda precisam de reposicionamento no novo modelo; não é uma arquitetura de migração alternativa. **Próxima ação:** completar mapeamento e bandejas, testar e solicitar aprovação visual final.
+
+## GAB-04 - Duas fontes aditivas e conectores do compacto
+
+**Decisão do usuário (01/01/2027):** somar as duas fontes; ao retirar uma, continuar somente se a outra sustenta a carga. No compacto 2×2, LINK e FE na base, exigindo passagem no piso. **Motivo:** expansão sem perder adjacência lateral e sem disputar as quatro faces traseiras. **Impacto:** compartimento de fonte secundário e endereçamento físico distribuído; revisão da montagem, rede, persistência e modelos. **Estado:** prioridade 3 em desenvolvimento na branch feature/hardware-gabinetes, baseada no PR #10. A aprovação visual das torres está concluída; a do rack está pendente. **Evidência:** [GAB-04](evidencias/gabinetes/gab04.txt), 38 GameTests. **Próxima ação:** confirmar migração de racks antigos e implementar endereçamento físico, bandejas e modelos.
+
 ## TER-24 - Conexões traseiras em 3D
 
 **Decisão do usuário:** entradas salientes e duas linhas muito próximas, como na referência de 01/01/2027. **Implementação:** flange com fixadores, cavidades coloridas, duto pareado contínuo com abraçadeiras e junções escuras; azul em cima, laranja embaixo. **Impacto:** somente modelos e teste de cliente; três tomadas físicas da torre e uma tomada térmica nativa por rack mantidas. **Evidência:** [TER-24](evidencias/pg25/ter24.txt). **Estado:** aprovado pelo usuário em 01/01/2027; integrar à develop e iniciar hardware/gabinetes. **Limites:** acabamento dos gabinetes pertence à prioridade 3; não testado ATM10.
@@ -175,7 +223,7 @@ As mensagens disponíveis não têm data individual verificável. Cada entrada u
 |---|---|---|---|
 | GAB-01 | Cogitados servidores separados de armazenamento e processamento | Usuário escolheu gabinete híbrido configurável. Bandejas e SSDs visíveis, vazios recuados, porta de vidro e moldura única sem divisões marcadas | Dev.21–23. Gabinetes |
 | GAB-02 | Gabinete válido 2×2 ou 2×3, Mini Rack separado | Rack completo fornece canais e substitui controlador compacto. Dev.26 unificou o Drive. Dev.27 ajustou fechamento pelo vidro e painel de calor | Em jogo. Dev.27 |
-| GAB-03 | Retirar NIC e fontes das posições frontais, aprovação explícita após discutir slots fixos | Uma NIC e dois compartimentos de fonte atrás. Quatro ou seis posições frontais para CPU, RAM, GPU e Drive. Link e FE pela base no protótipo compacto são proposta de layout | Decidido e pendente de integração. Soma ou redundância das fontes em aberto. [Gabinete](ENGENHARIA.md#ref-docs-gabinete-modular) |
+| GAB-03 | Retirar NIC e fontes das posições frontais, aprovação explícita após discutir slots fixos | Uma NIC e dois compartimentos de fonte atrás. Quatro ou seis posições frontais para CPU, RAM, GPU e Drive. Link e FE pela base no protótipo compacto são proposta de layout | Decidido e pendente de integração. Soma das fontes e LINK/FE na base do compacto confirmados em GAB-04. [Gabinete](ENGENHARIA.md#ref-docs-gabinete-modular) |
 | PRO-01 | Últimos tiers exigem componentes especiais e máquina própria | Prensa Dev.27 com placa gravada e chip ressonante. Custos experimentais e proporção 3:1 mantida nos núcleos | Alfa. Dev.27 |
 | PRO-02 | Minério raro cultivável, Miner coleta fragmentos e só ferramenta Nexus move a matriz | Matriz do End, cristais e extrator na Dev.27. Proteção contra pistão e caixa de papelão | Crescimento induzido testado. Miner e geração natural pendentes. Resultados |
 

@@ -1,0 +1,9 @@
+GAB-08B — 01/01/2027 — controlador frontal modular
+Base GAB-08A validada, branch feature/hardware-gabinetes.
+Subagentes: gpt-6.3-astra medium lógica; gpt-6.2-sol medium modelos e testes. Ponytail full.
+Graphify: repo eliesiojr/Projeto-Nexus indexado no SHA c2dccc4 (main), não corresponde à árvore atual; análise de impacto feita no código local.
+Verificação estática do modelo raiz: PASS, 64 estados frontais, 32 traseiros; 512 estados por tipo das demais bandejas e tags 100–107. Sem alteração dos estados traseiros.
+Fixtures GameTests e TerminalSmoke adaptadas; nova recuperação e limites NBT; 42/42 GameTests aprovados, BUILD SUCCESSFUL (1m32s); regras core e JAR aprovados.
+verify_models.py no JAR: PASS. verify_handoff.py completo: PASS (dez Markdown, seis prioridades, dois releases).
+Cliente real: CABINET_PASS; BUILD SUCCESSFUL (1m25s). Capturas run/screenshots/nexus-gabinetes23b.png e nexus-aberto23b.png inspecionadas: controlador em modo SSD (centro) e módulo CPU (direita), portas de vidro e demais módulos corretos. Ainda não é aprovação do usuário. Sem commit devido à proteção de .git; sem publicação.
+GAB-09 iniciada após aprovação automática de GAB-08B.

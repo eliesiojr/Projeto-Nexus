@@ -69,7 +69,7 @@ public final class CableModel extends BakedModelWrapper<BakedModel> {
         for(String id:List.of("provider","provider_face","controller"))
             for(var s:Nexus.DEVICES.get(id).get().getStateDefinition().getPossibleStates())
                 map.computeIfPresent(BlockModelShaper.stateToModelLocation(s),(key,m)->new ProviderMount(m,mounts));
-        for(String id:List.of("storage_rack","storage_shelf","drive"))
+        for(String id:List.of("server_rack","storage_rack","storage_shelf","drive","compute_shelf"))
             for(var state:Nexus.DEVICES.get(id).get().getStateDefinition().getPossibleStates())
                 map.computeIfPresent(BlockModelShaper.stateToModelLocation(state),(key,model)->new BayModel(model));
         map.computeIfPresent(new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(Nexus.ID,"encoded_pattern"),"inventory"),

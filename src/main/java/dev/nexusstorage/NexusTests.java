@@ -7,7 +7,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.*;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
@@ -17,11 +21,14 @@ public final class NexusTests {
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void partialClaims(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(9);
-        var rack=place(l,p,"server_rack");populate(rack,2);
-        var right=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getCounterClockWise();
-        var extra=place(l,p.relative(right),"compute_shelf");
-        var drive=place(l,p.below(),"storage_shelf");place(l,p.below().relative(right),"drive");place(l,p.below(2),"heat_sink");
-        var provider=place(l,p.relative(right.getOpposite()),"provider");
+        var rack=place(l,p,"server_rack");
+        var front=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        var right=front.getCounterClockWise();
+        var extra=place(l,p.above(),"mini_rack");installModule(extra,"compute_basic");
+        place(l,p.relative(right),"compute_shelf");
+        var drive=place(l,p.below(),"storage_shelf");place(l,p.below().relative(right),"drive");
+        place(l,p.below().relative(front.getOpposite()),"heat_sink");populate(rack,2);
+        var provider=place(l,p.relative(front.getOpposite()),"provider");
         var disk=Storage.get(l).insert(drive,0,Nexus.DISKS.getFirst().get().getDefaultInstance());
         var iron=new ItemStack(Items.IRON_INGOT,4);
         var water=net.minecraft.resources.ResourceLocation.parse("minecraft:water");
@@ -29,7 +36,7 @@ public final class NexusTests {
         var id=MachinePattern.encode(new ItemStack[]{iron},new ItemStack(Items.COMPARATOR),gas,gas==null?0:40,water,250,new ItemStack[0]);
         provider.recipes.add(id);disk.put(Storage.encode(iron.copyWithCount(6),l));
         ServerRack.service(rack);var g=Grid.scan(rack);
-        rack.recipes.add(id);rack.furnace=p.above();rack.partSent=1;rack.fluidSent=100;rack.delivered=gas==null?0:20;
+        rack.recipes.add(id);rack.furnace=p.east();rack.partSent=1;rack.fluidSent=100;rack.delivered=gas==null?0:20;
         var nbt=rack.saveWithoutMetadata(l.registryAccess());rack.resetDispatch();rack.loadWithComponents(nbt,l.registryAccess());
         ServerRack.service(rack);g=Grid.scan(rack);
         drive.bays[1]=ProcessFluid.icon(water,400);
@@ -51,11 +58,14 @@ public final class NexusTests {
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void concurrentQueue(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(9);
-        var rack=place(l,p,"server_rack");populate(rack,2);
-        var right=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getCounterClockWise();
-        var extra=place(l,p.relative(right),"compute_shelf");
-        var drive=place(l,p.below(),"storage_shelf");place(l,p.below().relative(right),"drive");place(l,p.below(2),"heat_sink");
-        var provider=place(l,p.relative(right.getOpposite()),"provider");
+        var rack=place(l,p,"server_rack");
+        var front=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        var right=front.getCounterClockWise();
+        var extra=place(l,p.above(),"mini_rack");installModule(extra,"compute_basic");
+        place(l,p.relative(right),"compute_shelf");
+        var drive=place(l,p.below(),"storage_shelf");place(l,p.below().relative(right),"drive");
+        place(l,p.below().relative(front.getOpposite()),"heat_sink");populate(rack,2);
+        var provider=place(l,p.relative(front.getOpposite()),"provider");
         var disk=Storage.get(l).insert(drive,0,Nexus.DISKS.getFirst().get().getDefaultInstance());
         provider.recipes.addAll(java.util.List.of("minecraft:oak_planks","minecraft:stick"));
         disk.put(Storage.encode(new ItemStack(Items.OAK_LOG),l));
@@ -69,7 +79,7 @@ public final class NexusTests {
         disk.put(Storage.encode(new ItemStack(Items.OAK_LOG),l));
         h.assertTrue(Manufacturing.order(g,"minecraft:oak_planks",1).startsWith("Pedido aceito") && extra.recipes.size()==1,"independent stock");
         h.assertTrue(disk.total()==2,"planning did not withdraw stock");
-        rack.recipes.clear();rack.paused=false;
+        Manufacturing.cancel(rack);
         h.assertTrue(Manufacturing.order(g,"minecraft:stick",2).startsWith("Pedido aceito"),"release on cancel");
         h.succeed();
     }
@@ -89,6 +99,43 @@ public final class NexusTests {
             var head=(Device)level.getBlockEntity(p);var part=(Device)level.getBlockEntity(q);
             Cabinet.refresh(level,p);
             h.assertTrue(head.getBlockState().getValue(Cabinet.CORNER)==1 && part.getBlockState().getValue(Cabinet.FRAME)==4,"facing "+front);
+            for(int depth=1;depth<=2;depth++){
+                for(var pos:java.util.List.of(p.below(depth),q.below(depth)))
+                    level.setBlockAndUpdate(pos,Nexus.DEVICES.get("drive").get().defaultBlockState().setValue(facing,front));
+                Cabinet.refresh(level,p);
+                var rear=front.getOpposite();
+                var ports=Cabinet.thermalPorts(head);
+                h.assertTrue(ports.size()==2&&ports.stream().allMatch(n->n.getBlockState().getValue(Cabinet.THERMAL_PORT)&&Cabinet.thermalHead(n,rear)==head),"paired ports "+front+" height "+(depth+1));
+                h.assertTrue(!part.getBlockState().getValue(Cabinet.THERMAL_PORT),"no top row thermal port");
+                var link=(Device)level.getBlockEntity(p.below(depth));
+                var fe=(Device)level.getBlockEntity(q.below(depth));
+                var outward=depth==1?Direction.DOWN:rear;
+                for(var face:Direction.values()){
+                    for(var data:java.util.List.of(head,part)){
+                        h.assertTrue((Cabinet.networkHead(data,face)==head)==(face==Direction.UP||face==rear),"DATA face "+front+" "+face);
+                        h.assertTrue(level.getCapability(Capabilities.EnergyStorage.BLOCK,data.getBlockPos(),face)==null,"DATA cannot accept FE");
+                    }
+                    h.assertTrue((Cabinet.networkHead(link,face)==head)==(face==outward)&&Cabinet.networkHead(fe,face)==null,"LINK and FE faces "+front+" "+face);
+                    h.assertTrue((level.getCapability(Capabilities.EnergyStorage.BLOCK,fe.getBlockPos(),face)!=null)==(face==outward)
+                        &&level.getCapability(Capabilities.EnergyStorage.BLOCK,link.getBlockPos(),face)==null,"only FE accepts energy");
+                }
+                h.assertTrue(head.getBlockState().getValue(Cabinet.NET_PORT)==Cabinet.DATA&&part.getBlockState().getValue(Cabinet.NET_PORT)==Cabinet.DATA
+                    &&link.getBlockState().getValue(Cabinet.NET_PORT)==(depth==1?Cabinet.LINK_DOWN:Cabinet.LINK_REAR)
+                    &&fe.getBlockState().getValue(Cabinet.NET_PORT)==(depth==1?Cabinet.FE_DOWN:Cabinet.FE_REAR),"port model agrees with routing");
+                if(depth==2){
+                    h.assertTrue(!link.getBlockState().getValue(Cabinet.THERMAL_PORT),"no bottom row thermal port");
+                    h.assertTrue(level.getCapability(Capabilities.EnergyStorage.BLOCK,q.below(),Direction.DOWN)==null
+                        &&Cabinet.networkHead(ports.getFirst(),Direction.DOWN)==null,"tall expansion retires compact sockets");
+                }
+            }
+            var energy=BlockCapabilityCache.create(Capabilities.EnergyStorage.BLOCK,level,q.below(2),front.getOpposite());
+            var active=energy.getCapability();
+            h.assertTrue(active!=null&&active.receiveEnergy(20,false)==20,"physical FE transfers to the rack");
+            level.removeBlock(q.below(),false);
+            h.assertTrue(Cabinet.thermalPorts(head).isEmpty()&&!((Device)level.getBlockEntity(p.below())).getBlockState().getValue(Cabinet.THERMAL_PORT),"broken cabinet closes sockets");
+            h.assertTrue(energy.getCapability()==null&&!active.canReceive()&&active.receiveEnergy(20,false)==0
+                &&head.getBlockState().getValue(Cabinet.NET_PORT)==0,"assembly loss invalidates cached FE and the port model");
+            for(int depth=1;depth<=2;depth++)for(var pos:java.util.List.of(p.below(depth),q.below(depth)))level.removeBlock(pos,false);
             level.removeBlock(q,false);
             h.assertTrue(head.getBlockState().getValue(Cabinet.CORNER)==0,"trim restored "+front);
             level.removeBlock(p,false);
@@ -101,43 +148,49 @@ public final class NexusTests {
         var hub=place(level,c,"link_hub");
         var shelves=new java.util.ArrayList<Device>();
         for(var dir:Direction.Plane.HORIZONTAL){
-            var p=c.relative(dir,3).below(2);
-            for(int i=1;i<=3;i++)place(level,c.relative(dir,i),"cable_fiber");
-            place(level,p.above(),"cable_quantum");
-            var rack=place(level,p,"server_rack");populate(rack,2);
-            var right=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getCounterClockWise();
+            var p=c.relative(dir,3).above(2);
+            for(int i=1;i<3;i++)place(level,c.relative(dir,i),"cable_fiber");
+            var rack=place(level,p,"server_rack",dir);populateRear(rack,2);
+            installModule(rack,"cpu_2");
+            var right=dir.getCounterClockWise();
             for(int i=1;i<6;i++){
-                var d=place(level,p.below(i/2).relative(right,i%2),"storage_shelf");shelves.add(d);
-                for(int j=0;j<8;j++)Storage.get(level).insert(d,j,Nexus.DISKS.getFirst().get().getDefaultInstance());
+                var d=place(level,p.below(i/2).relative(right,i%2),"storage_shelf",dir);shelves.add(d);
+                if(i==1)installModule(d,"ram_2");
+                else for(int j=0;j<8;j++)Storage.get(level).insert(d,j,Nexus.DISKS.getFirst().get().getDefaultInstance());
             }
-            place(level,p.below(3),"heat_sink");ServerRack.service(rack);
+            place(level,p.below().relative(dir.getOpposite()),"heat_sink");ServerRack.service(rack);
+            checkLinkAndFe(h,rack,c.relative(dir,2),right);
         }
         var g=Grid.scan(hub);
-        h.assertTrue(g.capacity==256 && g.used==20 && g.disks().size()==160,"four 2x3 cabinets "+g.error+" "+g.used);
+        h.assertTrue(g.capacity==256 && g.used==20 && g.disks().size()==128,"four 2x3 cabinets "+g.error+" "+g.used);
         var shelf=shelves.getLast();var pos=shelf.getBlockPos();var saved=new ItemStack[8];
+        var front=shelf.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
         for(int i=0;i<8;i++)saved[i]=g.store.eject(shelf,i);
+        level.removeBlock(pos.relative(front.getOpposite()),false);
         level.removeBlock(pos,false);
-        h.assertTrue(Grid.scan(hub).disks().size()==120 && Grid.scan(hub).capacity==192,"one incomplete cabinet offline");
-        var replacement=place(level,pos,"storage_shelf");
+        h.assertTrue(Grid.scan(hub).disks().size()==96 && Grid.scan(hub).capacity==192,"one incomplete cabinet offline");
+        var replacement=place(level,pos,"storage_shelf",front);
         for(int i=0;i<8;i++)g.store.insert(replacement,i,saved[i]);
-        h.assertTrue(Grid.scan(replacement).disks().size()==160,"restore 160");
+        h.assertTrue(Grid.scan(replacement).disks().size()==128,"restore 128");
         h.succeed();
     }
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void mixedCabinet(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(8);
-        var rack=place(l,p,"server_rack");populate(rack,2);
-        Direction right=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getCounterClockWise();
+        var rack=place(l,p,"server_rack");
+        var front=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        var right=front.getCounterClockWise();var rear=front.getOpposite();
         var side=p.relative(right);
         var top=place(l,side,"compute_shelf");var middle=place(l,p.below(),"storage_shelf");
         var blade=place(l,side.below(),"compute_shelf");
         var low=place(l,p.below(2),"storage_shelf");var last=place(l,side.below(2),"storage_shelf");
-        place(l,p.below(3),"heat_sink");
+        populate(rack,2);
+        place(l,p.below().relative(rear),"heat_sink");
         for(var part:java.util.List.of(middle,low,last))for(int i=0;i<8;i++)
             Storage.get(l).insert(part,i,Nexus.DISKS.getFirst().get().getDefaultInstance());
-        var provider=place(l,p.relative(right.getOpposite()),"provider");
+        var provider=place(l,p.relative(rear),"provider");
         place(l,provider.getBlockPos().above(),"fabricator");
-        place(l,provider.getBlockPos().below(),"fabricator");
+        place(l,provider.getBlockPos().relative(right.getOpposite()),"fabricator");
         ServerRack.service(rack);
         var g=Grid.scan(last);
         h.assertTrue(g.online(rack) && g.disks().size()==24 && g.active.containsAll(java.util.List.of(top,blade)),"mixed 24 SSDs: "+g.error+" "+g.used);
@@ -147,6 +200,7 @@ public final class NexusTests {
         disk.put(Storage.encode(new ItemStack(Items.OAK_LOG,4),l));
         String id="minecraft:oak_planks";provider.recipes.add(id);
         h.assertTrue(Manufacturing.order(g,id,4).startsWith("Pedido aceito") && rack.recipes.size()==4,"modular order");
+        h.assertTrue(!Manufacturing.order(g,id,1).startsWith("Pedido aceito")&&top.recipes.isEmpty()&&blade.recipes.isEmpty(),"only the root accepts new orders");
         long wait=10-l.getGameTime()%10;
         h.runAfterDelay(wait+1,()->{
             h.assertTrue(rack.recipes.size()==2,"two physical fabricators, remaining "+rack.recipes.size());
@@ -157,11 +211,21 @@ public final class NexusTests {
             h.assertTrue(rack.recipes.isEmpty() && net.disks().stream().mapToLong(d->d.total()).sum()==16,"4 logs to 16 planks");
             l.removeBlock(blade.getBlockPos(),false);
             h.assertTrue(Cabinet.mask(last)==4 && !Grid.scan(rack).online(rack),"incomplete rack offline");
-            place(l,side.below(),"compute_shelf");ServerRack.service(rack);
+            var legacy=place(l,side.below(),"compute_shelf");
+            legacy.recipes.add(id);
+            var registries=l.registryAccess();
+            var saved=legacy.saveWithoutMetadata(registries);legacy.recipes.clear();
+            legacy.loadWithComponents(saved,registries);
+            installModule(legacy,"gpu_2");ServerRack.service(rack);
             h.assertTrue(Grid.scan(rack).disks().size()==24,"all SSDs back after repairing frame");
             var extra=place(l,side.relative(right),"storage_shelf");
             h.assertTrue(Cabinet.head(extra)==null,"width limit");
-            h.succeed();
+            disk.put(Storage.encode(new ItemStack(Items.OAK_LOG),l));
+            h.runAfterDelay(10,()->{
+                h.assertTrue(legacy.recipes.isEmpty()&&!legacy.readyForCraft()
+                    &&Grid.scan(rack).disks().stream().mapToLong(d->d.total()).sum()==20,"saved legacy queue completes but cannot take new orders");
+                h.succeed();
+            });
         });
     }
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
@@ -311,9 +375,10 @@ public final class NexusTests {
                 h.assertTrue(Cabinet.mask(root)==3 && Cabinet.head(d)==root && Grid.scan(root).disks().size()==8*(i+1),"joined "+i);
             }
         }
-        var rack=place(l,p.above(6),"server_rack");populate(rack,1);place(l,p.above(7),"heat_sink");
+        var rack=place(l,p.above(6),"server_rack");populateRear(rack,1);installModule(rack,"cpu_1");
+        place(l,p.above(5).south(),"heat_sink");
         ServerRack.service(rack);h.assertTrue(!rack.running,"standalone server rejected");
-        completeRack(rack);ServerRack.service(rack);h.assertTrue(rack.running,"complete server");
+        completeRack(rack);populate(rack,1);ServerRack.service(rack);h.assertTrue(rack.running,"complete server");
         l.removeBlock(p.above(5).relative(right),false);ServerRack.service(rack);
         h.assertTrue(!rack.running,"incomplete server rejected");
         h.succeed();
@@ -446,9 +511,11 @@ public final class NexusTests {
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void portSaturation(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(8);
-        var rack=place(l,p.south(2),"server_rack");populate(rack,6);completeRack(rack);
-        var cold=place(l,p.south(2).below(2),"chiller");charge(cold,ThermalFluids.MIX,1000);
-        place(l,p.south(2).below(2).east(),"pump");place(l,p.south(2).below(3).east(),"radiator");place(l,p.south(2).below(3),"coolant_pipe");
+        var rackPos=p.south(2);
+        var rack=place(l,rackPos,"server_rack",Direction.SOUTH);completeRack(rack);populate(rack,6);
+        var coolingPos=rackPos.north().below();
+        var cold=place(l,coolingPos,"chiller");charge(cold,ThermalFluids.MIX,1000);
+        place(l,coolingPos.west(),"pump");place(l,coolingPos.west().below(),"radiator");place(l,coolingPos.below(),"coolant_pipe");
         ServerRack.service(rack);
         var sw=place(l,p.south(),"data_switch");
         l.setBlockAndUpdate(sw.getBlockPos(),sw.getBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH));
@@ -460,16 +527,17 @@ public final class NexusTests {
         long begin=System.nanoTime();var g=Grid.scan(rack);long elapsed=System.nanoTime()-begin;
         h.assertTrue(g.capacity==2048 && g.used==515 && g.loads.get(sw)==512 && g.loads.get(first)==512,"512 shared "+g.reason(sw));
         h.assertTrue(g.active.stream().filter(d->d.is("drive")).count()==515,"unrouted drives");
-        rack.bays[3]=Guide.item("nic_3").getDefaultInstance();ServerRack.sync(rack);ServerRack.service(rack);
+        rack.rear[0]=Guide.item("nic_3").getDefaultInstance();ServerRack.sync(rack);ServerRack.service(rack);
         g=Grid.scan(rack);
         h.assertTrue(g.capacity==256 && g.used==67,"NIC limitation "+g.reason(sw));
-        var second=place(l,p.south(2).east(),"drive");
+        var second=place(l,rackPos.above(),"drive");
         h.assertTrue(Grid.scan(second).used==68 && Grid.scan(second).online(second),"another DATA port");
         for(int i=131;i>=2;i--){
             for(var face:Direction.Plane.HORIZONTAL)l.removeBlock(p.above(i).relative(face),false);
             l.removeBlock(p.above(i),false);
         }
-        for(int y=0;y<=2;y++)for(int x=-1;x<=1;x++)l.removeBlock(p.south(2).below(y).east(x),false);
+        for(int y=0;y<=2;y++)for(int x=0;x<=1;x++)l.removeBlock(rackPos.below(y).east(x),false);
+        for(var pos:java.util.List.of(rackPos.above(),coolingPos,coolingPos.west(),coolingPos.below(),coolingPos.west().below()))l.removeBlock(pos,false);
         l.removeBlock(p.above(),false);l.removeBlock(p,false);l.removeBlock(p.south(),false);
         System.out.println("INFRA 520 physical drives, 512 active, NIC swap 64+1, cold scan us="+elapsed/1000);
         h.succeed();
@@ -478,6 +546,19 @@ public final class NexusTests {
     private static Device place(net.minecraft.server.level.ServerLevel l,BlockPos p,String kind){
         l.setBlockAndUpdate(p,Nexus.DEVICES.get(kind).get().defaultBlockState());
         return (Device)l.getBlockEntity(p);
+    }
+    private static Device place(net.minecraft.server.level.ServerLevel l,BlockPos p,String kind,Direction front){
+        var state=Nexus.DEVICES.get(kind).get().defaultBlockState();
+        l.setBlockAndUpdate(p,state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,front));
+        return (Device)l.getBlockEntity(p);
+    }
+    private static void checkLinkAndFe(GameTestHelper h,Device rack,BlockPos linkPos,Direction right){
+        var l=h.getLevel();
+        var fe=place(l,linkPos.relative(right),"cable_copper");installModule(fe,"energy_card_1");
+        var link=(Device)l.getBlockEntity(linkPos);installModule(link,"energy_card_1");
+        h.assertTrue(link.energy.discover(false)==null,"LINK cable cannot bridge to adjacent FE cable");
+        int before=rack.power.getEnergyStored();
+        h.assertTrue(fe.energy.receiveEnergy(100,false)==100&&rack.power.getEnergyStored()==before+100,"FE cable powers rack alongside LINK");
     }
     private static void charge(Device d,ThermalFluids.Liquid f,int amount){
         int got=d.thermal.fill(new net.neoforged.neoforge.fluids.FluidStack(f.source.get(),amount),net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
@@ -494,9 +575,24 @@ public final class NexusTests {
         }
         Cabinet.refresh(l,p);
     }
-    private static void populate(Device rack,int tier){
-        for(int i=0;i<5;i++)rack.bays[i]=Guide.item(ServerRack.TYPES.get(i)+"_"+tier).getDefaultInstance();
+    private static void installModule(Device tray,String key){
+        tray.module=Guide.item(key).getDefaultInstance();
+        var state=tray.getBlockState();
+        if(state.hasProperty(ServerRack.HARDWARE))
+            tray.server().setBlockAndUpdate(tray.getBlockPos(),state.setValue(ServerRack.HARDWARE,ServerRack.hardware(tray)));
+    }
+    private static void populateRear(Device rack,int tier){
+        rack.rear[0]=Guide.item("nic_"+tier).getDefaultInstance();
+        rack.rear[1]=Guide.item("psu_"+tier).getDefaultInstance();
         ServerRack.sync(rack);rack.power.receiveEnergy(3000000,false);
+    }
+    private static void populate(Device rack,int tier){
+        var right=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getCounterClockWise();
+        var ram=ServerRack.neighbor(rack,right);
+        installModule(rack,"cpu_"+tier);
+        installModule(ram,"ram_"+tier);
+        installModule(ServerRack.neighbor(ram,Direction.DOWN),"gpu_"+tier);
+        populateRear(rack,tier);
     }
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void providerRotation(GameTestHelper h){
@@ -635,11 +731,12 @@ public final class NexusTests {
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void modularCooling(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(12);
-        var a=place(l,p,"server_rack");populate(a,5);
+        var a=place(l,p,"server_rack");completeRack(a);
         var front=a.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
         var right=front.getCounterClockWise();var rear=front.getOpposite();
-        var pipe=place(l,p.relative(rear),"coolant_pipe");
-        var pos=p.relative(rear,2);
+        var blade=place(l,p.relative(right),"compute_shelf");populate(a,5);
+        var pipe=place(l,p.below().relative(rear),"coolant_pipe");
+        var pos=p.below().relative(rear,2);
         var plant=place(l,pos,"cooling_plant");
         var pump=place(l,pos.above(),"pump");
         var radiator=place(l,pos.above(2),"radiator");
@@ -647,10 +744,12 @@ public final class NexusTests {
         h.assertTrue(ServerRack.cooling(a)==0,"raw water rejected");
         charge(plant,ThermalFluids.PURE,1000);
         h.assertTrue(ServerRack.cooling(a)==720 && ThermalGrid.read(a,false).heat()==516,"one server");
-        completeRack(a);var blade=place(l,p.relative(right),"compute_shelf");
-        var b=place(l,p.relative(right,2),"server_rack");populate(b,5);completeRack(b);
+        var b=place(l,p.relative(right,2),"server_rack");completeRack(b);populate(b,5);
         var x=ThermalGrid.read(a,false);var y=ThermalGrid.read(b,false);
-        h.assertTrue(x.bonus()==15 && x.heat()==603 && y.heat()==594 && x.total()==1197,"bank heat "+x+" "+y);
+        h.assertTrue(x.bonus()==15 && x.heat()==594 && y.heat()==594 && x.total()==1188,"bank heat "+x+" "+y);
+        blade.recipes.add("minecraft:stick");
+        h.assertTrue(ThermalGrid.read(a,false).heat()==603,"legacy queue still adds heat");
+        blade.recipes.clear();
         h.assertTrue(x.supply()+y.supply()<=720 && y.supply()>0,"single feed shared");
         ServerRack.service(a);ServerRack.service(b);
         h.assertTrue(a.temperature>25 && b.temperature>25,"shared overload");
@@ -662,7 +761,7 @@ public final class NexusTests {
         h.assertTrue(ThermalGrid.read(a,false).capacity()==6000,"modular expansion");
         l.removeBlock(pipe.getBlockPos(),false);
         h.assertTrue(ServerRack.cooling(b)==0,"pipe disconnected");
-        place(l,p.relative(rear),"coolant_pipe");
+        place(l,pipe.getBlockPos(),"coolant_pipe");
         blade.owner=UUID.randomUUID();
         h.assertTrue(ServerRack.cooling(b)==0 && ThermalGrid.read(a,false).bonus()==0,"owner isolation");
         h.succeed();
@@ -845,16 +944,27 @@ public final class NexusTests {
             h.assertTrue(wallDevice.getBlockState().getValue(Chassis.VTowerCasing.SECTION)==s.section(0,0,0),"assembled section");
             if(s.id().equals(Pg25Tower.SMALL)){
                 var pipe=dual.south();place(l,pipe,Pg25Tower.PIPE);
-                var rackPos=pipe.south();
+                var rackPos=pipe.south().above();
                 l.setBlockAndUpdate(rackPos,Nexus.DEVICES.get("server_rack").get().defaultBlockState().setValue(facing,Direction.SOUTH));
                 var rack=(Device)l.getBlockEntity(rackPos);
                 completeRack(rack);populate(rack,6);
+                var ports=Cabinet.thermalPorts(rack);
+                h.assertTrue(ports.size()==2&&ports.stream().allMatch(n->n.getBlockState().getValue(Cabinet.THERMAL_PORT)),"two physical rear ports");
+                h.assertTrue(Cabinet.thermalHead(rack,Direction.NORTH)==null&&Cabinet.thermalHead(ports.getFirst(),Direction.SOUTH)==null,"wrong row and front rejected");
+                var adjacent=rackPos.relative(Direction.EAST,2);
+                l.setBlockAndUpdate(adjacent,Nexus.DEVICES.get("server_rack").get().defaultBlockState().setValue(facing,Direction.SOUTH));
+                var other=(Device)l.getBlockEntity(adjacent);completeRack(other);populate(other,6);
+                h.assertTrue(!ThermalGrid.read(other,false).v8Connected(),"proximity alone cannot connect PG25");
                 h.assertTrue(ThermalGrid.read(rack,false).v8Connected(),"native dual network");
                 var before=d.thermal.circuit.state();int f0=f.getFluidInTank(0).getAmount(),e0=e.getEnergyStored();
                 d.thermal.tick();
                 var after=d.thermal.circuit.state();int flow=d.thermal.circulated;
                 int lost=(flow*2+before.lossRemainder())/5;
-                h.assertTrue(flow>0&&ThermalGrid.read(rack,false).supply()>0,"actual cooling");
+                h.assertTrue(flow>0&&ThermalGrid.read(rack,false).supply()>0&&ThermalGrid.read(other,false).supply()==0,"actual cooling only at physical port");
+                var extension=pipe.east();place(l,extension,Pg25Tower.PIPE);place(l,pipe.east(2),Pg25Tower.PIPE);
+                h.assertTrue(ThermalGrid.read(other,false).v8Connected(),"second socket and branch connect adjacent rack");
+                l.removeBlock(extension,false);
+                h.assertTrue(!ThermalGrid.read(other,false).v8Connected(),"cut extension disconnects second rack");l.removeBlock(pipe.east(2),false);
                 h.assertTrue(before.hot()+before.warm()+before.cold()+f0-after.hot()-after.warm()-after.cold()-f.getFluidInTank(0).getAmount()==lost,"exact mass balance");
                 h.assertTrue(e.getEnergyStored()<e0,"energy consumed");
                 var tag=d.saveWithoutMetadata(l.registryAccess());d.loadWithComponents(tag,l.registryAccess());
@@ -946,31 +1056,29 @@ public final class NexusTests {
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void externalCooling(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(9);
-        var rack=place(l,p,"server_rack");
-        var front=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
-        var back=p.relative(front.getOpposite());
-        place(l,p.relative(front),"heat_sink");
-        h.assertTrue(ServerRack.cooling(rack)==0,"glass front excluded");
-        place(l,p.above(),"heat_sink");
-        h.assertTrue(ServerRack.cooling(rack)==96,"free top");
-        var cold=place(l,back,"chiller");
+        var rack=place(l,p,"server_rack");completeRack(rack);
+        var rear=p.south().below();
+        for(var wrong:java.util.List.of(p.north().below(),p.above(),p.south(),p.below(2))){
+            place(l,wrong,"heat_sink");
+            h.assertTrue(ServerRack.cooling(rack)==0,"cooler requires a row-two rear socket");
+            l.removeBlock(wrong,false);
+        }
+        place(l,rear,"heat_sink");
+        h.assertTrue(ServerRack.cooling(rack)==96,"left thermal socket");
+        var cold=place(l,rear.west(),"chiller");
         charge(cold,ThermalFluids.MIX,1000);
-        h.assertTrue(ServerRack.cooling(rack)==384,"best external cooler only");
-        l.removeBlock(p.above(),false);
-        h.assertTrue(ServerRack.cooling(rack)==384,"rear without top");
+        h.assertTrue(ServerRack.cooling(rack)==384,"right socket accepts the best external cooler");
         cold.owner=UUID.randomUUID();
-        h.assertTrue(ServerRack.cooling(rack)==0,"private cooler");
-        place(l,p.below(),"storage_shelf");
-        place(l,p.below(2),"heat_sink");
-        h.assertTrue(ServerRack.cooling(rack)==96,"under expanded cabinet");
-        place(l,p.below(3),"server_rack");
-        h.assertTrue(ServerRack.cooling(rack)==0,"no shared cooler");
+        h.assertTrue(ServerRack.cooling(rack)==96,"private cooler excluded");
+        var other=place(l,p.south(2),"server_rack",Direction.SOUTH);completeRack(other);
+        h.assertTrue(ServerRack.cooling(rack)==0&&ServerRack.cooling(other)==0,"no shared cooler");
         h.succeed();
     }
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void rackThermals(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));
-        var rack=place(l,p,"server_rack");var sink=place(l,p.below(2),"heat_sink");var drive=place(l,p.east(),"drive");
+        var rack=place(l,p,"server_rack");var coolingPos=p.below().south();
+        var sink=place(l,coolingPos,"heat_sink");var drive=place(l,p.above(),"drive");
         var fake=FakePlayerFactory.getMinecraft(l);
         rack.owner=drive.owner=sink.owner=fake.getUUID();
         completeRack(rack);var cpu=Guide.item("cpu_1").getDefaultInstance();
@@ -988,13 +1096,16 @@ public final class NexusTests {
         Cabinet.toggle(rack);h.assertTrue(!panel.stillValid(fake),"closed panel denied");
         Cabinet.toggle(rack);
         panel.clicked(29,0,ClickType.PICKUP,fake);
-        h.assertTrue(rack.bays[0].isEmpty(),"remove CPU via panel");
+        h.assertTrue(rack.module.isEmpty(),"remove CPU via panel");
         var returned=fake.getInventory().removeItem(fake.getInventory().findSlotMatchingItem(Guide.item("cpu_1").getDefaultInstance()),1);
         rack.use(fake,returned,Direction.NORTH);
         h.assertTrue(ServerRack.tier(rack,0)==1,"reinstall CPU");
-        for(int i=1;i<5;i++)rack.use(fake,Guide.item(ServerRack.TYPES.get(i)+"_1").getDefaultInstance(),Direction.NORTH);
+        ServerRack.neighbor(rack,Direction.WEST).use(fake,Guide.item("ram_1").getDefaultInstance(),Direction.NORTH);
+        ((Device)l.getBlockEntity(p.west().below())).use(fake,Guide.item("gpu_1").getDefaultInstance(),Direction.NORTH);
+        rack.use(fake,Guide.item("nic_1").getDefaultInstance(),Direction.SOUTH,.84);
+        ((Device)l.getBlockEntity(p.below())).use(fake,Guide.item("psu_1").getDefaultInstance(),Direction.SOUTH);
         ServerRack.service(rack);h.assertTrue(!rack.running,"unpowered");
-        var cap=l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,p,Direction.SOUTH);
+        var cap=l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,p.west().below(),Direction.DOWN);
         h.assertTrue(cap!=null && cap.receiveEnergy(20000,false)==20000,"rack FE");
         ServerRack.service(rack);
         h.assertTrue(rack.running && Grid.scan(drive).online(drive) && Grid.scan(drive).capacity==16,"basic router");
@@ -1002,29 +1113,304 @@ public final class NexusTests {
         rack.use(fake,ItemStack.EMPTY,Direction.NORTH,.84);
         h.assertTrue(!rack.running && !Grid.scan(drive).online(drive) && fake.getMainHandItem().is(Guide.item("cpu_1")),"hot unplug");
         fake.setShiftKeyDown(false);fake.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-        populate(rack,6);rack.bays[4]=Guide.item("psu_1").getDefaultInstance();
+        populate(rack,6);rack.rear[1]=Guide.item("psu_1").getDefaultInstance();
         ServerRack.service(rack);h.assertTrue(!rack.running,"overload");
         populate(rack,6);
         for(int i=0;i<6;i++)ServerRack.service(rack);
         h.assertTrue(rack.tripped && !rack.running,"thermal cutoff");
-        var copy=new Device(p,rack.getBlockState());
-        copy.loadWithComponents(rack.saveWithoutMetadata(l.registryAccess()),l.registryAccess());
-        h.assertTrue(copy.tripped && copy.temperature==rack.temperature && ServerRack.capacity(copy)==2048,"thermal persistence");
-        var cooler=place(l,p.below(2),"chiller");cooler.owner=rack.owner;
+        var saved=rack.saveWithoutMetadata(l.registryAccess());int temperature=rack.temperature;
+        rack.tripped=false;rack.temperature=25;rack.module=ItemStack.EMPTY;
+        rack.loadWithComponents(saved,l.registryAccess());
+        h.assertTrue(rack.tripped && rack.temperature==temperature && ServerRack.capacity(rack)==2048,"thermal persistence");
+        var cooler=place(l,coolingPos,"chiller");cooler.owner=rack.owner;
         charge(cooler,ThermalFluids.MIX,1000);
-        for(var d:java.util.List.of(place(l,p.below(2).west(),"pump"),place(l,p.below(3).west(),"radiator"),place(l,p.below(3),"coolant_pipe")))d.owner=rack.owner;
+        for(var d:java.util.List.of(place(l,coolingPos.west(),"pump"),place(l,coolingPos.west().below(),"radiator"),place(l,coolingPos.below(),"coolant_pipe")))d.owner=rack.owner;
         h.assertTrue(ServerRack.cooling(rack)==1200,"closed loop");
         for(int i=0;i<15;i++)ServerRack.service(rack);
         h.assertTrue(rack.running && !rack.tripped && rack.temperature<=55,"recovery");
-        l.removeBlock(p.below(3),false);
+        l.removeBlock(coolingPos.below(),false);
         h.assertTrue(ServerRack.cooling(rack)==384,"broken loop");
         System.out.println("INFRA rack door, components, FE, removal, overload, thermal NBT, water loop, recovery passed");
         h.succeed();
     }
     @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void configurableHardware(GameTestHelper h){
+        var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2)).above(8);
+        var fake=FakePlayerFactory.getMinecraft(l);
+        var rack=place(l,p,"server_rack");rack.owner=fake.getUUID();
+        var face=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        var right=face.getCounterClockWise();
+        var a=place(l,p.relative(right),"compute_shelf");
+        var b=place(l,p.below(),"compute_shelf");
+        var c=place(l,p.below().relative(right),"compute_shelf");
+        var drive=place(l,p.below(2),"drive");
+        var extra=place(l,p.below(2).relative(right),"compute_shelf");
+        for(var d:java.util.List.of(a,b,c,drive,extra))d.owner=rack.owner;
+        Cabinet.refresh(l,p);populateRear(rack,2);installModule(rack,"cpu_2");
+        var cpu=Guide.item("cpu_3").getDefaultInstance();
+        a.use(fake,cpu,face);h.assertTrue(!cpu.isEmpty(),"closed door");
+        Cabinet.toggle(rack);
+        a.use(fake,cpu,face);
+        b.use(fake,Guide.item("ram_4").getDefaultInstance(),face);
+        c.use(fake,Guide.item("gpu_4").getDefaultInstance(),face);
+        drive.use(fake,Guide.item("ram_2").getDefaultInstance(),face);
+        extra.use(fake,Guide.item("cpu_6").getDefaultInstance(),face);
+        h.assertTrue(cpu.isEmpty()&&ServerRack.capacity(rack)==128&&ServerRack.steps(rack)==1536&&ServerRack.lanes(rack)==5,"mixed tiers aggregate, NIC cap");
+        h.assertTrue(ServerRack.draw(rack)==468,"all components consume FE");
+        h.assertTrue(a.getBlockState().getValue(ServerRack.HARDWARE)==1&&b.getBlockState().getValue(ServerRack.HARDWARE)==2&&c.getBlockState().getValue(ServerRack.HARDWARE)==3,"real tray models");
+        var copy=new Device(a.getBlockPos(),a.getBlockState());
+        copy.loadWithComponents(a.saveWithoutMetadata(l.registryAccess()),l.registryAccess());
+        h.assertTrue(copy.module.is(Guide.item("cpu_3")),"hardware persists");
+        var duplicate=Guide.item("gpu_1").getDefaultInstance();a.use(fake,duplicate,face);
+        h.assertTrue(!duplicate.isEmpty(),"occupied shelf rejects replacement");
+        fake.setShiftKeyDown(true);
+        rack.recipes.add("minecraft:stick");b.use(fake,ItemStack.EMPTY,face);
+        h.assertTrue(!b.module.isEmpty(),"active queue protects hardware");
+        rack.recipes.clear();b.use(fake,ItemStack.EMPTY,face);
+        h.assertTrue(b.module.isEmpty()&&fake.getMainHandItem().is(Guide.item("ram_4"))&&ServerRack.steps(rack)==512,"remove returns component and reduces memory");
+        fake.setShiftKeyDown(false);fake.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        l.removeBlock(b.getBlockPos(),false);
+        h.assertTrue(!Cabinet.formed(rack)&&ServerRack.draw(rack)==36,"incomplete cabinet excludes expansion");
+        System.out.println("CONFIG_HARDWARE_PASS mixed tiers, repeated CPU, NIC limit, NBT, removal and formation");
+        h.succeed();
+    }
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void modularShelfOccupancy(GameTestHelper h){
+        var level=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(2,3,2)).above(8);
+        var fake=FakePlayerFactory.getMinecraft(level);
+        var rack=place(level,pos,"server_rack");
+        rack.owner=fake.getUUID();
+        var front=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        var right=front.getCounterClockWise();
+        var shelves=java.util.List.of(place(level,pos.relative(right),"drive"),
+            place(level,pos.below(),"storage_shelf"),place(level,pos.below().relative(right),"compute_shelf"),rack);
+        for(var shelf:shelves)shelf.owner=rack.owner;
+        Cabinet.refresh(level,pos);
+        populateRear(rack,2);
+        rack.rear[0]=Guide.item("nic_4").getDefaultInstance();
+        ServerRack.sync(rack);
+        Cabinet.toggle(rack);
+
+        var storage=Storage.get(level);
+        var disk=Nexus.DISKS.getFirst().get();
+        var legacy=shelves.get(2);
+        h.assertTrue(!legacy.readyForCraft()&&legacy.channels()==1,"empty compute shelf is a one-channel storage tray");
+        legacy.recipes.add("minecraft:stick");
+        h.assertTrue(legacy.readyForCraft()&&storage.insert(legacy,0,disk.getDefaultInstance())==null,"only active legacy queue excludes storage");
+        legacy.recipes.clear();
+
+        var hardware=java.util.List.of(Guide.item("cpu_3"),Guide.item("ram_4"),Guide.item("gpu_2"),Guide.item("gpu_1"));
+        var registries=level.registryAccess();
+        for(int i=0;i<shelves.size();i++){
+            var shelf=shelves.get(i);
+            for(int slot=0;slot<8;slot++){
+                var stack=disk.getDefaultInstance();
+                shelf.use(fake,stack,front);
+                h.assertTrue(stack.isEmpty()&&storage.mounted(shelf,slot)!=null,"SSD bay "+slot+" on "+shelf.kind);
+            }
+            var overflow=disk.getDefaultInstance();
+            shelf.use(fake,overflow,front);
+            h.assertTrue(!overflow.isEmpty(),"ninth SSD rejected on "+shelf.kind);
+            var saved=new Device(shelf.getBlockPos(),shelf.getBlockState());
+            saved.loadWithComponents(shelf.saveWithoutMetadata(registries),registries);
+            h.assertTrue(saved.module.isEmpty()&&ItemStack.matches(saved.bays[7],shelf.bays[7]),"SSD occupancy persists on "+shelf.kind);
+            if(shelf==legacy)h.assertTrue(!legacy.readyForCraft(),"SSD tray excludes the legacy queue");
+
+            var component=hardware.get(i).getDefaultInstance();
+            shelf.use(fake,component,front);
+            h.assertTrue(!component.isEmpty()&&shelf.module.isEmpty(),"SSD tray rejects hardware on "+shelf.kind);
+            for(int slot=0;slot<8;slot++)storage.eject(shelf,slot);
+            shelf.use(fake,component,front);
+            h.assertTrue(component.isEmpty()&&shelf.getBlockState().getValue(ServerRack.HARDWARE)==Math.min(i+1,3),"hardware replaces storage on "+shelf.kind);
+            saved.loadWithComponents(shelf.saveWithoutMetadata(registries),registries);
+            h.assertTrue(saved.module.is(hardware.get(i))&&saved.bays[7].isEmpty(),"hardware occupancy persists on "+shelf.kind);
+            shelf.use(fake,overflow,front);
+            h.assertTrue(!overflow.isEmpty()&&storage.insert(shelf,0,overflow)==null&&shelf.bays[0].isEmpty(),"hardware tray rejects SSDs on "+shelf.kind);
+            h.assertTrue(!Reservoir.install(shelf,0,Reservoir.ssd(false).getDefaultInstance()),"hardware tray rejects fluid SSDs on "+shelf.kind);
+        }
+        h.assertTrue(ServerRack.capacity(rack)==128&&ServerRack.steps(rack)==1024&&ServerRack.lanes(rack)==3&&ServerRack.draw(rack)==188,"hardware resources sum across all front positions");
+        h.succeed();
+    }
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void modularCabinetCapacity(GameTestHelper h){
+        var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2)).above(8);
+        var rack=place(l,p,"server_rack");completeRack(rack);populateRear(rack,2);
+        var front=rack.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        var right=front.getCounterClockWise();
+        var cpu=(Device)l.getBlockEntity(p.relative(right));
+        var ram=(Device)l.getBlockEntity(p.below());
+        var storage=Storage.get(l);
+        var fake=FakePlayerFactory.getMinecraft(l);rack.owner=fake.getUUID();
+        for(var tray:java.util.List.of(cpu,ram,(Device)l.getBlockEntity(p.below().relative(right))))tray.owner=rack.owner;
+        Cabinet.refresh(l,p);Cabinet.toggle(rack);
+        installModule(cpu,"cpu_2");
+        h.assertTrue(ServerRack.capacity(rack)==0,"RAM required");
+        installModule(ram,"ram_2");
+        var rear=front.getOpposite();
+        var sink=place(l,p.below().relative(rear),"heat_sink");sink.owner=rack.owner;
+        var provider=place(l,p.relative(rear),"provider");provider.owner=rack.owner;
+        var recipe="minecraft:oak_planks";provider.recipes.add(recipe);
+        for(int height=2;height<=3;height++){
+            var disks=new java.util.ArrayList<Device>();
+            disks.add(rack);disks.add((Device)l.getBlockEntity(p.below().relative(right)));
+            if(height==3){
+                for(var pos:java.util.List.of(p.below(2),p.below(2).relative(right))){
+                    var tray=place(l,pos,"storage_shelf");tray.owner=rack.owner;disks.add(tray);
+                }
+                Cabinet.refresh(l,p);
+            }
+            for(var tray:disks)for(int i=0;i<8;i++){
+                if(!tray.bays[i].isEmpty())continue;
+                h.assertTrue(storage.insert(tray,i,Nexus.DISKS.getFirst().get().getDefaultInstance())!=null,"install SSD in "+height+" rows");
+            }
+            var disk=storage.mounted(rack,0);disk.put(Storage.encode(new ItemStack(Items.OAK_LOG),l));
+            ServerRack.service(rack);var g=Grid.scan(rack);
+            h.assertTrue(g.online(rack)&&g.disks().size()==16*(height-1)&&ServerRack.lanes(rack)==1,"CPU/RAM SSD capacity in "+height+" rows");
+            h.assertTrue(Manufacturing.order(g,recipe,1).startsWith("Pedido aceito")&&rack.recipes.size()==1
+                &&rack.drive()&&Grid.scan(rack).disks().contains(disk),"root can queue an order in SSD mode");
+            Manufacturing.cancel(rack);
+            var removed=new ItemStack[8];
+            for(int i=0;i<removed.length;i++)removed[i]=storage.eject(rack,i);
+            rack.use(fake,Guide.item("gpu_2").getDefaultInstance(),front);
+            ServerRack.service(rack);
+            h.assertTrue(Grid.scan(rack).disks().size()==16*(height-1)-8&&ServerRack.lanes(rack)==2,"GPU trades eight SSD slots for a lane");
+            fake.setShiftKeyDown(true);rack.use(fake,ItemStack.EMPTY,front);fake.setShiftKeyDown(false);
+            fake.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            for(int i=0;i<removed.length;i++)storage.insert(rack,i,removed[i]);
+            h.assertTrue(storage.mounted(rack,0)==disk,"SSD identity survives switching back from GPU");
+        }
+        h.succeed();
+    }
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void dualPowerSupplies(GameTestHelper h){
+        var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));
+        var rack=place(l,p,"server_rack");var fake=FakePlayerFactory.getMinecraft(l);
+        rack.owner=fake.getUUID();completeRack(rack);
+        var sink=place(l,p.below().south(),"heat_sink");sink.owner=rack.owner;
+        populate(rack,2);rack.rear[1]=Guide.item("psu_1").getDefaultInstance();ServerRack.sync(rack);
+        ServerRack.service(rack);
+        h.assertTrue(!rack.running&&ServerRack.supply(rack)==48&&ServerRack.draw(rack)==68,"single PSU insufficient");
+        var state=rack.getBlockState();var block=(DeviceBlock)state.getBlock();
+        var front=state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        var rear=front.getOpposite();var back=p.getCenter().relative(rear,.5);
+        var secondPos=p.below().relative(front.getCounterClockWise());
+        var second=(Device)l.getBlockEntity(secondPos);
+        var secondBlock=(DeviceBlock)second.getBlockState().getBlock();
+        var lower=new BlockHitResult(secondPos.getCenter().relative(rear,.5),rear,secondPos,false);
+        var upper=new BlockHitResult(back.add(0,.34,0),rear,p,false);
+        var source=Guide.item("psu_1").getDefaultInstance();
+        fake.setItemInHand(InteractionHand.MAIN_HAND,source);
+        Cabinet.toggle(rack);
+        rack.use(fake,source,front,.16);
+        Cabinet.toggle(rack);
+        block.useItemOn(source,state,l,p,fake,InteractionHand.MAIN_HAND,upper);
+        h.assertTrue(!source.isEmpty()&&rack.rear[2].isEmpty(),"front and NIC compartment reject PSU");
+        var nic=Guide.item("nic_6").getDefaultInstance();
+        block.useItemOn(nic,state,l,p,fake,InteractionHand.MAIN_HAND,upper);
+        h.assertTrue(!nic.isEmpty()&&ServerRack.tier(rack,3)==2,"second NIC cannot replace the installed NIC");
+        rack.recipes.add("minecraft:stick");
+        secondBlock.useItemOn(source,second.getBlockState(),l,secondPos,fake,InteractionHand.MAIN_HAND,lower);
+        rack.recipes.clear();
+        h.assertTrue(source.isEmpty()&&ServerRack.supply(rack)==96,"rear shelf installs missing PSU with door closed during active order");
+        h.assertTrue(rack.getBlockState().getValue(ServerRack.HARDWARE)==1&&second.getBlockState().getValue(Cabinet.PSU_INSTALLED),"visual states separate front and rear hardware");
+        ServerRack.service(rack);h.assertTrue(rack.running,"combined power enables rack");
+        var copy=new Device(p,rack.getBlockState());
+        copy.loadWithComponents(rack.saveWithoutMetadata(l.registryAccess()),l.registryAccess());
+        h.assertTrue(ServerRack.supply(copy)==96,"both PSUs persisted");
+        Cabinet.toggle(rack);
+        fake.setPos(p.getCenter());var panel=new Panel(42,fake.getInventory(),rack,false);
+        panel.clicked(34,0,ClickType.PICKUP,fake);
+        h.assertTrue(ServerRack.supply(rack)==96,"front diagnostic cannot remove a rear PSU");
+        Cabinet.toggle(rack);
+        fake.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        fake.setShiftKeyDown(true);
+        rack.owner=UUID.randomUUID();
+        secondBlock.useWithoutItem(second.getBlockState(),l,secondPos,fake,lower);
+        h.assertTrue(ServerRack.supply(rack)==96&&fake.getMainHandItem().isEmpty()&&second.module.is(Guide.item("gpu_2")),"rear removal requires owner and never removes front module");
+        rack.owner=fake.getUUID();
+        rack.recipes.add("minecraft:stick");
+        secondBlock.useWithoutItem(second.getBlockState(),l,secondPos,fake,lower);
+        h.assertTrue(ServerRack.supply(rack)==96,"active order blocks removal");
+        rack.recipes.clear();
+        secondBlock.useWithoutItem(second.getBlockState(),l,secondPos,fake,lower);
+        h.assertTrue(fake.getMainHandItem().is(Guide.item("psu_1"))&&!second.getBlockState().getValue(Cabinet.PSU_INSTALLED),"rear hit returns only second PSU: hand="+fake.getMainHandItem()+", rear="+rack.rear[2]+", installed="+second.getBlockState().getValue(Cabinet.PSU_INSTALLED)+", port="+Cabinet.netPort(second)+", shift="+fake.isShiftKeyDown()+", formed="+Cabinet.formed(rack));
+        fake.setShiftKeyDown(false);fake.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        ServerRack.service(rack);
+        h.assertTrue(rack.rear[2].isEmpty()&&!rack.running&&ServerRack.supply(rack)==48,"remove PSU under insufficient supply");
+        rack.rear[1]=ItemStack.EMPTY;rack.rear[2]=Guide.item("psu_2").getDefaultInstance();ServerRack.sync(rack);
+        ServerRack.service(rack);h.assertTrue(rack.running&&ServerRack.supply(rack)==96,"second slot works independently");
+        System.out.println("DUAL_PSU_PASS additive capacity, independent sources, NBT and removal");
+        h.succeed();
+    }
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
+    public static void rearHardwareMigration(GameTestHelper h){
+        var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));var registries=l.registryAccess();
+        var rack=place(l,p,"server_rack");
+        var cpu=Guide.item("cpu_1").getDefaultInstance();
+        var ram=Guide.item("ram_3").getDefaultInstance();
+        ram.set(DataComponents.CUSTOM_NAME,Component.literal("Memória legada"));
+        var gpu=Guide.item("gpu_5").getDefaultInstance();
+        var nic=Guide.item("nic_3").getDefaultInstance();
+        var psu1=Guide.item("psu_1").getDefaultInstance();
+        var psu2=Guide.item("psu_4").getDefaultInstance();
+        psu2.set(DataComponents.CUSTOM_NAME,Component.literal("Fonte reserva"));
+        var legacy=new CompoundTag();
+        var fake=FakePlayerFactory.getMinecraft(l);
+        legacy.putUUID("owner",fake.getUUID());
+        legacy.put("bay0",cpu.save(registries));
+        legacy.put("bay1",ram.save(registries));
+        legacy.put("bay2",gpu.save(registries));
+        legacy.put("bay3",nic.save(registries));
+        legacy.put("bay4",psu1.save(registries));
+        legacy.put("bay5",psu2.save(registries));
+        rack.loadWithComponents(legacy,registries);Cabinet.refresh(l,p);
+        h.assertTrue(rack.module.is(cpu.getItem())&&rack.bays[0].isEmpty()&&rack.bays[3].isEmpty()&&rack.bays[4].isEmpty()&&rack.bays[5].isEmpty(),"legacy rear hardware moved, front preserved");
+        h.assertTrue(rack.getBlockState().getValue(ServerRack.HARDWARE)==1&&rack.getBlockState().getValue(ServerRack.REAR_MASK)==7,"legacy block state refreshed from inventory");
+        h.assertTrue(rack.recovery.size()==2&&ItemStack.matches(rack.recovery.get(0),ram)&&ItemStack.matches(rack.recovery.get(1),gpu)
+            &&rack.bays[1].isEmpty()&&rack.bays[2].isEmpty()&&ServerRack.capacity(rack)==0&&ServerRack.draw(rack)==44,"legacy RAM/GPU are recoverable once and grant no resources");
+        var migrated=rack.saveWithoutMetadata(registries);
+        h.assertTrue(migrated.getBoolean("rearHardware")&&!migrated.contains("bay3")&&!migrated.contains("bay4")&&!migrated.contains("bay5"),"migration leaves no duplicate bay data");
+        var copy=new Device(p,rack.getBlockState());copy.loadWithComponents(migrated,registries);
+        h.assertTrue(ItemStack.matches(copy.rear[0],nic)&&ItemStack.matches(copy.rear[1],psu1)&&ItemStack.matches(copy.rear[2],psu2),"rear items and custom name survive reload");
+        h.assertTrue(copy.recovery.size()==2&&ItemStack.matches(copy.recovery.get(0),ram)&&ItemStack.matches(copy.recovery.get(1),gpu),"pending recovery survives save and reload");
+        fake.setPos(p.getCenter());
+        var panel=new Panel(43,fake.getInventory(),rack,false,false);
+        panel.clicked(40,0,ClickType.PICKUP,fake);
+        h.assertTrue(rack.recovery.size()==1&&fake.getInventory().findSlotMatchingItem(ram)>=0,"offline rear panel returns the exact RAM");
+        panel.clicked(40,0,ClickType.PICKUP,fake);
+        panel.clicked(40,0,ClickType.PICKUP,fake);
+        copy.loadWithComponents(rack.saveWithoutMetadata(registries),registries);
+        h.assertTrue(rack.recovery.isEmpty()&&copy.recovery.isEmpty()&&fake.getInventory().findSlotMatchingItem(gpu)>=0,"claimed hardware never returns after reload");
+        fake.getInventory().removeItem(fake.getInventory().findSlotMatchingItem(ram),1);
+        fake.getInventory().removeItem(fake.getInventory().findSlotMatchingItem(gpu),1);
+        var other=Items.DIAMOND.getDefaultInstance();
+        legacy.put("bay3",other.save(registries));
+        legacy.remove("bay4");legacy.remove("bay5");
+        copy.loadWithComponents(legacy,registries);
+        h.assertTrue(copy.rear[0].isEmpty()&&copy.rear[1].isEmpty()&&copy.rear[2].isEmpty()&&ItemStack.matches(copy.bays[3],other),"non-hardware legacy bays retained");
+        copy.bays[4]=psu1;
+        var emptyRear=copy.saveWithoutMetadata(registries);
+        copy.loadWithComponents(emptyRear,registries);
+        h.assertTrue(emptyRear.getBoolean("rearHardware")&&copy.rear[1].isEmpty()&&ItemStack.matches(copy.bays[4],psu1),"empty rear format does not migrate again");
+        rack.module=ItemStack.EMPTY;
+        var storage=Storage.get(l);
+        var disk=storage.insert(rack,7,Nexus.DISKS.getFirst().get().getDefaultInstance());
+        h.assertTrue(disk!=null,"mount identified SSD");
+        disk.put(Storage.encode(new ItemStack(Items.DIAMOND,2),l));
+        var diskId=Storage.id(rack.bays[7]);
+        legacy.remove("bay3");legacy.put("bay7",rack.bays[7].save(registries));legacy.putUUID("identity",rack.identity);
+        rack.loadWithComponents(legacy,registries);
+        h.assertTrue(rack.module.isEmpty()&&rack.recovery.size()==3&&diskId.equals(Storage.id(rack.bays[7]))
+            &&storage.mounted(rack,7)==disk&&disk.total()==2,"legacy SSD wins over hardware and keeps identity and contents");
+        rack.loadWithComponents(rack.saveWithoutMetadata(registries),registries);
+        h.assertTrue(rack.module.isEmpty()&&rack.recovery.size()==3&&storage.mounted(rack,7)==disk,"mixed save migrates once");
+        h.succeed();
+    }
+    @GameTest(templateNamespace="minecraft",template="village/plains/houses/plains_small_house_1")
     public static void dataSwitch(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2)).above(9);
-        var rack=place(l,p,"server_rack");populate(rack,2);completeRack(rack);place(l,p.below(2),"heat_sink");
+        var rack=place(l,p,"server_rack",Direction.SOUTH);completeRack(rack);populate(rack,2);place(l,p.below().north(),"heat_sink");
         ServerRack.service(rack);
         var sw=place(l,p.north(),"data_switch");
         l.setBlockAndUpdate(sw.getBlockPos(),sw.getBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH));
@@ -1052,21 +1438,25 @@ public final class NexusTests {
         var servers=new java.util.ArrayList<Device>();
         var drives=new java.util.ArrayList<Device>();
         for(var dir:Direction.Plane.HORIZONTAL){
-            for(int i=1;i<=2;i++)place(l,c.relative(dir,i),"cable_fiber");
-            var p=c.relative(dir,2).below(2);
-            place(l,p.above(),"cable_quantum");
-            var rack=place(l,p,"server_rack");
-            l.setBlockAndUpdate(p,rack.getBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,dir));
-            completeRack(rack);populate(rack,6);servers.add(rack);
-            var cold=place(l,p.below(2),"chiller");charge(cold,ThermalFluids.MIX,1000);
-            place(l,p.below(2).relative(dir),"pump");place(l,p.below(3).relative(dir),"radiator");place(l,p.below(3),"coolant_pipe");
+            for(int i=1;i<=4;i++)place(l,c.relative(dir,i),"cable_fiber");
+            var p=c.relative(dir,4).above(2);
+            var rack=place(l,p,"server_rack",dir);
+            completeRack(rack);
+            // A dedicated shelf cannot turn into an independent DATA drive when the rack is removed.
+            place(l,p.below(),"storage_shelf",dir);
+            populate(rack,6);servers.add(rack);
+            var coolingPos=p.below().relative(dir.getOpposite());
+            var right=dir.getCounterClockWise();
+            var cold=place(l,coolingPos,"chiller");charge(cold,ThermalFluids.MIX,1000);
+            place(l,coolingPos.relative(right),"pump");place(l,coolingPos.relative(right).above(),"radiator");place(l,coolingPos.above(),"coolant_pipe");
             ServerRack.service(rack);
-            var drive=place(l,p.relative(dir),"drive");drives.add(drive);
+            var drive=place(l,p.above(),"drive");drives.add(drive);
             Storage.get(l).insert(drive,0,Nexus.DISKS.getFirst().get().getDefaultInstance());
+            checkLinkAndFe(h,rack,c.relative(dir,4),right);
         }
         var g=Grid.scan(hub);
         h.assertTrue(g.capacity==8192 && g.used==16 && g.disks().size()==4,"cluster "+g.error+" "+g.capacity+" "+g.used);
-        servers.getFirst().bays[0]=ItemStack.EMPTY;ServerRack.sync(servers.getFirst());
+        servers.getFirst().module=ItemStack.EMPTY;ServerRack.sync(servers.getFirst());
         g=Grid.scan(hub);
         h.assertTrue(g.capacity==6144 && g.disks().size()==3,"degraded");
         populate(servers.getFirst(),6);ServerRack.service(servers.getFirst());
@@ -1076,11 +1466,19 @@ public final class NexusTests {
         h.assertTrue(Grid.scan(hub).controller==null,"branched LINK");
         l.removeBlock(c.east().above(),false);
         h.assertTrue(Grid.scan(hub).capacity==8192,"restored LINK");
-        l.removeBlock(servers.getFirst().getBlockPos(),false);
+        var removed=servers.getFirst();
+        var front=removed.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        l.removeBlock(Cabinet.linkNeighbor(removed).getBlockPos().relative(front.getCounterClockWise()),false);
+        l.removeBlock(removed.getBlockPos(),false);
         var survivors=Grid.scan(hub);
-        h.assertTrue(survivors.capacity==6144 && survivors.disks().size()==3,"detached server");
+        h.assertTrue(survivors.capacity==6144 && survivors.disks().size()==3,"detached server: "+survivors.error+", capacity="+survivors.capacity+", disks="+survivors.disks().size());
         System.out.println("INFRA detached physical rack, 6144 surviving channels and 3 drives");
-        for(var dir:Direction.Plane.HORIZONTAL)for(int i=1;i<=3;i++)for(int y=0;y<=4;y++)l.removeBlock(c.relative(dir,i).below(y),false);
+        for(var dir:Direction.Plane.HORIZONTAL){
+            for(int i=1;i<=4;i++)l.removeBlock(c.relative(dir,i),false);
+            l.removeBlock(c.relative(dir,4).relative(dir.getCounterClockWise()),false);
+            for(int i=3;i<=4;i++)for(int y=1;y<=3;y++)for(int col=0;col<=1;col++)
+                l.removeBlock(c.relative(dir,i).above(y).relative(dir.getCounterClockWise(),col),false);
+        }
         l.removeBlock(c,false);
         System.out.println("INFRA cluster 4 racks 8192 -> 6144 -> 8192, 4 drives, LINK isolation passed");
         h.succeed();
@@ -1225,6 +1623,17 @@ public final class NexusTests {
         h.assertTrue(b.total()==8128 && a.total()==49,"panel move");
         h.assertTrue(data.preview(a,b).moved()==0,"full");
         var c=data.insert(device,2,Nexus.DISKS.get(1).get().getDefaultInstance());
+        h.assertTrue(Reservoir.install(device,3,Reservoir.ssd(false).getDefaultInstance()),"install specialized SSD");
+        var stalePanel=new Panel(3,p.getInventory(),device,false);
+        p.containerMenu=stalePanel;
+        data.eject(device,3);
+        h.assertTrue(Reservoir.install(device,3,Reservoir.ssd(true).getDefaultInstance()),"replace specialized SSD");
+        var replacement=device.bays[3];
+        stalePanel.clicked(3,0,ClickType.QUICK_MOVE,p);
+        h.assertTrue(device.bays[3]==replacement,"stale SSD menu preserves replacement");
+        data.eject(device,3);
+        p.containerMenu=menu;
+        menu.broadcastChanges();
         var all=data.preview(a,c);
         h.assertTrue(data.confirm(a,c,all) && !data.confirm(a,c,all),"replay");
         h.assertTrue(a.total()==0 && c.total()==49 && c.find(unique)!=null,"components");

@@ -26,7 +26,8 @@ final class GuideScene {
             scale=27;
             add("drive",0,0,0,0);add("drive",1,0,0,0);add("drive",1,1,0,0);add("server_rack",0,1,0,1);
             steps=new String[]{"Monte o gabinete com três Drives. Deixe o canto superior esquerdo livre para o rack.",
-                "Coloque o rack, abra a porta com Shift e mão vazia. Insira a peça na baia correspondente.",
+                slot<3?"Abra o vidro com Shift e mão vazia. Clique com o módulo em uma posição frontal vazia.":
+                    slot==3?"Clique com a NIC na traseira do controlador.":"Clique com a fonte em um dos dois compartimentos traseiros da fileira inferior.",
                 Guide.description(id),switch(slot){
                     case 0->"Com GPU VI e fabricadores suficientes, esta CPU permite até "+tier+" vias de bancada.";
                     case 1->"Limite desta RAM: "+(256*tier)+" etapas. Um plano de "+(256*tier+1)+" etapas passa do limite.";
@@ -52,14 +53,14 @@ final class GuideScene {
             return;
         }
         switch(id){
-            case Pg25Mixer.ID,Pg25Mixer.CASING,Pg25Mixer.WATER,Pg25Mixer.CONCENTRATE,Pg25Mixer.OUTPUT,Pg25Mixer.ENERGY -> {
+            case Pg25Mixer.ID,Pg25Mixer.CASING,Pg25Mixer.WATER,Pg25Mixer.CONCENTRATE,Pg25Mixer.OUTPUT,Pg25Mixer.ENERGY,"coolant" -> {
                 scale=24;
                 for(int x=-1;x<=1;x++)for(int z=0;z<2;z++)for(int y=0;y<2;y++){
                     String piece=Pg25Mixer.expected(x,z,y);
                     add(piece,x,1-y,z,piece.equals(Pg25Mixer.ID)?2:piece.equals(Pg25Mixer.CASING)?0:1);
                 }
                 steps=new String[]{"Use sete carcaças, na mesma direção, deixando espaço para as quatro portas e o controlador.",
-                    "Na traseira inferior: água azul, PG25 verde, concentrado roxo. No centro superior: entrada FE amarela.",
+                    "Vista da frente: atrás embaixo, água azul à esquerda, PG25 no meio e concentrado roxo à direita. FE acima do PG25.",
                     "Coloque o controlador na frente, centro superior. As 12 peças assumem o desenho da máquina.",
                     "Forneça 750 mB tratados, 250 mB de concentrado e 4.000 FE por 1.000 mB de PG25."};
                 path=ids("demin_water pg_concentrate pg25_mixer coolant");
@@ -73,14 +74,14 @@ final class GuideScene {
                     String piece=size.expected(x,z,y);
                     if(piece!=null)add(piece,x-size.mid(),y,z-size.depth()/2,y==0?(Pg25Tower.part(piece)&&!piece.equals(Pg25Tower.CASING)?1:0):2);
                 }
-                steps=new String[]{"Monte a base nos pontos marcados. Mantenha livres os espaços vazios.",
-                    "Instale três tomadas traseiras: reposição verde, duto duplo azul/cobre, energia amarela.",
-                    "Suba as carcaças e o controlador conforme o desenho. Todas as peças têm o mesmo dono e orientação.",
-                    "Alimente com PG25 morno e FE; conecte o duto duplo a um gabinete completo."};
+                steps=new String[]{"Monte a base nos pontos mostrados. Mantenha livres os espaços vazios.",
+                    "Atrás na base: reposição verde, duto duplo azul/cobre, energia amarela.",
+                    "Empilhe as carcaças e o controlador conforme o modelo. Use o mesmo dono e orientação em todas as peças.",
+                    "Forneça PG25 morno e FE. Ligue o duto a uma tomada traseira na segunda fileira do gabinete."};
                 path=ids("pg25_mixer coolant pg25_dual_pipe server_rack");
                 fault="Sem circuito? Confira a montagem, as faces traseiras, o duto e o gabinete.";
             }
-            case "tower_casing","mixing_tower","coolant" -> {
+            case "tower_casing","mixing_tower" -> {
                 scale=19;
                 for(int y=0;y<2;y++)for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){
                     if(x==0&&z==0)continue;
@@ -94,13 +95,13 @@ final class GuideScene {
                 path=ids("demin_water pg_concentrate mixing_tower coolant");
                 fault="Torre incompleta? Confira o centro e os cantos dos dois anéis.";
             }
-            case "server_rack","storage_shelf","storage_rack" -> {
+            case "server_rack","storage_shelf","storage_rack","compute_shelf" -> {
                 scale=28;
                 add("drive",0,0,0,0);add("drive",1,0,0,0);add("drive",1,1,0,1);add("server_rack",0,1,0,2);
-                steps=new String[]{"Alinhe dois Drives com a frente na mesma direção. Deixe espaço para abrir o vidro.",
-                    "Coloque outro Drive sobre o da direita. As três unidades oferecem 24 baias.",
-                    "Complete o alto à esquerda com o rack. Ele substitui o controlador compacto.",
-                    "Shift e mão vazia na frente abrem a porta. Instale CPU, RAM, NIC e fonte. Ligue FE e refrigeração."};
+                steps=new String[]{"Alinhe dois Drives. Para um 2×3, acrescente uma fileira abaixo do 2×2 mostrado.",
+                    "Coloque outro Drive à direita no alto. Cada posição aceita até oito SSDs ou um módulo CPU, RAM ou GPU.",
+                    "Complete o alto à esquerda com o rack. Instale a NIC atrás dele e as fontes atrás na fileira inferior.",
+                    "Abra com Shift e mão vazia. DATA no topo e atrás no alto. PG25 atrás na 2ª fileira. LINK à esquerda, FE à direita na base."};
                 path=ids("cpu_1 ram_1 nic_1 psu_1");
                 fault="Confira a orientação de cada bloco e a cobertura térmica no painel.";
             }
@@ -123,7 +124,7 @@ final class GuideScene {
                 scale=27;
                 add("demineralizer",-1,0,0,0);add("pg_mixer",1,0,0,2);
                 steps=new String[]{"Ligue 2.000 FE ao desmineralizador. Insira um balde de água comum.",
-                    "Retire 1.000 mB tratados. Separe 250 mB para o concentrado e 750 mB para a torre.",
+                    "Retire 1.000 mB tratados. Separe 250 mB para o concentrado e 750 mB para o misturador PG25.",
                     "Alimente o misturador com os 250 mB, 4 açúcares, 1 slime, 1 redstone e 1.000 FE.",
                     "Retire 250 mB de concentrado com um tanque. Para um balde inteiro faça quatro lotes."};
                 path=ids("water_bucket demin_water pg_mixer pg_concentrate");
@@ -171,6 +172,8 @@ final class GuideScene {
         float midX=0,midY=0;
         for(var p:parts){midY=Math.max(midY,p.y/2f);}
         if(parts.size()==4&&scale>=27)midX=.5f;
+        var last=parts.getLast();
+        boolean cabinet=last.id.equals("server_rack")&&stage>=last.stage;
         var towerSize=parts.stream().map(p->Pg25Tower.layout(p.id)).filter(java.util.Objects::nonNull).findFirst().orElse(null);
         for(var p:parts){
             if(p.stage>stage)continue;
@@ -184,6 +187,13 @@ final class GuideScene {
             if(state.hasProperty(BlockStateProperties.HORIZONTAL_FACING))
                 state=state.setValue(BlockStateProperties.HORIZONTAL_FACING,
                     p.id.equals("provider_face")||p.id.equals("importer")||p.id.equals("exporter")||p.id.equals("external")?Direction.EAST:Direction.SOUTH);
+            if(cabinet){
+                int frame=(p.x==0?1:4)|(p.y==0?8:2);
+                int port=p.y==1?Cabinet.DATA:p.x==0?Cabinet.LINK_DOWN:Cabinet.FE_DOWN;
+                state=state.setValue(p==last?Cabinet.CORNER:Cabinet.FRAME,frame)
+                    .setValue(Cabinet.NET_PORT,port).setValue(BlockStateProperties.OPEN,stage==3);
+                if(p.y==0)state=state.setValue(Cabinet.THERMAL_PORT,true);
+            }
             if(p.id.equals(Pg25Mixer.ID)||Pg25Mixer.part(p.id)){
                 state=state.setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH);
                 if(p.id.equals(Pg25Mixer.CASING)&&stage>=2)state=state.setValue(Chassis.MixerCasing.SECTION,Pg25Mixer.section(p.x,p.z,1-p.y));

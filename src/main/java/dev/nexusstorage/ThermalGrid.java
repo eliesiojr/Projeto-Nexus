@@ -19,6 +19,8 @@ final class ThermalGrid {
     private int pumps,radiators,plants,rate,mb,liters;
     private boolean overflow,unloaded,legacyPipe;
     private final Set<Device> v8Ports=new HashSet<>();
+    private final boolean nativeNetwork;
+    private ThermalGrid(boolean nativeNetwork){this.nativeNetwork=nativeNetwork;}
 
     static boolean plantPart(Device n){
         return n!=null && (n.is("cooling_plant")||n.is("pump")||n.is("radiator"));
@@ -34,7 +36,7 @@ final class ThermalGrid {
         int heat=ServerRack.draw(d);
         var adjacent=new HashSet<Device>();
         for(var part:parts){
-            if(part.is("compute_shelf"))heat+=8;
+            if(part.legacyOrder())heat+=8;
             if(part.drive())heat+=(Integer.bitCount(part.visibleBays)+3)/4;
             for(var side:List.of(facing.getClockWise(),facing.getCounterClockWise())){
                 var n=neighbor(part,side);
@@ -43,15 +45,15 @@ final class ThermalGrid {
                 if(head!=null && head!=d && head.is("server_rack")
                     && head.getBlockPos().getY()==d.getBlockPos().getY()
                     && head.getBlockState().getValue(HORIZONTAL_FACING)==facing){
-                    adjacent.add(head);add(head);
+                    adjacent.add(head);if(!nativeNetwork)add(head);
                 }
             }
         }
         rows.put(d,adjacent);
         base.put(d,ServerRack.capacity(d)>0?heat:0);
-        for(var dir:List.of(Direction.UP,Direction.DOWN,facing.getOpposite())){
-            var pipe=neighbor(dir==Direction.DOWN?Cabinet.bottom(d):d,dir);
-            if(pipe!=null && (pipe.is("coolant_pipe")||pipe.is(Pg25Tower.PIPE)))add(pipe);
+        for(var part:Cabinet.thermalPorts(d)){
+            var pipe=neighbor(part,facing.getOpposite());
+            if(pipe!=null&&pipe.is(nativeNetwork?Pg25Tower.PIPE:"coolant_pipe"))add(pipe);
         }
     }
     private void plumbing(Device d){
@@ -71,22 +73,15 @@ final class ThermalGrid {
             if(n==null)continue;
             if(d.is(Pg25Tower.PIPE)){
                 if(n.is(Pg25Tower.PIPE)||n.is(Pg25Tower.DUAL)&&Pg25Mixer.rear(n,dir.getOpposite()))add(n);
-                if(n.is("server_rack")&&(dir.getAxis().isVertical()||dir==n.getBlockState().getValue(HORIZONTAL_FACING)))add(n);
-                if(dir==Direction.UP&&Cabinet.shelf(n)){
-                    var head=Cabinet.head(n);
-                    if(head!=null&&head.is("server_rack")&&Cabinet.bottom(head)==n)add(head);
-                }
+                var head=Cabinet.thermalHead(n,dir.getOpposite());
+                if(head!=null)add(head);
                 continue;
             }
             if(plantPart(d)&&plantPart(n)){add(n);continue;}
             if(n.is("coolant_pipe") && (d.is("cooling_plant")||d.is("coolant_pipe"))){add(n);continue;}
             if(!d.is("coolant_pipe"))continue;
             if(n.is("cooling_plant"))add(n);
-            if(n.is("server_rack") && (dir.getAxis().isVertical()||dir==n.getBlockState().getValue(HORIZONTAL_FACING)))add(n);
-            if(dir==Direction.UP && Cabinet.shelf(n)){
-                var head=Cabinet.head(n);
-                if(head!=null && head.is("server_rack") && Cabinet.bottom(head)==n)add(head);
-            }
+            add(Cabinet.thermalHead(n,dir.getOpposite()));
         }
     }
     private void scan(Device start){
@@ -102,7 +97,7 @@ final class ThermalGrid {
             pending.add(root);
             while(!pending.isEmpty()){
                 var n=pending.remove();
-                if(row.add(n))pending.addAll(rows.getOrDefault(n,Set.of()));
+                if(base.containsKey(n)&&row.add(n))pending.addAll(rows.getOrDefault(n,Set.of()));
             }
             int count=(int)row.stream().filter(n->base.getOrDefault(n,0)>0).count();
             for(var n:row)bonus.put(n,Math.clamp((count-1)*15,0,75));
@@ -132,8 +127,10 @@ final class ThermalGrid {
     static Reading read(Device d,boolean service){
         long tick=d.server().getGameTime();
         if(service && d.thermalTick==tick && d.thermalReading!=null)return d.thermalReading;
-        var net=new ThermalGrid();net.scan(d);
+        var net=new ThermalGrid(d.is("server_rack")||d.is(Pg25Tower.DUAL)||d.is(Pg25Tower.PIPE));net.scan(d);
+        if(net.nativeNetwork&&d.is("server_rack")&&net.seen.stream().noneMatch(n->n.is(Pg25Tower.PIPE))){net=new ThermalGrid(false);net.scan(d);}
         if(service && !net.overflow)for(var rack:net.base.keySet()){
+            if(!net.nativeNetwork&&rack!=d)continue; // Adjacent legacy racks may be on another physical PG25 network.
             rack.thermalTick=tick;rack.thermalReading=net.result.get(rack);
         }
         return net.result.get(d);

@@ -23,22 +23,31 @@ final class EnergyRoute implements IEnergyStorage {
     }
     record Route(Device target,List<Device> path,int limit){}
     private Route cached;
-    private long expires;
+    private long expires,version;
     Route find(boolean budget){
         if(source.isRemoved() || !(source.getLevel() instanceof net.minecraft.server.level.ServerLevel level))return null;
         long t=level.getGameTime();
         if(!source.is("generator") && rate(source.module)==0)return null;
-        if(t<expires){
+        if(t<expires&&version==Grid.generation){
             if(cached==null)return null;
-            boolean valid=!cached.target.isRemoved() && level.hasChunkAt(cached.target.getBlockPos());
+            boolean valid=!cached.target.isRemoved() && source.owner.equals(cached.target.owner) && level.hasChunkAt(cached.target.getBlockPos());
+            if(valid&&cached.target.is("server_rack")){
+                var tip=cached.path.getFirst();
+                valid=false;
+                for(var dir:Direction.values()){
+                    var part=ServerRack.neighbor(tip,dir);
+                    if(part!=null&&Cabinet.energyHead(part,dir.getOpposite())==cached.target){valid=true;break;}
+                }
+            }
             for(int i=0;valid && i<cached.path.size();i++){
                 var d=cached.path.get(i);
-                if(d.isRemoved() || !level.hasChunkAt(d.getBlockPos()) || (!d.is("generator") && rate(d.module)==0)){
+                if(d.isRemoved() || !source.owner.equals(d.owner) || !level.hasChunkAt(d.getBlockPos()) || (!d.is("generator") && rate(d.module)==0)){
                     valid=false;break;
                 }
             }
             if(valid)return cached;
         }
+        version=Grid.generation;
         cached=discover(false);
         expires=t+(cached==null?5:20);
         return cached;
@@ -62,10 +71,10 @@ final class EnergyRoute implements IEnergyStorage {
             }
             if(!d.is("generator") && (budget?d.energy.remaining(time):rate(d.module))<=0)continue;
             for(var dir:Direction.values()){
-                var pos=d.getBlockPos().relative(dir);
-                if(!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof Device n)
-                    || n.isRemoved() || parent.containsKey(n) || !source.owner.equals(n.owner)
-                    || (n.cable()==0 && !n.source()))continue;
+                var n=ServerRack.neighbor(d,dir);
+                if(n==null||Cabinet.separate(d,n))continue;
+                if(n.modularFront())n=Cabinet.energyHead(n,dir.getOpposite());
+                if(n==null||parent.containsKey(n)||(n.cable()==0&&!n.source()))continue;
                 parent.put(n,d);q.add(n);
             }
         }

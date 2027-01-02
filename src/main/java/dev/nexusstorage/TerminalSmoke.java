@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 final class TerminalSmoke {
     static boolean started;
-    static int ready,ticks;
+    static int ready,ticks,gab09Fov;
     static Device[] dev;
     static Storage.Disk disk;
     static volatile String failure;
@@ -118,6 +118,8 @@ final class TerminalSmoke {
         }
         dev=new Device[3];
         String[] layouts={"SDDDDD","RCDCDD","RCCCCC"};
+        boolean referenceReview="1".equals(System.getenv("NEXUS_GAB10_TEST"));
+        if(referenceReview)layouts=new String[]{"SDDDDD","RDDDDD","RDDDDD"};
         if("1".equals(System.getenv("NEXUS_THERMAL_TEST"))){
             for(int x=-4;x<=3;x++)for(int y=0;y<4;y++){
                 String type=x==-4 && y==0?"demineralizer":x==-2&&y<3?"radiator":
@@ -138,11 +140,14 @@ final class TerminalSmoke {
                 var part=(Device)l.getBlockEntity(at);part.owner=player.getUUID();
                 if(type.equals("cooling_plant"))part.thermal.fill(new net.neoforged.neoforge.fluids.FluidStack(ThermalFluids.MIX.source.get(),3000),net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
                 if(type.equals("server_rack")){
-                    for(int k=0;k<5;k++)part.bays[k]=Guide.item(ServerRack.TYPES.get(k)+"_5").getDefaultInstance();
-                    ServerRack.sync(part);part.power.receiveEnergy(2000000,false);
+                    part.power.receiveEnergy(2000000,false);
                     dev[x/2]=part;
                 }
-                if(type.equals("storage_shelf"))for(int k=0;k<6;k++)Storage.get(l).insert(part,k,Nexus.DISKS.getFirst().get().getDefaultInstance());
+            }
+            for(int j=0;j<2;j++){
+                installRackHardware(dev[j],5);
+                for(var shelf:ServerRack.shelves(dev[j]))if(shelf.drive())for(int k=0;k<6;k++)
+                    Storage.get(l).insert(shelf,k,Nexus.DISKS.getFirst().get().getDefaultInstance());
             }
             player.connection.teleport(base.getX()-1.6,base.getY()+.05,base.getZ()+6.5,-164,-3);
             return;
@@ -152,21 +157,130 @@ final class TerminalSmoke {
             String key=switch(layouts[j].charAt(i)){
                 case 'S'->"drive";case 'R'->"server_rack";
                 case 'D'->"drive";default->"compute_shelf";};
+            if(j==2&&i==2)key="storage_shelf";
+            if(j==2&&i==3)key="drive";
             l.setBlockAndUpdate(at,Nexus.DEVICES.get(key).get().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,Direction.SOUTH));
             var d=(Device)l.getBlockEntity(at);d.owner=player.getUUID();
             if(i==0)dev[j]=d;
-            if(key.equals("drive")){
+            if(referenceReview&&j>0&&(i==0||i==2||i==4)){
+                d.module=Guide.item(i==0?"cpu_2":i==2?(j==1?"ram_2":"gpu_2"):(j==1?"gpu_2":"ram_2")).getDefaultInstance();
+                d.setChanged();
+            }else if(!referenceReview&&j==1&&(i==1||i==3||i==4)){
+                d.module=Guide.item(i==1?"cpu_2":i==3?"ram_2":"gpu_2").getDefaultInstance();
+                d.setChanged();
+            }else if(!referenceReview&&j==2&&i>0&&i<5){
+                d.module=Guide.item(switch(i){case 1->"cpu_2";case 2->"ram_2";case 3->"gpu_2";default->"cpu_3";}).getDefaultInstance();
+                d.setChanged();
+            }else if(key.equals("drive")||j==1&&i==0||j==2&&i==5){
                 int mask=j==0?(i==4?0:i==5?0x33:255):(i==5?15:255);
                 for(int k=0;k<8;k++)if((mask&(1<<k))!=0)
                     Storage.get(l).insert(d,k,Nexus.DISKS.getFirst().get().getDefaultInstance());
             }
             if(key.equals("server_rack")){
-                for(int k=0;k<5;k++)d.bays[k]=Guide.item(ServerRack.TYPES.get(k)+"_2").getDefaultInstance();
+                installRearHardware(d,2);
+                if(referenceReview)d.rear[2]=Guide.item("psu_2").getDefaultInstance();
+                else if(j==2)d.module=Guide.item("cpu_2").getDefaultInstance();
                 ServerRack.sync(d);
             }
         }
-        player.connection.teleport(base.getX()-1.55,base.getY(),base.getZ()+5.35,-160,1);
+        for(var root:dev)Cabinet.refresh(l,root.getBlockPos());
+        if(referenceReview){
+            for(int j=1;j<3;j++)check(Cabinet.formed(dev[j])&&ServerRack.supply(dev[j])>0,"reference rack formed with rear hardware");
+            player.getAbilities().flying=true;player.onUpdateAbilities();
+            player.connection.teleport(base.getX(),base.getY()+.05,base.getZ()+5.65,180,0);
+        }else player.connection.teleport(base.getX()-1.55,base.getY(),base.getZ()+5.35,-160,1);
+    }
+    // Actual game scene for the final cabinet design review, with visible physical port states.
+    static void finalCabinetScene(ServerPlayer player){
+        var level=player.serverLevel();
+        var base=player.blockPosition().atY(216);
+        level.setDayTime(5900);
+        for(int x=-8;x<=8;x++)for(int z=-8;z<=8;z++){
+            var at=base.offset(x,-1,z);
+            level.setBlockAndUpdate(at,net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE.defaultBlockState());
+            for(int y=0;y<5;y++)level.removeBlock(at.above(y+1),false);
+        }
+        dev=new Device[2];
+        var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        for(int j=0;j<2;j++){
+            int height=j==0?3:2;
+            var rootPos=base.offset(j==0?-3:1,height-1,0);
+            for(int i=0;i<2*height;i++){
+                var pos=rootPos.below(i/2).east(i%2);
+                String key=i==0?"server_rack":i%3==0?"compute_shelf":i%3==1?"drive":"storage_shelf";
+                level.setBlockAndUpdate(pos,Nexus.DEVICES.get(key).get().defaultBlockState().setValue(facing,Direction.SOUTH));
+                var part=(Device)level.getBlockEntity(pos);part.owner=player.getUUID();
+                if(i==0){dev[j]=part;installRearHardware(part,3);part.rear[2]=Guide.item("psu_3").getDefaultInstance();}
+                String hardware=j==0?(i==1?"cpu_3":i==2?"ram_3":i==3?"gpu_2":null):(i==0?"cpu_2":i==1?"ram_2":null);
+                if(hardware!=null){part.module=Guide.item(hardware).getDefaultInstance();part.setChanged();}
+                else for(int slot=0;slot<(i==5?4:8);slot++)Storage.get(level).insert(part,slot,Nexus.DISKS.getFirst().get().getDefaultInstance());
+            }
+            ServerRack.sync(dev[j]);Cabinet.refresh(level,rootPos);
+            check(Cabinet.formed(dev[j])&&dev[j].getBlockState().getValue(Cabinet.NET_PORT)==1,"formed DATA port");
+        }
+        // Connect the two heights with a paired elbow, keeping all three-dimensional fittings visible.
+        var pipes=new java.util.ArrayList<BlockPos>();
+        for(int x=-3;x<=0;x++)pipes.add(base.offset(x,1,-1));
+        for(int x=0;x<=2;x++)pipes.add(base.offset(x,0,-1));
+        for(var pos:pipes){
+            level.setBlockAndUpdate(pos,Nexus.DEVICES.get(Pg25Tower.PIPE).get().defaultBlockState());
+            ((Device)level.getBlockEntity(pos)).owner=player.getUUID();
+        }
+        for(var pos:pipes){
+            var state=level.getBlockState(pos);var block=(CoolantPipe)state.getBlock();
+            for(var dir:Direction.values())state=block.updateShape(state,dir,level.getBlockState(pos.relative(dir)),level,pos,pos.relative(dir));
+            level.setBlockAndUpdate(pos,state);
+        }
+        // Leave several sockets empty so the final review can inspect their cavities.
+        previewCable(player,dev[0].getBlockPos().north(),"cable_cat6",false);
+        previewCable(player,dev[1].getBlockPos().east().above(),"cable_cat6",false);
+        previewCable(player,base.west(3).north(),"cable_fiber",false);
+        previewCable(player,base.west(2).north(),"cable_cat6",true);
+        for(int x=1;x<=2;x++)level.removeBlock(base.offset(x,-1,0),false);
+        previewCable(player,base.offset(1,-1,0),"cable_fiber",false);
+        previewCable(player,base.offset(2,-1,0),"cable_cat6",true);
+        // Open a service trench immediately behind the compact cabinet for the underside view.
+        for(int x=0;x<=3;x++)for(int z=-3;z<=-1;z++)level.removeBlock(base.offset(x,-1,z),false);
+        player.getAbilities().flying=true;player.onUpdateAbilities();
+        finalCabinetView(player,0);
+    }
+    private static void previewCable(ServerPlayer player,BlockPos pos,String id,boolean power){
+        var l=player.serverLevel();
+        l.setBlockAndUpdate(pos,Nexus.DEVICES.get(id).get().defaultBlockState());
+        var cable=(Device)l.getBlockEntity(pos);cable.owner=player.getUUID();
+        if(power)cable.module=Guide.item("energy_card_1").getDefaultInstance();
+        cable.setChanged();
+        var state=l.getBlockState(pos);var block=(Cable)state.getBlock();
+        for(var dir:Direction.values())state=block.updateShape(state,dir,l.getBlockState(pos.relative(dir)),l,pos,pos.relative(dir));
+        l.setBlockAndUpdate(pos,state);
+    }
+    private static void finalCabinetView(ServerPlayer player,int view){
+        var a=dev[0].getBlockPos();
+        var b=dev[1].getBlockPos();
+        double x=(a.getX()+b.getX()+1)/2.0,y=a.getY()-2,z=a.getZ()+.5;
+        switch(view){
+            case 0->player.connection.teleport(x+1.9,y+1.6,z+6.4,164,15);
+            case 1->player.connection.teleport(x-1.7,y+2.0,z-6.7,-15,17);
+            case 2->player.connection.teleport(x+1.0,y+5.7,z-5.0,10,48);
+            default->player.connection.teleport(b.getX()+1.0,y-2.75,z-2.7,0,-25);
+        }
+    }
+    private static void installRearHardware(Device rack,int tier){
+        rack.rear[0]=Guide.item("nic_"+tier).getDefaultInstance();
+        rack.rear[1]=Guide.item("psu_"+tier).getDefaultInstance();
+    }
+    private static void installRackHardware(Device rack,int tier){
+        installRearHardware(rack,tier);
+        rack.module=Guide.item("cpu_"+tier).getDefaultInstance();
+        var shelves=ServerRack.shelves(rack);
+        for(int i=0;i<Math.min(2,shelves.size());i++){
+            var part=shelves.get(i);
+            part.module=Guide.item((i==0?"ram_":"gpu_")+tier).getDefaultInstance();
+            part.setChanged();
+        }
+        ServerRack.sync(rack);
+        Cabinet.refresh(rack.server(),rack.getBlockPos());
     }
     static void rackScene(ServerPlayer player){
         var l=player.serverLevel();var base=player.blockPosition().atY(214);
@@ -184,8 +298,7 @@ final class TerminalSmoke {
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH)
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN,i==0));
             var d=dev[i]=(Device)l.getBlockEntity(p);d.owner=player.getUUID();
-            for(int j=0;j<5;j++)d.bays[j]=Guide.item(ServerRack.TYPES.get(j)+"_2").getDefaultInstance();
-            ServerRack.sync(d);d.power.receiveEnergy(1000000,false);
+            installRackHardware(d,2);d.power.receiveEnergy(1000000,false);
         }
         for(int x=-3;x<=-1;x++){
             var p=base.east(x);
@@ -357,11 +470,11 @@ final class TerminalSmoke {
                 var pipe=Pg25Tower.at(d,s,s.mid(),s.depth()-1,0).south();
                 var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
                 for(int x=3;x<=12;x++)for(int z=-1;z<=5;z++){
-                    l.setBlockAndUpdate(pipe.offset(x,-2,z),net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE.defaultBlockState());
-                    l.removeBlock(pipe.offset(x,-1,z),false);
+                    l.setBlockAndUpdate(pipe.offset(x,-1,z),net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE.defaultBlockState());
+                    l.removeBlock(pipe.offset(x,0,z),false);
                 }
                 for(int offset:new int[]{4,8}){
-                    var rackPos=pipe.east(offset).north();
+                    var rackPos=pipe.east(offset).north().above();
                     l.setBlockAndUpdate(rackPos,Nexus.DEVICES.get("server_rack").get().defaultBlockState().setValue(facing,Direction.NORTH));
                     var rack=(Device)l.getBlockEntity(rackPos);rack.owner=d.owner;
                     for(int i=1;i<=3;i++){
@@ -370,8 +483,13 @@ final class TerminalSmoke {
                         ((Device)l.getBlockEntity(pos)).owner=d.owner;
                     }
                     Cabinet.refresh(l,rackPos);
-                    for(int i=0;i<5;i++)rack.bays[i]=Guide.item(ServerRack.TYPES.get(i)+"_6").getDefaultInstance();
-                    ServerRack.sync(rack);rack.power.receiveEnergy(3000000,false);
+                    installRackHardware(rack,6);
+                    if(offset==4){
+                        rack.rear[2]=Guide.item("psu_3").getDefaultInstance();
+                        ServerRack.sync(rack);
+                    }
+                    check(rack.getBlockState().getValue(ServerRack.REAR_MASK)==(offset==4?7:3),"rear hardware occupancy");
+                    rack.power.receiveEnergy(3000000,false);
                 }
                 for(int i=0;i<=8;i++){
                     var pos=pipe.east(i);
@@ -382,7 +500,7 @@ final class TerminalSmoke {
                     var pos=pipe.east(i);var state=l.getBlockState(pos);var block=(CoolantPipe)state.getBlock();
                     for(var dir:Direction.values())state=block.updateShape(state,dir,l.getBlockState(pos.relative(dir)),l,pos,pos.relative(dir));
                     l.setBlockAndUpdate(pos,state);
-                    check(state.getValue(Cable.ENDS.get(Direction.NORTH))==(i==0||i==4||i==8),"V duct rear sockets");
+                    check(state.getValue(Cable.ENDS.get(Direction.NORTH))==(i==0||i==3||i==4||i==7||i==8),"V duct rear sockets");
                     check(state.getValue(Cable.ENDS.get(Direction.WEST))==(i>0)&&state.getValue(Cable.ENDS.get(Direction.EAST))==(i<8),"V duct continuity");
                 }
                 d.power.receiveEnergy(d.power.getMaxEnergyStored(),false);
@@ -390,7 +508,7 @@ final class TerminalSmoke {
                 d.thermal.tick();d.thermal.tick();d.thermal.tick();
                 check(d.thermal.circulated>0,"V client flow");
                 for(int offset:new int[]{4,8})
-                    check(ThermalGrid.read((Device)l.getBlockEntity(pipe.east(offset).north()),false).supply()>0,"V paired rack flow");
+                    check(ThermalGrid.read((Device)l.getBlockEntity(pipe.east(offset).north().above()),false).supply()>0,"V paired rack flow");
                 p.connection.teleport(pipe.getX()+4.5,pipe.getY()+3.8,pipe.getZ()+11,180,23);
             });
             if(ready==475)ModelSmoke.capture(mc,"pg25-v-connections");
@@ -471,7 +589,7 @@ final class TerminalSmoke {
             return;
         }
         if("1".equals(System.getenv("NEXUS_BOOK_TEST"))){
-            String[] pages={"mixing_tower","server_rack","provider_face","controller","pg_mixer","importer","fabricator","ram_2","ssd_256m"};
+            String[] pages={"mixing_tower","server_rack","provider_face","controller","pg_mixer","importer","fabricator","ram_2","ssd_256m",Pg25Mixer.ID,Pg25Tower.SMALL,Pg25Tower.MEDIUM,Pg25Tower.LARGE,"compute_shelf"};
             int idx=(ready-80)/55, step=(ready-80)%55;
             if(idx>=pages.length){
                 if(step==0)GuideScreen.open("mixing_tower");
@@ -484,7 +602,7 @@ final class TerminalSmoke {
                     b.mouseClicked(b.sx(330),b.sy(195),0);
                 }
                 if(step==18){
-                    check(!b.preview()&&b.showing("mixing_tower"),"back to current");
+                    check(!b.preview()&&b.showing(Pg25Mixer.ID),"back to current");
                     b.mouseClicked(b.sx(32),b.sy(15),0);
                     for(char c:"ram_2".toCharArray())b.charTyped(c,0);
                 }
@@ -612,6 +730,30 @@ final class TerminalSmoke {
             if(ready==150)server(mc,p->p.connection.teleport(p.getX()+1.45,p.getY()-.0,p.getZ()-2.05,125,22));
             if(ready==193)ModelSmoke.capture(mc,"encaixe27");
             if(ready==205){mc.options.hideGui=false;System.out.println("PROVIDER_PASS");mc.level.disconnect();mc.stop();}
+            return;
+        }
+        if("1".equals(System.getenv("NEXUS_GAB09_TEST"))){
+            if(mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen)mc.setScreen(null);
+            if(ready==80){mc.options.hideGui=true;gab09Fov=mc.options.fov().get();mc.options.fov().set(45);server(mc,TerminalSmoke::finalCabinetScene);}
+            if(ready==145)ModelSmoke.capture(mc,"gab09-frente");
+            if(ready==155)server(mc,p->finalCabinetView(p,1));
+            if(ready==200)ModelSmoke.capture(mc,"gab09-traseira");
+            if(ready==210)server(mc,p->finalCabinetView(p,2));
+            if(ready==255)ModelSmoke.capture(mc,"gab09-topo");
+            if(ready==265){mc.options.fov().set(70);server(mc,p->finalCabinetView(p,3));}
+            if(ready==310)ModelSmoke.capture(mc,"gab09-base");
+            if(ready==320){mc.options.fov().set(45);server(mc,p->{Cabinet.toggle(dev[0]);Cabinet.toggle(dev[1]);finalCabinetView(p,0);});}
+            if(ready==365)ModelSmoke.capture(mc,"gab09-aberto");
+            if(ready==385){mc.options.hideGui=false;mc.options.fov().set(gab09Fov);System.out.println("GAB09_CLIENT_PASS");mc.level.disconnect();mc.stop();}
+            return;
+        }
+        if("1".equals(System.getenv("NEXUS_GAB10_TEST"))){
+            if(mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen)mc.setScreen(null);
+            if(ready==80){mc.options.hideGui=true;gab09Fov=mc.options.fov().get();mc.options.fov().set(45);server(mc,TerminalSmoke::cabinetScene);}
+            if(ready==155){check(mc.player.getY()>215,"reference camera on elevated platform");ModelSmoke.capture(mc,"gab10-frente");}
+            if(ready==170)server(mc,p->{for(var root:dev)Cabinet.toggle(root);var b=dev[1].getBlockPos();p.connection.teleport(b.getX()+1.75,b.getY()-1.95,b.getZ()+5.85,169,0);});
+            if(ready==222){check(mc.player.getY()>215,"open reference camera on elevated platform");ModelSmoke.capture(mc,"gab10-aberto");}
+            if(ready==240){mc.options.hideGui=false;mc.options.fov().set(gab09Fov);System.out.println("GAB10_CLIENT_PASS");mc.level.disconnect();mc.stop();}
             return;
         }
         if("1".equals(System.getenv("NEXUS_CABINET_TEST"))){

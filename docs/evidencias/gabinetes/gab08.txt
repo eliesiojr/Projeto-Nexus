@@ -1,0 +1,16 @@
+GAB-08 — 01/01/2027 — retomada após interrupção
+Branch: feature/hardware-gabinetes
+Base validada: 8ff7eb2 (GAB-07)
+
+Tentativa paralela incompleta: sete arquivos Java modificados.
+compileJava: FAILED, 6 erros; referências a interact, recoveredHardware, legacyOrder e MASK ainda inconsistentes.
+O diff binário/textual foi salvo em gab08-interrompido.patch e verificado com git apply --reverse --check antes da reversão.
+Após a reversão, git diff --name-only retornou vazio para os arquivos versionados; nenhuma alteração de produção permaneceu.
+O patch é apenas referência técnica, não deve ser aplicado isoladamente.
+Sem alteração de versão, PR, build publicado ou aprovação visual adicional.
+
+Revalidação da base restaurada:
+Gradle --offline :core:verifyRules runGameTestServer -PmodVersion=0.1.0-dev.30-preview: BUILD SUCCESSFUL; todos os 40 GameTests obrigatórios passaram.
+verify_models.py: PASS (12 peças misturador, 288 cabos, 292 modelos torre/duto, 273 OBJ, 64 máscaras, 256 estados de bandeja, 32 traseiros e 512 frontais).
+verify_handoff.py --source-only e completo: PASS; 10 Markdown, links locais, seis prioridades, dois releases.
+Esta validação é da base GAB-07, não de GAB-08. Cliente visual não reexecutado. .git está protegido contra escrita neste ambiente; alterações documentais locais não foram commitadas.

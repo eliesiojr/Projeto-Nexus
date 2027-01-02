@@ -56,14 +56,9 @@ for i in range(6):frame.append(box('steel',1.2,1.16+i*2.68,2.62,13.6,.16,6.4))
 for i in range(4):frame.append(box('brass',2+i*.62,15.29,1.18,.37,.31,.11))
 frame+=[box('black',5.6,15.95,5.6,4.8,.08,4.8),box('blue',6.25,16,6.25,3.5,.09,3.5),box('rubber',7,16.04,7,2,.11,2)]
 model('rack_frame',frame)
+for part in frame:
+ part['to'][2]=min(part['to'][2],12.17)
 full=frame[:]
-parts=[]
-for i,f in enumerate(dirs):
- def emit(n,**k):parts.append(dict(when=dict(facing=f,**k),apply=dict(model='nexus:block/'+n,y=i*90)))
- emit('rack_frame')
- emit('door_closed',open='false');emit('door_open',open='true')
- for j in range(5):emit('rack_slot_'+str(j),installed='|'.join(str(k) for k in range(32) if k&(1<<j)))
-save(a/'blockstates/server_rack.json',dict(multipart=parts))
 # Pixel art impeller. Only its north face uses the full sprite, regardless of scale.
 def rotor_texture():
  from math import atan2, hypot, tau
@@ -256,36 +251,8 @@ def rack_tray(j):
    add('pcb',2.55,.41,z,10.9,1.79,.26)
    for x in (2.23,13.31):add('rim',x,.41,z-.06,.46,.93,.42)
    for x in (2.95,5.58,8.21,10.84):add('black',x,.72,z-.14,2.21,1.19,.16)
- elif j==3:
-  # Four shielded sockets and two narrow optical cages.
-  for i in range(4):
-   x=2.33+i*1.93
-   add('steel',x,.4,1.81,1.77,1.62,.61)
-   add('black',x+.19,.72,1.69,1.39,1.04,.14)
-   add('rubber',x+.54,.56,1.68,.69,.21,.16)
-   add('brass',x+.38,1.53,1.62,1.01,.17,.11)
-   add('mint',x+.12,1.81,1.63,.25,.14,.2)
-  for h in (.43,1.34):
-   add('rim',10.41,h,1.77,3.14,.8,.65)
-   add('rubber',10.61,h+.12,1.61,2.74,.56,.21)
-   add('blue',10.76,h+.17,1.54,.48,.46,.12)
-  add('pcb',2.3,.41,2.47,11.4,.09,5.7)
-  for x in (3,6,9):add('rubber',x,.5,4,1.7,.39,1.7)
- else:
-  for x in (2.22,8.11):
-   add('steel',x,.41,1.92,5.67,1.91,6.43)
-   add('rim',x+.08,.45,1.79,5.51,1.8,.19)
-   parts.extend(fan(x+1.18,y+1.34,1.65,1.76))
-   add('black',x+2.46,.57,1.62,1.86,1.49,.22)
-   for dx,h in ((2.74,.89),(3.26,1.36),(3.78,.89)):add('iron',x+dx,h,1.51,.21,.43,.14)
-   add('copper',x+4.72,.47,1.42,.56,1.39,.41)
-   add('iron',x+1.24,2.32,3.11,3.19,.04,3.91)
-   for i in range(3):add('rim',x+1.67,2.36,4.11+i*.51,2.33,.02,.19)
  return parts
-for j in range(5):
- parts=rack_tray(j)
- model('rack_slot_'+str(j),parts);full+=parts
-model('server_rack',full+read(a/'models/block/door_closed.json')['elements'])
+for j in range(3):full+=rack_tray(j)
 # Turn a north-facing detail onto each horizontal side.
 def quarter(part,n):
  lo,hi=part['from'][:],part['to'][:]
@@ -761,7 +728,8 @@ for k in ['storage_rack','storage_shelf','compute_shelf']:
     detail('iron',x+5.61,y+1.02,1.79,.42,.44,.43)
     for piece in face[first:]:
      for fce in piece['faces'].values():fce['tintindex']=100+(3-i)*2+int(x<8)
- panel(k+'_panel',face)
+ if k!='compute_shelf':panel(k+'_panel',face)
+ else:service_face=deepcopy(face)
  for piece in face:
   for fce in piece['faces'].values():fce.pop('tintindex',None)
  if k=='storage_rack':
@@ -771,22 +739,107 @@ for k in ['storage_rack','storage_shelf','compute_shelf']:
   detail('brass',1.47,15.14,1.86,3.79,.22,.72)
 
  model(k,shell+face+sum((read(a/f'models/block/cab_{n}.json')['elements'] for n in ('left','right','top','bottom')),[]))
-# Place the five processing trays on the same rails as the SSD carriers.
-cpu=[box('black',0,0,9.85,16,15.92,6.15),box('shell',0,15.61,6.67,16,.35,9.33),*frame[-3:]]
-model('cab_cpu',cpu)
-rails=[]
-for row in range(5):
- y=.43+3.2*row
- rails.extend([box('rim',1.12,y,2.63,13.76,.24,7.3),box('steel',1.17,y+.11,2.49,13.66,.13,.54),
-               box('rubber',2.01,y+.58,9.33,11.98,1.68,.6),box('brass',6,y+1.11,9.21,4,.27,.13)])
-panel('cab_guides',rails)
-for j in range(5):
- parts=rack_tray(j)
- for piece in parts:
+# Recessed rear compartments, with a shared back wall and divider rails.
+rear_bays=[box('shell',x,0,12.17,1.22,16,3.83) for x in (0,14.78)]
+for y in (0,5.13,10.47,15.62):
+ rear_bays.append(box('steel',1.22,y,12.17,13.56,.38,3.83))
+rear_modules=('nic','psu_1','psu_2')
+for name,y in zip(rear_modules,(11.16,5.82,.65)):
+ for x in (1.22,14.39):
+  rear_bays.append(box('rim',x,y,12.17,.39,3.91,3.62))
+ for x in (2.06,13.47):
+  rear_bays.append(box('iron',x,y+3.36,12.18,.47,.44,.22))
+ module=[box('steel',1.66,y,12.4,12.68,3.85,3.18),
+         box('rubber',1.83,y+.23,15.58,12.34,3.39,.18)]
+ for x in (2.04,13.49):
+  module.append(box('iron',x,y+.33,15.76,.47,.44,.17))
+  module.append(box('iron',x,y+3.08,15.76,.47,.44,.17))
+ if name=='nic':
+  module.extend([box('pcb',3.12,y+.65,15.76,8.35,2.15,.16),
+                 box('steel',3.65,y+1.07,15.92,4.92,1.25,.19),
+                 box('mint',10.77,y+2.02,15.92,.38,.39,.11),
+                 box('brass',4.3,y+.56,15.92,5.48,.21,.11)])
+ else:
+  for v in range(5):
+   module.append(box('rim',2.88,y+.51+v*.58,15.76,7.25,.24,.19))
+  for h in (.66,2.73):
+   module.append(box('rim',11.39,y+h,15.76,1.32,.45,.33))
+  module.append(box('iron',11.75,y+.87,16.02,.6,2.12,.31))
+  module.append(box('copper',13.09,y+1.06,15.76,.21,1.68,.14))
+ model('cab_rear_'+name,module)
+cpu=[box('black',0,0,9.85,16,15.92,2.32),box('shell',0,15.61,6.67,16,.35,5.5)]
+model('cab_cpu',cpu+frame[-3:]+rear_bays)
+model('server_rack',full+rear_bays+read(a/'models/block/door_closed.json')['elements'])
+# The formed controller shares the shelves' exterior socket plane.
+model('cab_cpu_formed',cpu+[box('shell',0,0,12.17,16,16,3.83)])
+
+def cabinet_socket(trim,side,rear_panel=0):
+ # Square keyed collar, recessed contact bed and four pins from the cabinet study.
+ b=[box('tower_black',5.55,5.55,16,4.9,4.9,.5),
+    box('rubber',6.25,6.25,16.5,3.5,3.5,.12)]
+ for x in (5.85,9.65):
+  b.append(box(trim,x,5.85,16.5,.5,4.3,.5))
+ for y in (5.85,9.65):
+  b.append(box(trim,6.35,y,16.5,3.3,.5,.5))
+ for i in range(4):
+  b.append(box('tower_fe',6.76+i*.72,6.43,16.62,.32,.62,.15))
+ for el in b:
+  x0,y0,z0=el['from']
+  x1,y1,z1=el['to']
+  if side=='up':
+   el['from'],el['to']=[x0,z0,round(16-y1,3)],[x1,z1,round(16-y0,3)]
+  elif side=='down':
+   el['from'],el['to']=[x0,round(16-z1,3),y0],[x1,round(16-z0,3),y1]
+  else:
+   el['from'][2],el['to'][2]=round(z0+rear_panel,3),round(z1+rear_panel,3)
+ return b
+
+# The upper rear plate and vents sit below the socket contact plane.
+data_rear=[box('steel',.3,1.25,16,15.4,13.5,.18)]
+for x in (3,12):
+ for y in (5.72,6.37,7.02,7.67,8.32,8.97,9.62):
+  data_rear.append(box('tower_black',x,y,16.18,1,.24,.21))
+model('cab_data_ports',data_rear+cabinet_socket('tower_mint','rear',rear_panel=.18)+cabinet_socket('tower_mint','up'))
+for name,trim in (('link','purple'),('fe','tower_fe')):
+ for side in ('down','rear'):
+  model(f'cab_{name}_{side}',cabinet_socket(trim,side))
+
+# NIC tabs are high on the controller; the DATA socket stays centred and separate.
+model('cab_nic_mount',[box('tower_black',5.5,11.45,16.18,5,2.45,.04),
+                       box('rim',5.5,11.45,16.22,5,.24,.34),
+                       box('rim',5.5,13.66,16.22,5,.24,.34)])
+model('cab_nic_installed',[box('pcb',5.8,11.73,16.22,4.4,1.89,.36),
+                           box('steel',6.25,12,16.58,2.6,1.35,.22),
+                           box('tower_mint',9.29,12.41,16.58,.46,.46,.29)])
+# The two PSU cassettes sit on the outer edges, clear of the PG25 and data ports.
+for name,x in (('link',11.65),('fe',.35)):
+ mount=[box('tower_black',x,2.05,16,4,11.9,.23),
+        box('steel',x,2.05,16.23,4,.5,.56),box('steel',x,13.45,16.23,4,.5,.56)]
+ for rail in (x,x+3.72):
+  mount.append(box('steel',rail,2.55,16.23,.28,10.9,.56))
+ model(f'cab_{name}_psu_mount',mount)
+ grille=box('tower_black',x+.42,8.37,16.77,3.16,3.2,.42)
+ grille['faces']['south']=dict(texture='#rotor',uv=[0,0,16,16])
+ model(f'cab_{name}_psu_installed',[
+     box('steel',x+.29,2.56,16.23,3.42,10.88,.54),grille,
+     box('rim',x+1.72,9.68,17.19,.56,.56,.16),
+     box('tower_black',x+.44,4.28,16.77,3.12,2.12,.4),
+     box('copper',x+.61,4.57,17.17,2.78,.55,.19)])
+# One replaceable CPU/RAM/GPU module, presented with the original narrow
+# horizontal hardware tray and three matching ventilation/service faces.
+# The lower faces are part of the same module, never extra SSD/hardware slots.
+for j in range(3):
+ parts=[deepcopy(piece) for piece in service_face if piece['to'][1]<12.4]
+ tray=rack_tray(j)
+ for piece in tray:
   for key in ('from','to'):
    x,y,z=piece[key]
-   piece[key]=[round(8+(x-8)*1.023,3),round(.69+(4-j)*3.2+(y-(12.1-2.68*j))*.99,3),round(z+.42,3)]
- panel('cab_slot_'+str(j),parts)
+   piece[key]=[round(8+(x-8)*1.023,3),round(12.43+(y-(12.1-2.68*j))*1.25,3),round(z+.42,3)]
+ # Original compute-shelf service fronts supply the dense lower rows. The
+ # continuous outer rails identify all four rows as one replaceable assembly.
+ parts+=tray
+ for x in (1.17,14.61):parts.append(box('steel',x,.43,1.36,.22,14.94,.22))
+ panel('cab_expansion_'+str(j),parts)
 # Frameless meeting edges. The handle stays on the outer post.
 for side in ['left','right']:
  for opened in (False,True):
@@ -807,18 +860,36 @@ for side in ['left','right']:
    model(key+'_'+label,[leaf('shell',.88,y,.07,15.12,.61,.61),leaf('rim',.9,y+.15,0,15.10,.14,.15)])
   model(key+'_handle',[leaf('rim',.43,y,-.48,1.14,.55,1.04) for y in (4.89,10.61)]+
        [leaf('iron',1.04,4.9,-.79,.51,6.25,.46),leaf('rubber',.99,5.76,-.88,.61,4.51,.49)])
+def emit(n,**k):parts.append(dict(when=dict(facing=f,**k),apply=dict(model='nexus:block/'+n,y=i*90)))
 for k in ['storage_rack','storage_shelf','compute_shelf','server_rack']:
  parts=[]
- count=4 if k.endswith('_rack') else 16
+ shelf=k.endswith('_shelf')
+ count=16 if shelf else 4
  for i,f in enumerate(dirs):
-  emit('cab_cpu' if k=='server_rack' else 'cab_body')
-  if k=='server_rack':emit('cab_thermal_socket')
+  if k=='server_rack':
+   fallback='0|2|3|4|5'
+   emit('cab_cpu',net_port=fallback)
+   emit('cab_cpu_formed',net_port='1')
+   emit('cab_nic_mount',net_port='1')
+   emit('cab_nic_installed',net_port='1',rear_installed='1|3|5|7')
+   for bit,name in enumerate(rear_modules):
+    emit('cab_rear_'+name,net_port=fallback,rear_installed='|'.join(str(v) for v in range(8) if v&(1<<bit)))
+  else:
+   emit('cab_body')
+  if shelf or k=='server_rack':emit('cab_data_ports',net_port='1')
+  if shelf:
+   emit('cab_thermal_socket',thermal_port='true')
+   for name,down,rear in (('link','2','4'),('fe','3','5')):
+    emit(f'cab_{name}_down',net_port=down)
+    emit(f'cab_{name}_rear',net_port=rear)
+    emit(f'cab_{name}_psu_mount',net_port=down+'|'+rear)
+    emit(f'cab_{name}_psu_installed',net_port=down+'|'+rear,psu_installed='true')
   for suffix,join in [('',0),('_west',1),('_east',4)]:
    frames='|'.join(str(v) for v in range(count) if (1 if v&1 else v&4)==join)
    if not frames:continue
-   if k=='server_rack':
-    emit('cab_guides'+suffix,frame=frames)
-    for j in range(5):emit('cab_slot_'+str(j)+suffix,frame=frames,installed='|'.join(str(v) for v in range(32) if v&(1<<j)))
+   if shelf or k=='server_rack':
+    emit('storage_shelf_panel'+suffix,frame=frames,hardware='0')
+    for j in range(3):emit('cab_expansion_'+str(j)+suffix,frame=frames,hardware=str(j+1))
    else:emit(k+'_panel'+suffix,frame=frames)
   for n,bit in [('right',1),('bottom',2),('left',4),('top',8)]:
    emit('cab_'+n,frame='|'.join(str(v) for v in range(count) if not v&bit))
@@ -983,6 +1054,6 @@ save(a/'blockstates/tower_casing.json',dict(multipart=[
  dict(when=dict(course='0'),apply=dict(model='nexus:block/tower_marker'))]))
 
 assert len(read(a/'models/block/tower_casing.json')['elements'])>40
-assert read(a/'blockstates/drive.json')==read(a/'blockstates/storage_shelf.json')
+assert read(a/'blockstates/drive.json')==read(a/'blockstates/storage_shelf.json')==read(a/'blockstates/compute_shelf.json')
 for old in ('storage_rack','storage_shelf'):
  assert read(data/f'recipe/{old}.json')['result']['id']=='nexus:drive'

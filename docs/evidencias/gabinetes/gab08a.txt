@@ -1,0 +1,12 @@
+GAB-08A — 01/01/2027 — bandejas não controladoras intercambiáveis
+Branch feature/hardware-gabinetes, base 8ff7eb2.
+Subagentes modelos e testes: gpt-6.2-sol medium, Ponytail full.
+compileJava: BUILD SUCCESSFUL, 24 avisos de APIs obsoletas.
+Gerador e verificador de modelos: recurso fonte aprovado, três IDs × 512 combinações.
+GameTest novo: modularShelfOccupancy; oito SSDs em cada ID, exclusão de hardware/SSD, persistência NBT, recursos somados, fila legada, controlador legado.
+Validação integrada: BUILD SUCCESSFUL (59s), 41/41 GameTests, regras core, jar.
+verify_models.py 0.1.0-dev.30-preview: PASS; 512 estados por tipo de bandeja, 8 tags de SSD e estados PG25; 32 traseiros e 512 frontais do controlador mantidos.
+verify_handoff.py (completo): PASS; 10 Markdown, links locais, seis prioridades, dois releases.
+Cliente: cena de teste atualizada para mostrar CPU, RAM, GPU e SSD em IDs diferentes; CABINET_PASS, BUILD SUCCESSFUL (1m40s).
+Capturas geradas em run/screenshots: nexus-gabinetes23b.png, nexus-fechado23b.png, nexus-aberto23b.png. Inspeção interna de duas vistas: SSDs preenchidos e vazios, expansões CPU/RAM/GPU, vidro aberto e fechado. Não são aprovação do usuário; controlador frontal e portas finais ainda pendentes.
+Sem commit: .git é somente leitura neste ambiente. Sem publicação. Design final não solicitado.

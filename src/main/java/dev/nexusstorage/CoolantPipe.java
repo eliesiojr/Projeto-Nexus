@@ -18,9 +18,8 @@ final class CoolantPipe extends DeviceBlock {
         Cable.ENDS.values().forEach(builder::add);
     }
     private boolean connects(BlockState other,Direction side){
-        if(other.getBlock() instanceof ServerRack)return side.getAxis().isVertical()
-            ||side==other.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
-        if(other.getBlock() instanceof Chassis.Shelf)return side==Direction.UP;
+        if(other.getBlock() instanceof Chassis.CabinetPart)
+            return other.hasProperty(Cabinet.THERMAL_PORT)&&other.getValue(Cabinet.THERMAL_PORT)&&side==other.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
         if(kind.equals(Pg25Tower.PIPE))return other.getBlock() instanceof DeviceBlock b&&
             (b.kind.equals(Pg25Tower.PIPE)||b.kind.equals(Pg25Tower.DUAL)&&side==other.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING));
         return other.getBlock() instanceof DeviceBlock b && switch(b.kind){
