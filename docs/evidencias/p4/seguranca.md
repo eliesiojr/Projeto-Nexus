@@ -1,0 +1,9 @@
+# P4-03 — Segurança: checkpoint WIP (02/01/2027)
+
+Implementação local: NetworkSecurity.java (papéis, membros, política por rede, NBT, revogação), Device.java (guarda de interação), TerminalMenu.java (autorização de abas, ações e slots no servidor, sync e gestão de membros), TerminalScreen.java (aba Segurança), NexusTests.java (securityRoles/securityNetwork), TerminalSmoke.java (smoke específico).
+Visitante consulta; operador movimenta/solicita; técnico gere padrões e fila; administrador gere membros e recuperação limitada; proprietário controla exceções locais. Público apenas consulta, bloqueio prevalece; convidados legados como operadores. Máquinas físicas, wireless, setor, FTB Teams e APIs externas não têm gestão granular nesta entrega.
+
+- `gradlew.bat --offline :core:verifyRules jar runGameTestServer -PmodVersion=0.1.0-dev.30-security-wip`: BUILD SUCCESSFUL, 50/50 GameTests obrigatórios, core e compilação. Log local nexus-security-tests.log.
+- Cliente real: `NEXUS_TERMINAL_TEST=1` e `NEXUS_SECURITY_TEST=1`, runClient com modVersion acima. Capturou security-members.png e security-profile.png, mas falhou em TERMINAL_FAILED java.lang.AssertionError: add member via client (TerminalSmoke). Gradle encerrou BUILD SUCCESSFUL, entretanto o smoke funcional **falhou**; SECURITY_CLIENT_PASS ausente. Não validar layout nem anunciar etapa concluída. Capturas em run/screenshots; log local nexus-security-client.log.
+- Próximo passo técnico: revisar foco/entrada do campo de membro e sincronização do TerminalScreen/TerminalMenu, reproduzir fluxo de incluir UUID e verificar contagem, público/restrito, revogação e captura. Não modificar a prévia test.1. Depois retomar regressões do teste do usuário antes de P5/P6.
+- Última base plenamente validada P4-02 (48 testes); P4-03 é WIP local com 50 testes de servidor, cliente pendente. Nunca integrar este estado como etapa concluída.
