@@ -1,5 +1,14 @@
 # Nexus Dev.30 — prévia de teste 1
 
+
+## Feedback recebido — 02/01/2027
+
+Problemas confirmados pelo usuário: formação dos racks modulares 2×2/2×3 e união visual de vizinhos, vidro que não fecha após abrir, bandejas atrás do rack isolado, falta de GUI própria, livro precisa de revisão funcional. [Registro detalhado e critérios para test.2](evidencias/interfaces/feedback-dev30-test1.md). Esta prévia permanece congelada, não homologada; não considerar os pontos corrigidos.
+
+
+**Destino:** Minecraft 1.21.1, NeoForge 21.1.269 e Java 21. Prévia experimental, não substituir a Dev.29 alfa em mundos de produção. O pacote ATM10 completo ainda não foi homologado.
+
+
 **Destino:** Minecraft 1.21.1, NeoForge 21.1.269 e Java 21. Prévia experimental, não substituir a Dev.29 alfa em mundos de produção. O pacote ATM10 completo ainda não foi homologado.
 
 ## O que testar
